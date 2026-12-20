@@ -13,6 +13,9 @@
 <div class="wrap wide">
   <div class="top"><a href="account.html">‹ Account</a><span></span></div>
   <h1 style="text-align:left">Utenti registrati</h1>
+  <div id="inv" class="inv" hidden></div>
+  <p class="msg" id="msg" role="status"></p>
+  <h2 id="uth" hidden>Utenti</h2>
   <div id="box"><p class="empty">Carico…</p></div>
 </div>
 
@@ -49,12 +52,53 @@
   }
   $("box").addEventListener("input",function(e){if(e.target.id==="q"){Q=e.target.value;disegna()}});
 
+  /* inviti: solo chi ha un codice può registrarsi */
+  var A=[],NOTA="";
+  function msg(t,ok){$("msg").textContent=t||"";$("msg").className="msg"+(ok?" ok":"")}
+  function nomeDi(uid){for(var i=0;i<L.length;i++)if(L[i].id===uid)return L[i].nome;return "qualcuno"}
+  function disegnaInviti(){
+    var liberi=A.filter(function(x){return !x.usatoDa}),usati=A.filter(function(x){return x.usatoDa});
+    var s='<h2>Inviti</h2><div class="card"><label class="f"><span>Per chi è (facoltativo)</span><input id="nota" maxlength="40" placeholder="es. Marco" value="'+esc(NOTA)+'"></label></div>'
+      +'<button class="btn" data-a="nuovo">Crea un invito</button>'
+      +'<p class="note">Ogni invito vale per una sola persona. Chi si registra in coppia può poi invitare il suo partner da solo.</p>';
+    if(A.length){
+      s+='<div class="card anim" style="margin-top:14px">';
+      liberi.concat(usati).forEach(function(x){
+        var sub=x.usatoDa?'Usato da '+esc(nomeDi(x.usatoDa))+(data(x.usatoIl)?' il '+data(x.usatoIl):''):'Libero'+(data(x.creato)?' · creato il '+data(x.creato):'');
+        s+='<div class="row"><span class="t"><b class="ic">'+esc(x.id)+'</b><small>'+(x.nota?esc(x.nota)+' · ':'')+sub+'</small></span>'
+          +(x.usatoDa?'<span class="tag">Usato</span>':'<button class="mini" data-a="manda" data-c="'+esc(x.id)+'">Manda</button><button class="mini alt" data-a="elimina" data-c="'+esc(x.id)+'" aria-label="Elimina invito">Elimina</button>')+'</div>';
+      });
+      s+='</div>';
+    }
+    $("inv").innerHTML=s;$("inv").hidden=false;$("uth").hidden=false;
+  }
+  function manda(c){
+    var x=A.filter(function(y){return y.id===c})[0]||{};
+    var t="Ciao"+(x.nota?" "+x.nota:"")+"! Ti invito su Calendario turni. Registrati da questo link: "+FB.linkInvito(c)+" (codice invito: "+c+")";
+    if(navigator.share)navigator.share({text:t}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){msg("Invito copiato: incollalo dove vuoi.",true)},function(){msg("Codice invito: "+c,true)});
+    else msg("Codice invito: "+c,true);
+  }
+  $("inv").addEventListener("input",function(e){if(e.target.id==="nota")NOTA=e.target.value});
+  $("inv").addEventListener("click",function(e){
+    var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,c=b.dataset.c;
+    if(a==="nuovo"){b.disabled=true;msg("Creo l’invito…",true);FB.creaAccesso(NOTA).then(function(c){NOTA="";disegnaInviti();msg("Invito "+c+" pronto. Premi Manda per inviarlo.",true)},function(er){b.disabled=false;msg(FB.errore(er))})}
+    else if(a==="manda")manda(c);
+    else if(a==="elimina")FB.eliminaAccesso(c).then(function(){msg("Invito eliminato.",true)},function(er){msg(FB.errore(er))});
+  });
+
   FB.richiedi().then(function(u){
     if(!FB.isAdmin(u.uid)){$("box").innerHTML='<p class="empty">Questa pagina è solo per l’amministratore.</p>';return}
+    disegnaInviti();
+    FB.fs.collection("accessi").onSnapshot(function(sn){
+      A=sn.docs.map(function(d){var x=d.data();x.id=d.id;return x});
+      A.sort(function(a,b){return ((b.creato&&b.creato.seconds)||Date.now()/1000)-((a.creato&&a.creato.seconds)||Date.now()/1000)});
+      disegnaInviti();
+    },function(){msg("Non riesco a leggere gli inviti. Controlla le regole di Firestore.")});
     FB.fs.collection("users").onSnapshot(function(sn){
       L=sn.docs.map(function(d){var x=d.data();x.id=d.id;return x});
       L.sort(function(a,b){return ((b.creato&&b.creato.seconds)||0)-((a.creato&&a.creato.seconds)||0)});
-      disegna();
+      disegna();if(A.length)disegnaInviti();
     },function(){$("box").innerHTML='<p class="empty">Non riesco a leggere gli utenti. Controlla di aver messo il tuo codice utente anche nelle regole di Firestore.</p>'});
   });
 })();
