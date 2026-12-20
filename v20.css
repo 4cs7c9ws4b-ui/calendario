@@ -1124,3 +1124,10 @@ section[aria-label="Calendario"],section[aria-label="Calendario insieme"]{overfl
 .cal-nav .todaytag[hidden]{display:none!important}
 html:root body .card .cal-nav .todaytag.todaytag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:0!important;border-radius:999px;background:var(--pl-bg)!important;background-image:none!important;box-shadow:var(--pl-sh)!important;color:var(--red)!important;font:700 13px/1 var(--font)!important;text-transform:none!important;letter-spacing:0!important}
 .lg2 .lg-free,.lg2 .lg-hol{background:none!important}
+
+/* ===== v63: giorno scelto = pallino arancione pieno che scivola da un giorno all'altro, nel mese dei turni e in quello degli impegni ===== */
+#imese .imc,#grid .cell,#grid2 .cell{gap:3px!important}
+#imese .imc b,#grid .cell .mn,#grid2 .cell .mn{display:flex;align-items:center;justify-content:center;height:34px;line-height:1}
+#imese .iwglass,#grid .iwglass,#grid2 .iwglass{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+#imese .iwglass::before,#grid .iwglass::before,#grid2 .iwglass::before{content:"";position:absolute;left:50%;top:calc(50% - 21px);width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--red)}
+#imese .imc.sel b,#grid .cell.sel .mn,#grid2 .cell.sel .mn{color:#fff!important;transition:transform .35s cubic-bezier(.25,.8,.3,1),color .2s ease .1s}
