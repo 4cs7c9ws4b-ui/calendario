@@ -24,24 +24,52 @@
     return FB.utente().then(function(u){ if(!u){ location.replace("index.html"); return new Promise(function(){}); } return u; });
   };
 
-  FB.registra = function(nome, email, pw, modo){
+  /* controlla il codice invito prima di creare l'account:
+     un codice dell'amministratore (accessi) o il codice di un partner (inviti) */
+  FB.controllaInvito = function(codice){
+    var c = FB.normCodice(codice), no = function(){ throw new Error("Il codice invito non è valido o è già stato usato."); };
+    if(!c) return Promise.reject(new Error("Per registrarti serve un codice invito."));
+    return fs.collection("accessi").doc(c).get({source: "server"}).then(function(s){
+      if(s.exists && !s.data().usatoDa) return {tipo: "accesso", codice: c};
+      if(c.length !== 6) no();
+      return fs.collection("inviti").doc(c).get({source: "server"}).then(function(s2){
+        if(s2.exists && !s2.data().usatoDa) return {tipo: "partner", codice: c, nome: s2.data().nome || ""};
+        no();
+      });
+    }).catch(function(e){
+      if(e && e.code === "unavailable") throw new Error("Sembra che non ci sia connessione.");
+      no();
+    });
+  };
+
+  FB.registra = function(nome, email, pw, modo, codice, tipo){
     return auth.createUserWithEmailAndPassword(email, pw).then(function(c){
       var u = c.user;
       return u.updateProfile({displayName: nome}).catch(function(){}).then(function(){
-        return FB.userRef(u.uid).set({nome: nome, email: u.email, modo: modo, partner: null, invito: null, creato: TS()});
-      }).then(function(){ return u; });
+        var b = fs.batch();
+        b.set(FB.userRef(u.uid), {nome: nome, email: u.email, modo: modo, partner: null, invito: null, accesso: codice || null, creato: TS()});
+        if(tipo === "accesso") b.update(fs.collection("accessi").doc(codice), {usatoDa: u.uid, usatoIl: TS()});
+        return b.commit();
+      }).then(function(){ return u; }, function(){
+        /* invito non valido: l'account appena creato viene tolto */
+        return u.delete().catch(function(){ return auth.signOut(); }).then(function(){
+          throw new Error("Il codice invito non è valido o è già stato usato.");
+        });
+      });
     });
   };
   FB.entra = function(email, pw){ return auth.signInWithEmailAndPassword(email, pw); };
   FB.esci = function(){ try{ localStorage.removeItem("turni-solo"); }catch(e){} return auth.signOut(); };
   FB.recupera = function(email){ return auth.sendPasswordResetEmail(email); };
 
-  /* legge il profilo; se manca (registrazione interrotta) lo crea */
+  /* legge il profilo. Se manca, lo crea solo per l'amministratore:
+     gli altri entrano solo con un invito */
   FB.profilo = function(u){
     var r = FB.userRef(u.uid);
     return r.get().then(function(s){
       if(s.exists) return s.data();
-      var p = {nome: u.displayName || (u.email||"").split("@")[0] || "Io", email: u.email || "", modo: "singolo", partner: null, invito: null, creato: TS()};
+      if(!FB.isAdmin(u.uid)){ var e = new Error("Il tuo account non ha un invito valido. Chiedi un codice invito a chi gestisce il sito."); e.code = "no-invito"; throw e; }
+      var p = {nome: u.displayName || (u.email||"").split("@")[0] || "Io", email: u.email || "", modo: "singolo", partner: null, invito: null, accesso: null, creato: TS()};
       return r.set(p).then(function(){ return p; });
     });
   };
@@ -65,9 +93,10 @@
   };
 
   var ALF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  function nuovoCodice(){
-    var a = new Uint32Array(6), s = ""; (window.crypto||window.msCrypto).getRandomValues(a);
-    for(var i=0;i<6;i++) s += ALF[a[i] % ALF.length];
+  function nuovoCodice(n){
+    n = n || 6;
+    var a = new Uint32Array(n), s = ""; (window.crypto||window.msCrypto).getRandomValues(a);
+    for(var i=0;i<n;i++) s += ALF[a[i] % ALF.length];
     return s;
   }
   FB.normCodice = function(c){ return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,""); };
@@ -84,6 +113,14 @@
     var b = fs.batch(); b.delete(fs.collection("inviti").doc(p.invito)); b.update(FB.userRef(uid), {invito: null});
     return b.commit();
   };
+
+  /* inviti dell'amministratore per far registrare nuove persone (8 caratteri) */
+  FB.creaAccesso = function(nota){
+    var c = nuovoCodice(8);
+    return fs.collection("accessi").doc(c).set({creato: TS(), usatoDa: null, usatoIl: null, nota: String(nota||"").trim().slice(0,40)}).then(function(){ return c; });
+  };
+  FB.eliminaAccesso = function(c){ return fs.collection("accessi").doc(c).delete(); };
+  FB.linkInvito = function(c){ return location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"") + "#invito=" + c; };
 
   /* usa il codice ricevuto dal partner */
   FB.usaInvito = function(uid, codice){
