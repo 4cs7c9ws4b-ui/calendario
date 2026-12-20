@@ -134,3 +134,9 @@ body.welc.go #main{transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .
   .wrap.wide{padding-top:48px}
   button,a{cursor:pointer}
 }
+/* inviti (pagina admin) */
+.inv .row{gap:8px}
+.inv .ic{font:700 16px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em}
+.mini{flex:none;border:0;border-radius:999px;padding:8px 13px;background:var(--red);color:#fff;font:600 14px/1 var(--font);cursor:pointer}
+.mini.alt{background:rgba(120,120,128,.14);color:var(--err)}
+.mini:disabled,.btn:disabled{opacity:.5}
