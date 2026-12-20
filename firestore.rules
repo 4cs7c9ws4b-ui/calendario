@@ -1,0 +1,83 @@
+rules_version = '2';
+// Regole di sicurezza del database.
+// Copia tutto in Firebase > Firestore Database > Regole, e premi "Pubblica".
+// Sostituisci INCOLLA_QUI_IL_TUO_UID con il tuo codice utente (lo trovi nella pagina Account del sito).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isAdmin() { return signed() && me() == "INCOLLA_QUI_IL_TUO_UID"; }
+    function u(id) { return get(/databases/$(database)/documents/users/$(id)).data; }
+    function uAfter(id) { return getAfter(/databases/$(database)/documents/users/$(id)).data; }
+    function inv(c) { return /databases/$(database)/documents/inviti/$(c); }
+    // due persone sono in coppia solo se ognuna ha scelto l'altra
+    function inCoppiaCon(id) { return signed() && u(id).get('partner', null) == me() && u(me()).get('partner', null) == id; }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function profiloValido(d) {
+      return d.keys().hasOnly(['nome', 'email', 'modo', 'partner', 'invito', 'creato'])
+        && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 40
+        && d.modo in ['singolo', 'coppia'];
+    }
+
+    // profilo di ogni utente
+    match /users/{uid} {
+      allow get: if signed() && (me() == uid || isAdmin() || resource.data.get('partner', null) == me());
+      allow list: if isAdmin();
+
+      allow create: if signed() && me() == uid
+        && profiloValido(request.resource.data)
+        && request.resource.data.partner == null
+        && request.resource.data.get('invito', null) == null;
+
+      // il tuo profilo: il partner puo' essere tolto, lasciato com'e', o messo solo se e' reciproco
+      allow update: if signed() && me() == uid
+        && profiloValido(request.resource.data)
+        && (request.resource.data.partner == null
+            || request.resource.data.partner == resource.data.get('partner', null)
+            || uAfter(request.resource.data.partner).get('partner', null) == uid)
+        && (request.resource.data.get('invito', null) == null
+            || request.resource.data.invito == resource.data.get('invito', null)
+            || getAfter(inv(request.resource.data.invito)).data.da == uid);
+
+      // chi usa il tuo codice invito ti collega a se'
+      allow update: if signed() && me() != uid
+        && onlyChanged(['partner'])
+        && resource.data.get('partner', null) == null
+        && request.resource.data.partner == me()
+        && resource.data.get('invito', null) is string
+        && get(inv(resource.data.invito)).data.da == uid
+        && get(inv(resource.data.invito)).data.usatoDa == null
+        && getAfter(inv(resource.data.invito)).data.usatoDa == me();
+
+      // il partner che si scollega toglie anche il collegamento dalla tua parte
+      allow update: if signed() && me() != uid
+        && onlyChanged(['partner'])
+        && resource.data.get('partner', null) == me()
+        && request.resource.data.partner == null;
+
+      allow delete: if signed() && me() == uid;
+
+      // turni, impegni, foto e categorie: li scrivi solo tu, li legge anche il partner
+      match /dati/{doc} {
+        allow read: if signed() && (me() == uid || inCoppiaCon(uid));
+        allow write: if signed() && me() == uid;
+      }
+    }
+
+    // codici invito per la coppia
+    match /inviti/{code} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed() && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['da', 'nome', 'usatoDa', 'creato'])
+        && request.resource.data.da == me()
+        && request.resource.data.usatoDa == null;
+      allow update: if signed() && resource.data.da != me()
+        && resource.data.usatoDa == null
+        && onlyChanged(['usatoDa'])
+        && request.resource.data.usatoDa == me();
+      allow delete: if signed() && (resource.data.da == me() || resource.data.get('usatoDa', null) == me());
+    }
+  }
+}

@@ -1,0 +1,20 @@
+/* pillole senza effetto vetro: colori pieni, niente riflessi, niente ombre interne */
+:root:not([data-theme="dark"]),:root:not([data-theme="dark"]) body{
+  --pl-bg:rgba(120,120,128,.16)!important;--pl-sh:none!important;
+  --rg-bg:rgba(255,141,40,.18)!important;--rg-sh:none!important;
+  --tp-bg:#FFFFFF!important;--tp-sh:none!important;--tp-fg:#000!important;
+  --sel-bg:#FFFFFF!important;--sel-sh:0 1px 3px rgba(0,0,0,.08)!important;
+  --pill-bg:#FFFFFF!important;--pill-sh:0 1px 3px rgba(0,0,0,.1)!important}
+:root[data-theme="dark"],:root[data-theme="dark"] body{
+  --pl-bg:rgba(255,255,255,.16)!important;--pl-sh:none!important;
+  --rg-bg:rgba(255,146,48,.24)!important;--rg-sh:none!important;
+  --tp-bg:#2C2C2E!important;--tp-sh:none!important;--tp-fg:#fff!important;
+  --sel-bg:#3A3A3C!important;--sel-sh:none!important;
+  --pill-bg:#3A3A3C!important;--pill-sh:none!important}
+html body .ishtot{background:var(--red)!important;box-shadow:none!important}
+html body .wmode .lgl{box-shadow:none!important}
+html body .btn::before,html body .btn::after{display:none!important}
+html body .btn{background:var(--red)!important;color:#fff!important}
+html body .todaytag,html body .total{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important;border:0!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .todaytag::before,html body .todaytag::after{display:none!important}
+html:root[data-theme] body .cal-nav .todaytag,html:root[data-theme] body .card .todaytag,html:root[data-theme] body .todaytag{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calendario turni · Account</title>
+<script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}var d=p==="dark"||p==="light"?p:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",d)})();</script>
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="app.html">‹ Calendario</a><span></span></div>
+  <h1 style="text-align:left">Account</h1>
+  <div id="box" class="anim"><p class="empty">Carico…</p></div>
+  <p class="msg" id="msg" role="status"></p>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="fb.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)},U=null,P=null,PT=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function ini(s){return esc((String(s||"?").trim()[0]||"?").toUpperCase())}
+  function msg(t,ok){$("msg").textContent=t||"";$("msg").className="msg"+(ok?" ok":"")}
+  if(!FB.pronto){$("box").innerHTML='<p class="empty">Il sito non è ancora collegato a Firebase.</p>';return}
+  var h=decodeURIComponent(location.hash||"");if(h.indexOf("#errore=")===0)setTimeout(function(){msg(h.slice(8))},300);
+
+  function carica(){
+    return FB.profilo(U).then(function(p){P=p;return FB.partner(U.uid,p)}).then(function(pt){PT=pt;
+      try{localStorage.setItem("turni-solo",pt?"0":"1")}catch(e){}
+      return FB.pulisciInvito(U.uid,P)}).then(disegna);
+  }
+  function disegna(){
+    var c=P.modo==="coppia",s="";
+    s+='<h2>Tu</h2><div class="card"><div class="row"><span class="av">'+ini(P.nome)+'</span><span class="t"><b>'+esc(P.nome)+'</b><small>'+esc(U.email)+'</small></span></div>'
+      +'<label class="f"><span>Nome che vede il partner</span><input id="nome" maxlength="30" value="'+esc(P.nome)+'"></label></div>';
+    s+='<h2>Modalità</h2><div class="seg" id="modo" data-v="'+(c?1:0)+'" style="margin:0 0 4px"><i aria-hidden="true"></i><button type="button" data-m="singolo" aria-selected="'+!c+'">Singolo</button><button type="button" data-m="coppia" aria-selected="'+c+'">In coppia</button></div>';
+    if(c){
+      s+='<h2>Coppia</h2>';
+      if(PT){
+        s+='<div class="card"><div class="row"><span class="av pt">'+ini(PT.nome)+'</span><span class="t"><b>'+esc(PT.nome)+'</b><small>Siete collegati: vedete i turni l’uno dell’altro</small></span></div></div>'
+          +'<button class="btn danger" data-a="scollega">Scollega il partner</button>';
+      }else{
+        if(P.invito){
+          s+='<div class="card pad"><p style="margin:0;text-align:center;color:var(--mut);font-size:14px">Manda questo codice al tuo partner. Lo scrive in Account, alla voce “Ho un codice”.</p><div class="code" id="code">'+esc(P.invito)+'</div></div>'
+            +'<button class="btn" data-a="condividi">Manda il codice</button><button class="btn alt" data-a="aggiorna">Ha già scritto il codice? Aggiorna</button><button class="link" data-a="annulla">Annulla il codice</button>';
+        }else{
+          s+='<button class="btn" data-a="crea">Crea un codice per il partner</button>';
+        }
+        s+='<h2>Ho un codice</h2><div class="card"><label class="f"><span>Codice ricevuto dal partner</span><input id="cod" autocomplete="off" autocapitalize="characters" maxlength="7" placeholder="es. K7P2QX"></label></div><button class="btn alt" data-a="usa">Collegami</button>';
+      }
+    }else{
+      s+='<p class="note">Vedi solo i tuoi turni e impegni. Passa a “In coppia” per collegare il tuo partner.</p>';
+    }
+    if(FB.isAdmin(U.uid))s+='<h2>Admin</h2><a class="btn alt" href="admin.html">Utenti registrati</a>';
+    s+='<h2>Codice utente</h2><div class="card pad"><div class="mono" id="uid">'+esc(U.uid)+'</div></div><p class="note">Serve solo a chi gestisce il sito, per diventare amministratore.</p>';
+    s+='<button class="btn alt" data-a="app" style="margin-top:28px">Apri il calendario</button><button class="btn danger" data-a="esci">Esci</button>';
+    $("box").innerHTML=s;
+  }
+  function lavora(p,ok){msg("Un attimo…",true);return p.then(function(){return carica()}).then(function(){msg(ok||"",true)},function(e){msg(FB.errore(e))})}
+
+  $("box").addEventListener("change",function(e){if(e.target.id==="nome"){var v=e.target.value.trim().slice(0,30);if(!v||v===P.nome)return;lavora(FB.salvaNome(U.uid,v),"Nome salvato.")}});
+  $("box").addEventListener("click",function(e){
+    var m=e.target.closest("[data-m]");
+    if(m){var v=m.dataset.m;if(v===P.modo)return;
+      if(v==="singolo"&&PT&&!confirm("Passando a Singolo scolleghi "+PT.nome+". Continuare?"))return;
+      var p=(v==="singolo"&&PT?FB.scollega(U.uid,P):Promise.resolve()).then(function(){return v==="singolo"&&P.invito?FB.annullaInvito(U.uid,P):null}).then(function(){return FB.salvaModo(U.uid,v)});
+      lavora(p,v==="singolo"?"Ora usi il calendario da solo.":"Ora puoi collegare il tuo partner.");return}
+    var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+    if(a==="crea")lavora(FB.creaInvito(U.uid,P),"Codice pronto.");
+    else if(a==="annulla")lavora(FB.annullaInvito(U.uid,P),"Codice annullato.");
+    else if(a==="aggiorna")lavora(Promise.resolve(),"");
+    else if(a==="usa")lavora(FB.usaInvito(U.uid,$("cod").value),"Fatto! Ora siete collegati.");
+    else if(a==="scollega"){if(confirm("Scollegare "+PT.nome+"? Non vedrete più i turni l’uno dell’altro."))lavora(FB.scollega(U.uid,P),"Partner scollegato.")}
+    else if(a==="condividi"){var t="Ciao! Usiamo insieme Calendario turni: registrati su "+location.href.replace(/account\.html.*$/,"")+" e scegli “In coppia”. Il mio codice è "+P.invito;
+      if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){msg("Messaggio copiato: incollalo dove vuoi.",true)});}
+    else if(a==="app")location.href="app.html";
+    else if(a==="esci")FB.esci().then(function(){location.replace("index.html")});
+  });
+
+  FB.richiedi().then(function(u){U=u;return carica()}).catch(function(e){msg(FB.errore(e))});
+})();
+</script>
+</body>
+</html>

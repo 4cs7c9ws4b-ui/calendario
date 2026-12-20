@@ -1,0 +1,45 @@
+/* tutorial a schede, stile iOS, colori pieni */
+html.tu-open,html.tu-open body{overflow:hidden}
+#tu{position:fixed;inset:0;z-index:200;display:grid;place-items:end center;padding:0 0 env(safe-area-inset-bottom,0px)}
+@media (min-height:700px){#tu{place-items:center}}
+#tu .tu-bk{position:absolute;inset:0;background:rgba(0,0,0,.42);animation:tuFade .35s ease both}
+#tu .tu-card{position:relative;width:min(100% - 24px,420px);margin:12px;border-radius:32px;background:var(--bg,#fff);color:var(--fg,#000);padding:18px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:tuUp .55s cubic-bezier(.22,1.2,.36,1) both;overflow:hidden}
+#tu.out .tu-bk{animation:tuFade .3s ease reverse both}
+#tu.out .tu-card{animation:tuDown .35s cubic-bezier(.5,0,.75,0) both}
+@keyframes tuFade{from{opacity:0}to{opacity:1}}
+@keyframes tuUp{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tuDown{to{opacity:0;transform:translateY(60px) scale(.96)}}
+#tu .tu-bars{display:flex;gap:5px;margin:0 56px 0 0}
+#tu .tu-bars i{flex:1;height:4px;border-radius:9px;background:var(--sep,rgba(60,60,67,.13));overflow:hidden}
+#tu .tu-bars b{display:block;height:100%;width:0;border-radius:inherit;background:var(--red,#FF8D28);transition:width .45s cubic-bezier(.22,1,.36,1)}
+#tu .tu-skip{position:absolute;top:8px;right:12px;border:0;background:none;color:var(--mut,#8E8E93);font:600 15px/1 var(--font);padding:8px 6px}
+#tu .tu-body{min-height:330px;display:grid;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+#tu .tu-sl{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:26px;animation:tuIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes tuIn{from{opacity:0;transform:translateX(var(--dx,0)) scale(.98)}to{opacity:1;transform:none}}
+#tu .tu-ic{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:var(--red,#FF8D28);color:#fff;animation:tuPop .7s cubic-bezier(.34,1.56,.64,1) .05s both,tuFloat 3.2s ease-in-out .8s infinite}
+#tu .tu-ic svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@keyframes tuPop{from{transform:scale(.5) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tuFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#tu h2{font:700 26px/1.15 var(--font);letter-spacing:-.02em;margin:20px 0 8px}
+#tu p{margin:0;color:var(--mut,#8E8E93);font:500 16px/1.42 var(--font);max-width:330px}
+#tu .tu-x{margin-top:20px;width:100%;animation:tuIn .6s cubic-bezier(.22,1,.36,1) .12s both}
+#tu .tu-dock{display:flex;justify-content:space-around;padding:6px;border-radius:26px;background:var(--card,#F2F2F7)}
+#tu .tu-dock span{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 2px;border-radius:20px;color:var(--fg)}
+#tu .tu-dock span.on{background:var(--tile,#fff);color:var(--red,#FF8D28);animation:tuHi 1.8s ease-in-out .6s infinite}
+:root[data-theme="dark"] #tu .tu-dock span.on{background:#3A3A3C}
+#tu .tu-dock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tu .tu-dock small{font:600 10px/1.1 var(--font)}
+@keyframes tuHi{0%,100%{transform:none}30%{transform:scale(1.08)}55%{transform:scale(.98)}}
+#tu .tu-seg{display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--card,#F2F2F7);width:230px}
+#tu .tu-seg span{padding:9px 0;border-radius:999px;font:600 14px/1 var(--font);color:var(--mut)}
+#tu .tu-seg span.on{background:var(--tile,#fff);color:var(--red,#FF8D28)}
+:root[data-theme="dark"] #tu .tu-seg span.on{background:#3A3A3C}
+#tu .tu-foot{display:flex;gap:10px;margin-top:18px}
+#tu .tu-prev{flex:none;width:52px;border:0;border-radius:16px;background:var(--card,#F2F2F7);color:var(--fg);font:500 28px/1 var(--font)}
+#tu .tu-next{flex:1;border:0;border-radius:16px;padding:16px;background:var(--red,#FF8D28);color:#fff;font:600 17px/1 var(--font);transition:transform .15s}
+#tu .tu-next:active,#tu .tu-prev:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){#tu *{animation:none!important;transition:none!important}}
+:root[data-theme="dark"] #tu .tu-card{background:#1C1C1E}
+:root[data-theme="dark"] #tu .tu-dock,:root[data-theme="dark"] #tu .tu-seg,:root[data-theme="dark"] #tu .tu-prev{background:#2C2C2E}
+:root[data-theme="dark"] #tu .tu-bars i{background:#3A3A3C}
+#tu .tu-body{min-height:350px}

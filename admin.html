@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Calendario turni · Utenti</title>
+<script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}var d=p==="dark"||p==="light"?p:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",d)})();</script>
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<div class="wrap wide">
+  <div class="top"><a href="account.html">‹ Account</a><span></span></div>
+  <h1 style="text-align:left">Utenti registrati</h1>
+  <div id="box"><p class="empty">Carico…</p></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="fb.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)},L=[],Q="";
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function ini(s){return esc((String(s||"?").trim()[0]||"?").toUpperCase())}
+  function data(t){if(!t||!t.toDate)return "";var d=t.toDate();return d.toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})}
+  if(!FB.pronto){$("box").innerHTML='<p class="empty">Il sito non è ancora collegato a Firebase.</p>';return}
+
+  function disegna(){
+    var by={};L.forEach(function(u){by[u.id]=u});
+    var cp=L.filter(function(u){return u.partner&&by[u.partner]&&by[u.partner].partner===u.id}).length;
+    var q=Q.toLowerCase(),F=L.filter(function(u){return !q||(u.nome+" "+u.email).toLowerCase().indexOf(q)>=0});
+    var s='<div class="stats"><div><b>'+L.length+'</b><small>utenti</small></div><div><b>'+L.filter(function(u){return u.modo!=="coppia"}).length+'</b><small>singoli</small></div><div><b>'+(cp/2)+'</b><small>coppie</small></div></div>'
+      +'<input class="search" id="q" type="search" placeholder="Cerca per nome o email" value="'+esc(Q)+'">'
+      +'<div class="card anim">';
+    if(!F.length)s+='<p class="empty">Nessun utente</p>';
+    F.forEach(function(u){
+      var p=u.partner&&by[u.partner]&&by[u.partner].partner===u.id?by[u.partner]:null;
+      var sub=esc(u.email)+(data(u.creato)?' · dal '+data(u.creato):'')+(p?' · con '+esc(p.nome):(u.modo==="coppia"?' · senza partner':''));
+      s+='<div class="row"><span class="av'+(u.modo==="coppia"?' pt':'')+'">'+ini(u.nome)+'</span><span class="t"><b>'+esc(u.nome)+(FB.isAdmin(u.id)?' (tu)':'')+'</b><small>'+sub+'</small></span><span class="tag'+(u.modo==="coppia"?' cp':'')+'">'+(u.modo==="coppia"?'Coppia':'Singolo')+'</span></div>';
+    });
+    s+='</div><p class="note">Vedi solo nome, email e modalità. I turni e gli impegni restano privati.</p>';
+    var had=document.activeElement&&document.activeElement.id==="q";
+    $("box").innerHTML=s;
+    if(had){var i=$("q");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+  }
+  $("box").addEventListener("input",function(e){if(e.target.id==="q"){Q=e.target.value;disegna()}});
+
+  FB.richiedi().then(function(u){
+    if(!FB.isAdmin(u.uid)){$("box").innerHTML='<p class="empty">Questa pagina è solo per l’amministratore.</p>';return}
+    FB.fs.collection("users").onSnapshot(function(sn){
+      L=sn.docs.map(function(d){var x=d.data();x.id=d.id;return x});
+      L.sort(function(a,b){return ((b.creato&&b.creato.seconds)||0)-((a.creato&&a.creato.seconds)||0)});
+      disegna();
+    },function(){$("box").innerHTML='<p class="empty">Non riesco a leggere gli utenti. Controlla di aver messo il tuo codice utente anche nelle regole di Firestore.</p>'});
+  });
+})();
+</script>
+</body>
+</html>
