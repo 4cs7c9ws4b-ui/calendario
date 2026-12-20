@@ -1,13 +1,13 @@
 rules_version = '2';
 // Regole di sicurezza del database.
 // Copia tutto in Firebase > Firestore Database > Regole, e premi "Pubblica".
-// Sostituisci INCOLLA_QUI_IL_TUO_UID con il tuo codice utente (lo trovi nella pagina Account del sito).
+// Amministratore: il codice utente in isAdmin() qui sotto (lo trovi nella pagina Account del sito).
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signed() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    function isAdmin() { return signed() && me() == "INCOLLA_QUI_IL_TUO_UID"; }
+    function isAdmin() { return signed() && me() == "rYnwih0wiLVB3ADD6Ss0igUw1zp1"; }
     function u(id) { return get(/databases/$(database)/documents/users/$(id)).data; }
     function uAfter(id) { return getAfter(/databases/$(database)/documents/users/$(id)).data; }
     function inv(c) { return /databases/$(database)/documents/inviti/$(c); }
