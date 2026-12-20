@@ -26,6 +26,10 @@
         return {uid: u.uid, partner: pt ? pt.uid : null};
       });
     });
+  }).catch(function(e){
+    /* account senza invito: esce e torna alla pagina di accesso */
+    if(e && e.code === "no-invito"){ FB.esci().then(function(){ location.replace("index.html#noinvito"); }); return new Promise(function(){}); }
+    throw e;
   });
 
   window.claude = {
