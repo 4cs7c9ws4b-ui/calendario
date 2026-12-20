@@ -11,11 +11,20 @@ service cloud.firestore {
     function u(id) { return get(/databases/$(database)/documents/users/$(id)).data; }
     function uAfter(id) { return getAfter(/databases/$(database)/documents/users/$(id)).data; }
     function inv(c) { return /databases/$(database)/documents/inviti/$(c); }
+    function acc(c) { return /databases/$(database)/documents/accessi/$(c); }
+    function haProfilo() { return signed() && exists(/databases/$(database)/documents/users/$(me())); }
+    // ci si registra solo con un invito: un codice dell'amministratore, usato in questo stesso momento,
+    // oppure il codice di un partner non ancora usato
+    function invitoValido(c) {
+      return c is string && c.size() >= 6 && c.size() <= 12
+        && ((exists(acc(c)) && get(acc(c)).data.usatoDa == null && getAfter(acc(c)).data.usatoDa == me())
+            || (exists(inv(c)) && get(inv(c)).data.usatoDa == null));
+    }
     // due persone sono in coppia solo se ognuna ha scelto l'altra
     function inCoppiaCon(id) { return signed() && u(id).get('partner', null) == me() && u(me()).get('partner', null) == id; }
     function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     function profiloValido(d) {
-      return d.keys().hasOnly(['nome', 'email', 'modo', 'partner', 'invito', 'creato'])
+      return d.keys().hasOnly(['nome', 'email', 'modo', 'partner', 'invito', 'accesso', 'creato'])
         && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 40
         && d.modo in ['singolo', 'coppia'];
     }
@@ -28,11 +37,13 @@ service cloud.firestore {
       allow create: if signed() && me() == uid
         && profiloValido(request.resource.data)
         && request.resource.data.partner == null
-        && request.resource.data.get('invito', null) == null;
+        && request.resource.data.get('invito', null) == null
+        && (isAdmin() || invitoValido(request.resource.data.get('accesso', null)));
 
       // il tuo profilo: il partner puo' essere tolto, lasciato com'e', o messo solo se e' reciproco
       allow update: if signed() && me() == uid
         && profiloValido(request.resource.data)
+        && request.resource.data.get('accesso', null) == resource.data.get('accesso', null)
         && (request.resource.data.partner == null
             || request.resource.data.partner == resource.data.get('partner', null)
             || uAfter(request.resource.data.partner).get('partner', null) == uid)
@@ -61,15 +72,15 @@ service cloud.firestore {
       // turni, impegni, foto e categorie: li scrivi solo tu, li legge anche il partner
       match /dati/{doc} {
         allow read: if signed() && (me() == uid || inCoppiaCon(uid));
-        allow write: if signed() && me() == uid;
+        allow write: if signed() && me() == uid && haProfilo();
       }
     }
 
     // codici invito per la coppia
     match /inviti/{code} {
-      allow get: if signed();
+      allow get: if true;
       allow list: if false;
-      allow create: if signed() && code.matches('^[A-Z0-9]{6}$')
+      allow create: if haProfilo() && code.matches('^[A-Z0-9]{6}$')
         && request.resource.data.keys().hasOnly(['da', 'nome', 'usatoDa', 'creato'])
         && request.resource.data.da == me()
         && request.resource.data.usatoDa == null;
@@ -78,6 +89,22 @@ service cloud.firestore {
         && onlyChanged(['usatoDa'])
         && request.resource.data.usatoDa == me();
       allow delete: if signed() && (resource.data.da == me() || resource.data.get('usatoDa', null) == me());
+    }
+
+    // codici invito dell'amministratore per far registrare nuove persone
+    match /accessi/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isAdmin() && code.matches('^[A-Z0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['creato', 'usatoDa', 'usatoIl', 'nota'])
+        && request.resource.data.usatoDa == null;
+      allow delete: if isAdmin();
+      // chi si registra segna il codice come usato, insieme alla creazione del suo profilo
+      allow update: if signed() && resource.data.usatoDa == null
+        && onlyChanged(['usatoDa', 'usatoIl'])
+        && request.resource.data.usatoDa == me()
+        && !exists(/databases/$(database)/documents/users/$(me()))
+        && getAfter(/databases/$(database)/documents/users/$(me())).data.get('accesso', null) == code;
     }
   }
 }
