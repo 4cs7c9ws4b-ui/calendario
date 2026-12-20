@@ -1103,3 +1103,24 @@ html body .todaytag::before,html body .todaytag::after{display:none!important}
 html body .hl{background:none!important;box-shadow:none!important;padding:0!important}
 html body .hl .ho{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body .hl .ho::before,html body .hl .ho::after{display:none!important}
+
+/* ===== v62: mese dei turni uguale al mese degli impegni: numeri pieni, trattini sotto, vetro che scivola, si cambia mese col dito ===== */
+#grid,#grid2{touch-action:pan-y;will-change:transform;-webkit-user-select:none;user-select:none;gap:2px!important}
+section[aria-label="Calendario"],section[aria-label="Calendario insieme"]{overflow:hidden}
+#grid .cell,#grid2 .cell{height:50px!important;justify-content:center!important;gap:5px!important;border-radius:14px!important;color:var(--fg)!important;text-shadow:none!important;padding:0!important}
+#grid .cell .mn,#grid2 .cell .mn{display:block;font:700 16px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--fg);text-shadow:none;transition:transform .35s cubic-bezier(.25,.8,.3,1),color .3s}
+#grid .cell.hol .mn,#grid2 .cell.hol .mn,#grid .cell.today .mn,#grid2 .cell.today .mn{color:var(--red)}
+#grid .cell.off .mn,#grid2 .cell.fb .mn{color:var(--mint)}
+#grid .cell.sel .mn,#grid2 .cell.sel .mn{transform:scale(1.1)}
+#grid .cell .mk,#grid2 .cell .mk{display:flex;align-items:center;justify-content:center;gap:3px;height:5px;pointer-events:none}
+#grid .cell .mk i,#grid2 .cell .mk i{display:block;width:10px;height:3px;border-radius:2px}
+#grid .mk .m{background:var(--cyan)}
+#grid .mk .p{background:var(--vio)}
+#grid .mk .f{background:var(--mint)}
+#grid2 .mk .me{background:var(--me)}
+#grid2 .mk .pt{background:var(--pt)}
+#grid .iwglass,#grid2 .iwglass{border-radius:14px}
+.mleg .lgh{font:700 12px/1 var(--font);color:var(--red)}
+.cal-nav .todaytag[hidden]{display:none!important}
+html:root body .card .cal-nav .todaytag.todaytag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:0!important;border-radius:999px;background:var(--pl-bg)!important;background-image:none!important;box-shadow:var(--pl-sh)!important;color:var(--red)!important;font:700 13px/1 var(--font)!important;text-transform:none!important;letter-spacing:0!important}
+.lg2 .lg-free,.lg2 .lg-hol{background:none!important}
