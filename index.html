@@ -53,16 +53,16 @@
 <script>
 (function(){
   var W=document.getElementById("wel"),B=document.body,M=null;
-  var H=function(){return window.innerHeight||700},y0=0,t0=0,dy=0,drag=false,done=false,last=[];
+  var H=function(){return window.innerHeight||700},y0=0,t0=0,dy=0,drag=false,done=false,last=[],hit=false;
   function set(y){dy=y;var q=Math.max(0,Math.min(1,-y/(H()*.55)));W.style.transform="translateY("+(y<0?y:y*.25)+"px)";W.style.setProperty("--p",q.toFixed(3));B.style.setProperty("--q",q.toFixed(3))}
   function open(){if(done)return;done=true;W.classList.add("go");B.classList.add("go");W.classList.add("out");B.style.setProperty("--q","1");
     if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
     setTimeout(function(){W.remove();B.classList.remove("welc","go");B.style.removeProperty("--q");var e=document.getElementById("email");if(e&&matchMedia("(pointer:fine)").matches)e.focus()},560)}
   function back(){W.classList.add("go");B.classList.add("go");set(0);setTimeout(function(){W.classList.remove("go");B.classList.remove("go")},560)}
-  W.addEventListener("pointerdown",function(e){if(done)return;drag=true;y0=e.clientY;t0=e.timeStamp;last=[[e.clientY,e.timeStamp]];W.classList.remove("go");B.classList.remove("go");try{W.setPointerCapture(e.pointerId)}catch(_){}});
+  W.addEventListener("pointerdown",function(e){if(done)return;drag=true;hit=!!(e.target.closest&&e.target.closest(".hint"));y0=e.clientY;t0=e.timeStamp;last=[[e.clientY,e.timeStamp]];W.classList.remove("go");B.classList.remove("go");try{W.setPointerCapture(e.pointerId)}catch(_){}});
   W.addEventListener("pointermove",function(e){if(!drag)return;set(e.clientY-y0);last.push([e.clientY,e.timeStamp]);if(last.length>5)last.shift()});
   function up(e){if(!drag)return;drag=false;var a=last[0],v=a?(e.clientY-a[0])/Math.max(1,e.timeStamp-a[1]):0;
-    if(Math.abs(dy)<6&&e.target.closest&&e.target.closest(".hint")){open();return}
+    if(Math.abs(dy)<6&&hit){open();return}
     if(-dy>H()*.2||v<-.45)open();else back()}
   W.addEventListener("pointerup",up);W.addEventListener("pointercancel",function(){if(drag){drag=false;back()}});
   W.addEventListener("wheel",function(e){if(e.deltaY>25)open()},{passive:true});
