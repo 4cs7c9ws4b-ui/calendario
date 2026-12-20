@@ -15,4 +15,4 @@ window.FIREBASE_CONFIG = {
   appId: "1:369129030842:web:6386e4d99a18c8b5cb2e83"
 };
 
-window.ADMIN_UID = "INCOLLA_QUI_IL_TUO_UID";
+window.ADMIN_UID = "rYnwih0wiLVB3ADD6Ss0igUw1zp1";
