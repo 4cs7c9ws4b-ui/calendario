@@ -89,6 +89,9 @@
     </div>
 
     <div id="reg" hidden>
+      <h2>Codice invito</h2>
+      <div class="card"><label class="f"><span>Si entra solo su invito: scrivi il codice che hai ricevuto</span><input id="acc" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="es. K7P2QX9A"></label></div>
+      <p class="note" id="accnota">Non ce l'hai? Chiedilo a chi ti ha parlato del sito, oppure al tuo partner se lo usa già.</p>
       <h2>Come lo usi</h2>
       <div class="modi">
         <button type="button" class="modo" data-m="singolo" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>Singolo</b><small>Solo i tuoi turni e impegni</small></button>
@@ -134,17 +137,25 @@
     [].forEach.call(document.querySelectorAll("[data-m]"),function(x){x.setAttribute("aria-pressed",String(x===b))});
     $("cpbox").hidden=modo!=="coppia"});
   if(/registr/i.test(location.hash))setReg(true);
+  var mi=/invito=([A-Za-z0-9-]+)/i.exec(decodeURIComponent(location.hash||""));
+  if(mi){setReg(true);$("acc").value=FB.normCodice(mi[1]);$("accnota").textContent="Hai ricevuto un invito: il codice è già scritto qui sopra."}
+  if(/noinvito/.test(location.hash))msg("Il tuo account non ha un invito valido. Chiedi un codice invito a chi gestisce il sito.");
 
   $("f").addEventListener("submit",function(e){
     e.preventDefault();if(busy)return;
-    var em=$("email").value.trim(),pw=$("pw").value,nm=$("nome").value.trim(),cod=FB.normCodice($("cod").value);
+    var em=$("email").value.trim(),pw=$("pw").value,nm=$("nome").value.trim(),cod=FB.normCodice($("cod").value),acc=FB.normCodice($("acc").value);
     if(reg&&!nm){msg("Scrivi il tuo nome.");$("nome").focus();return}
+    if(reg&&!acc){msg("Per registrarti serve un codice invito.");$("acc").focus();return}
     if(!em){msg("Scrivi la tua email.");$("email").focus();return}
     if(reg&&modo==="coppia"&&cod&&cod.length!==6){msg("Il codice del partner ha 6 caratteri.");return}
     busy=true;$("go").disabled=true;msg(reg?"Creo il tuo account…":"Accedo…",true);
-    var p=reg?FB.registra(nm,em,pw,modo).then(function(u){
-      if(modo==="coppia"&&cod)return FB.usaInvito(u.uid,cod).then(function(){try{localStorage.setItem("turni-solo","0")}catch(e){}vai()},function(er){location.replace("account.html#errore="+encodeURIComponent(er.message))});
-      location.replace(modo==="coppia"?"account.html#invita":"app.html");
+    var p=reg?FB.controllaInvito(acc).then(function(inv){
+      var m=modo,pc=cod;
+      if(inv.tipo==="partner"){m="coppia";pc=inv.codice}  /* il codice del partner vale anche come invito */
+      return FB.registra(nm,em,pw,m,inv.codice,inv.tipo).then(function(u){
+        if(m==="coppia"&&pc)return FB.usaInvito(u.uid,pc).then(function(){try{localStorage.setItem("turni-solo","0")}catch(e){}vai()},function(er){location.replace("account.html#errore="+encodeURIComponent(er.message))});
+        location.replace(m==="coppia"?"account.html#invita":"app.html");
+      });
     }):FB.entra(em,pw).then(vai);
     p.catch(function(er){busy=false;$("go").disabled=false;msg(FB.errore(er))});
   });
