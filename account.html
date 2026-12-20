@@ -47,7 +47,7 @@
           +'<button class="btn danger" data-a="scollega">Scollega il partner</button>';
       }else{
         if(P.invito){
-          s+='<div class="card pad"><p style="margin:0;text-align:center;color:var(--mut);font-size:14px">Manda questo codice al tuo partner. Lo scrive in Account, alla voce “Ho un codice”.</p><div class="code" id="code">'+esc(P.invito)+'</div></div>'
+          s+='<div class="card pad"><p style="margin:0;text-align:center;color:var(--mut);font-size:14px">Manda questo codice al tuo partner. Se non è ancora registrato, il codice gli fa anche da invito.</p><div class="code" id="code">'+esc(P.invito)+'</div></div>'
             +'<button class="btn" data-a="condividi">Manda il codice</button><button class="btn alt" data-a="aggiorna">Ha già scritto il codice? Aggiorna</button><button class="link" data-a="annulla">Annulla il codice</button>';
         }else{
           s+='<button class="btn" data-a="crea">Crea un codice per il partner</button>';
@@ -77,13 +77,13 @@
     else if(a==="aggiorna")lavora(Promise.resolve(),"");
     else if(a==="usa")lavora(FB.usaInvito(U.uid,$("cod").value),"Fatto! Ora siete collegati.");
     else if(a==="scollega"){if(confirm("Scollegare "+PT.nome+"? Non vedrete più i turni l’uno dell’altro."))lavora(FB.scollega(U.uid,P),"Partner scollegato.")}
-    else if(a==="condividi"){var t="Ciao! Usiamo insieme Calendario turni: registrati su "+location.href.replace(/account\.html.*$/,"")+" e scegli “In coppia”. Il mio codice è "+P.invito;
+    else if(a==="condividi"){var t="Ciao! Usiamo insieme Calendario turni. Registrati da questo link: "+FB.linkInvito(P.invito)+" (il mio codice è "+P.invito+")";
       if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){msg("Messaggio copiato: incollalo dove vuoi.",true)});}
     else if(a==="app")location.href="app.html";
     else if(a==="esci")FB.esci().then(function(){location.replace("index.html")});
   });
 
-  FB.richiedi().then(function(u){U=u;return carica()}).catch(function(e){msg(FB.errore(e))});
+  FB.richiedi().then(function(u){U=u;return carica()}).catch(function(e){if(e&&e.code==="no-invito"){FB.esci().then(function(){location.replace("index.html#noinvito")});return}msg(FB.errore(e))});
 })();
 </script>
 </body>
