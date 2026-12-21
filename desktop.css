@@ -5,11 +5,14 @@
   .page{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:22px!important;row-gap:18px!important;align-items:start}
   .page>*{grid-column:1/-1;min-width:0}
   .page>.card{align-self:start}
-  /* Turni: a sinistra domani, riepilogo e mese; a destra la settimana */
-  [data-page="miei"]>#next{grid-column:1;grid-row:3}
-  [data-page="miei"]>#stats{grid-column:1;grid-row:4}
-  [data-page="miei"]>section[aria-label="Calendario"]{grid-column:1;grid-row:5}
-  [data-page="miei"]>#week{grid-column:2;grid-row:3/span 3}
+  /* Turni: sopra i luoghi; Settimana a sinistra con domani a destra; Mese a sinistra con il giorno e il riepilogo a destra */
+  [data-page="miei"]>#lgbar{grid-column:1/-1;grid-row:3}
+  [data-page="miei"]>#week{grid-column:1;grid-row:4}
+  [data-page="miei"]>#next{grid-column:2;grid-row:4}
+  [data-page="miei"]{grid-template-rows:auto auto auto auto auto 1fr}
+  [data-page="miei"]>section[aria-label="Calendario"]{grid-column:1;grid-row:4/span 3}
+  [data-page="miei"]>#tday{grid-column:2;grid-row:4}
+  [data-page="miei"]>#stats{grid-column:2;grid-row:5}
   /* Insieme: a sinistra il giorno e il mese, a destra la settimana */
   [data-page="insieme"]>#dayBoth{grid-column:1;grid-row:2}
   [data-page="insieme"]>section[aria-label="Calendario insieme"]{grid-column:1;grid-row:3}
@@ -19,9 +22,7 @@
   /* Impegni: due colonne dentro ogni vista */
   #imppage .iview[data-view="agenda"]:not([hidden]),#imppage .iview[data-view="mese"]:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;align-items:start}
   #imppage .iview[data-view="agenda"]>*{grid-column:1/-1;min-width:0}
-  #imppage #iweek{grid-column:1!important;grid-row:3}
-  #imppage #inext{grid-column:1!important;grid-row:4}
-  #imppage #iday{grid-column:2!important;grid-row:3/span 2}
+  #imppage #iweek{grid-column:1/-1!important;grid-row:3}
   #imppage #imese{grid-column:1}
   #imppage #imday{grid-column:2}
   /* la barra in basso resta come il Dock del Mac; il mouse mostra cosa si può toccare */
@@ -29,5 +30,5 @@
   .card{transition:box-shadow .25s}
 }
 @media (min-width:1000px) and (hover:hover){
-  .wrow:hover,.iwrow:hover{filter:brightness(.98)}
+  .wrow:hover,.iwrow:hover,.iwr:hover,.lgc:hover{filter:brightness(.97)}
 }
