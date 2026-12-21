@@ -1131,3 +1131,180 @@ html:root body .card .cal-nav .todaytag.todaytag{display:inline-flex;align-items
 #imese .iwglass,#grid .iwglass,#grid2 .iwglass{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
 #imese .iwglass::before,#grid .iwglass::before,#grid2 .iwglass::before{content:"";position:absolute;left:50%;top:calc(50% - 21px);width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--red)}
 #imese .imc.sel b,#grid .cell.sel .mn,#grid2 .cell.sel .mn{color:#fff!important;transition:transform .35s cubic-bezier(.25,.8,.3,1),color .2s ease .1s}
+
+/* v64: Settimana e Mese come due schermate, luoghi di lavoro tuoi, pallini dei giorni centrati */
+#dock svg .f{fill:currentColor!important;stroke:none!important}
+/* Turni: si vede una schermata alla volta */
+[data-page="miei"][data-tv="week"]>section[aria-label="Calendario"],[data-page="miei"][data-tv="week"]>#tday,[data-page="miei"][data-tv="week"]>#stats,
+[data-page="miei"][data-tv="month"]>#week,[data-page="miei"][data-tv="month"]>#next{display:none!important}
+/* i tuoi luoghi di lavoro: interruttori sopra le due schermate */
+.lgbar{margin:2px 2px 14px}
+.lgbar[hidden]{display:none!important}
+.lghd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px 4px}
+.lgbar .lgt{margin:0;font:600 12px/1.2 var(--font);color:var(--mut)}
+.lged{padding:4px 6px;border:0;background:none;font:600 13px/1.2 var(--font);color:var(--red);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lged:active{opacity:.6}
+.lgrow{display:flex;flex-wrap:wrap;gap:8px}
+.lgc{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--tile);color:var(--mut);font:600 14px/1 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .3s cubic-bezier(.22,1,.36,1),background-color .25s,color .25s}
+.lgc:active{transform:scale(.94)}
+.lgc i{width:8px;height:8px;border-radius:50%;flex:none;background:transparent;box-shadow:inset 0 0 0 1.5px var(--pc)}
+.lgc.on{background:var(--tile);background:color-mix(in srgb,var(--pc) 17%,transparent);color:var(--fg);color:color-mix(in srgb,var(--pc) 60%,var(--fg));font-weight:700}
+.lgc.on i{background:var(--pc);box-shadow:none}
+.lgc:not(.on):not(.add){text-decoration:line-through;text-decoration-thickness:1.5px}
+.lgc.add{background:none;box-shadow:inset 0 0 0 1.5px var(--sep);border:0;color:var(--fg)}
+.lgc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* settimana dei turni: il luogo come etichetta, i luoghi spenti sbiaditi */
+.wplb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font:700 11px/1.3 var(--font);vertical-align:1px;color:var(--pc);background:rgba(120,120,128,.14);background:color-mix(in srgb,var(--pc) 15%,transparent)}
+.wrow.hid{opacity:.38}
+.irow.hid{opacity:.45}
+/* il giorno scelto sotto il mese */
+#tday .irows{gap:8px}
+#tday .itag{margin-left:auto}
+/* procedura: bottone per creare un luogo nuovo */
+.wpb.add{background:none!important;box-shadow:inset 0 0 0 1.5px var(--sep)!important;color:var(--fg)!important}
+.wpb.add svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+/* scheda dei luoghi: interruttore acceso/spento */
+.lsw{position:relative;flex:none;width:51px;height:31px;padding:0;border:0;border-radius:999px;background:rgba(120,120,128,.24);transition:background-color .25s;touch-action:manipulation}
+.lsw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .3s cubic-bezier(.3,1.3,.4,1)}
+.lsw.on{background:#34C759}
+.lsw.on i{transform:translateX(20px)}
+.lsw:disabled{opacity:.5}
+.lgsh .icrow input{min-width:0;flex:1}
+.lgempty{text-align:center;padding:6px 0}
+/* Impegni, Settimana: i giorni uno sotto l'altro con il turno a destra */
+#imppage [data-view="agenda"] #iwork,#imppage [data-view="agenda"] #iday,#imppage [data-view="agenda"] #inext{display:none!important}
+#iweek .iwlist{display:flex;flex-direction:column;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.iwr{display:flex;align-items:flex-start;gap:12px;padding:9px 10px;border-radius:14px;box-shadow:inset 0 1px 0 var(--sep)}
+.iwr:first-child,.iwr.today,.iwr.today+.iwr{box-shadow:none}
+.iwr.today{background:var(--tile)}
+.iwd{flex:none;width:34px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0;border:0;background:none;color:var(--fg);text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.iwd small{font:700 10px/1.1 var(--font);text-transform:uppercase;color:var(--mut)}
+.iwd b{font:700 17px/1.1 var(--font);font-variant-numeric:tabular-nums}
+.iwd.hol b,.iwr.today .iwd b{color:var(--red)}
+.iwits{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-top:2px}
+.iwit{display:flex;align-items:center;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--fg);text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.iwit i{flex:none;width:4px;height:26px;border-radius:2px}
+.iwit b{flex:none;min-width:40px;font:700 13px/1.2 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
+.iwit span{min-width:0;font:600 15px/1.25 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iwnone{align-self:flex-start;padding:6px 0 0;border:0;background:none;font:400 14px/1.2 var(--font);color:var(--mut);text-align:left}
+.iwsh{flex:none;padding-top:8px;font:600 11px/1.2 var(--font);color:var(--mut);font-variant-numeric:tabular-nums}
+.iwsh.off{color:#1E8E3E}
+:root[data-theme="dark"] .iwsh.off{color:var(--mint)}
+.iwit:active,.iwd:active,.iwnone:active{opacity:.6}
+/* mese: stessa griglia per Turni e Impegni, numero e pallino sempre allo stesso punto */
+#imese .imdow,#imese .imgrid,.card .dow,#grid,#grid2{column-gap:2px!important}
+#imese .imdow span,.card .dow span{font:600 12px/1 var(--font)!important;color:var(--mut);text-align:center;padding-bottom:6px}
+#imese .imc,#grid .cell,#grid2 .cell{height:50px!important;min-height:0!important;padding:4px 0 0!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;min-width:0}
+#imese .imc b,#grid .cell .mn,#grid2 .cell .mn{flex:none;width:34px;height:34px;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;font:700 16px/1 var(--font);font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-align:center}
+#imese .imc.sel b{transform:none!important}
+#imese .imk,#grid .cell .mk,#grid2 .cell .mk{flex:none;height:5px!important;width:100%;display:flex;align-items:center;justify-content:center;gap:3px}
+#imese .iwglass::before,#grid .iwglass::before,#grid2 .iwglass::before{top:4px!important}
+#grid .cell.blank,#grid2 .cell.blank,#imese .imc.blank{visibility:hidden}
+#iweek .head-row .total{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font:800 14px/1 var(--font);letter-spacing:.01em;white-space:nowrap;color:#fff!important}
+#iweek .head-row{margin-bottom:8px!important}
+#iweek .head-row h2{white-space:nowrap;overflow:hidden}
+.wprow .wpb.add{grid-column:1/-1;padding:12px 6px}
+.iwit b.allday{font-weight:600;color:var(--mut)}
+
+/* v65: orari sempre visibili nei badge, Ferie e Malattia */
+:root{--fer:#FF8D28;--mal:#FF3B30}
+:root[data-theme="dark"]{--fer:#FF9230;--mal:#FF453A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fer:#FF9230;--mal:#FF453A}}
+.blk[data-t]{text-overflow:clip!important;transition:font-size .2s}
+.blk .bt{min-width:0;white-space:nowrap}
+.blk.tight{padding-left:3px!important;padding-right:3px!important}
+.blk.tight .pi{display:none!important}
+/* Ferie e Malattia: settimana dei turni */
+#week .wrow .chip.none.free.off.fer{--k:var(--fer)!important;color:var(--fer)!important}
+#week .wrow .chip.none.free.off.mal{--k:var(--mal)!important;color:var(--mal)!important}
+/* mese dei turni e degli impegni */
+#grid .mk .fe{background:var(--fer)}
+#grid .mk .ma{background:var(--mal)}
+#grid .cell.off.fer:not(.sel) .mn,#imese .imc.off.fer:not(.sel) b{color:var(--fer)!important}
+#grid .cell.off.mal:not(.sel) .mn,#imese .imc.off.mal:not(.sel) b{color:var(--mal)!important}
+.mleg .lgx[hidden]{display:none!important}
+/* impegni: etichetta del giorno a destra */
+.iwsh.off.fer{color:var(--fer)!important}
+.iwsh.off.mal{color:var(--mal)!important}
+/* aggiungi turno: quattro scelte */
+.wmode.m4{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:380px}
+.wmode.m4>.wmb{font-size:13.5px;padding:9px 2px}
+.wfree.fer{color:var(--fer)!important}
+.wfree.mal{color:var(--mal)!important}
+.woff.fer .woffi{background:rgba(255,141,40,.16)}
+.woff.fer .woffi::after{border-color:var(--fer)}
+.woff.mal .woffi{background:rgba(255,59,48,.14)}
+.woff.mal .woffi::after{border-color:var(--mal)}
+.woff.fer .woffi::after,.woff.mal .woffi::after{display:none}
+.woffi svg{position:absolute;inset:0;margin:auto;width:30px;height:30px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.woff.fer .woffi svg{stroke:var(--fer)}
+.woff.mal .woffi svg{stroke:var(--mal);stroke-width:3.4}
+/* v66: la settimana di "Aggiungi" scorre col dito */
+#wcalbox{position:relative;overflow:hidden;touch-action:pan-y}
+#wcalbox .wgrid,#wcalbox .wnav{will-change:transform}
+/* ferie arancioni: nel mese hanno un pallino, cosi' non si confondono col trattino della mattina */
+#grid .cell .mk i.fe{width:5px!important;height:5px!important;border-radius:50%!important}
+.mleg .lgx[data-k="ferie"] i{width:5px!important;height:5px!important;border-radius:50%!important}
+/* Insieme: la scheda del giorno e' arancione piena come quella dei Turni, senza vetro */
+#dayBoth.next{background:var(--red)!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:0 10px 28px -14px rgba(255,141,40,.7)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#dayBoth.next::before,#dayBoth.next::after{display:none!important}
+#dayBoth.next h2,#dayBoth.next .line span{color:#fff!important}
+#dayBoth.next .line{border-top-color:rgba(255,255,255,.35)!important}
+#dayBoth.next .line span:first-child{opacity:.92!important}
+#dayBoth.next .line span:first-child::before{box-shadow:0 0 0 2px #fff!important}
+#dayBoth.next .tag,#dayBoth.next .tag.ok{color:#fff!important;background:rgba(255,255,255,.22)!important}
+#dayBoth.next .line .pbadge{color:#fff!important;background:rgba(255,255,255,.18)!important;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.75)!important}
+
+/* v67: resoconto del mese, una schermata con tutti i giorni */
+#stats .statmore{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin:10px 0 0;padding:10px;border:0;border-radius:14px;background:var(--tile);color:var(--red);font:700 14px/1.2 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+#stats .statmore:active{transform:scale(.97)}
+#stats .statmore svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rep{position:fixed;inset:0;z-index:90;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box;background:var(--bg);color:var(--fg);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 32px);transform:translateX(102%);transition:transform .42s cubic-bezier(.22,1,.36,1);box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+.rep.on{transform:none}
+.rep[hidden]{display:none!important}
+.rep>*{max-width:640px;margin-left:auto;margin-right:auto}
+html.repon,html.repon body{overflow:hidden}
+.rephd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.repbk{display:inline-flex;align-items:center;gap:2px;padding:8px 10px 8px 0;border:0;background:none;color:var(--red);font:600 17px/1 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rep svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.repnav{display:flex;gap:8px}
+.repnav button{width:38px;height:38px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--fg);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.repnav button:active,.rf:active,.rs:active,.rr:active{transform:scale(.96)}
+.repk{margin:10px 4px 0;font:600 13px/1.2 var(--font);color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.repm{margin:2px 4px 14px!important;font:800 30px/1.1 var(--font)!important;letter-spacing:-.02em}
+.repsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rs{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:12px 14px;border:0;border-radius:18px;background:var(--card);color:var(--fg);text-align:left;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s,transform .3s cubic-bezier(.22,1,.36,1);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rs small{font:600 12px/1.2 var(--font);color:var(--mut)}
+.rs b{font:800 26px/1.15 var(--font);font-variant-numeric:tabular-nums}
+.rs span{font:500 12px/1.2 var(--font);color:var(--mut)}
+.rs.lib b{color:var(--mint)}
+.rs.fer b{color:var(--fer)}
+.rs.mal b{color:var(--mal)}
+.rs.on{box-shadow:inset 0 0 0 2px var(--red)}
+.repf{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 12px;padding:2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.repf::-webkit-scrollbar{display:none}
+.rf{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--fg);font:600 14px/1 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,transform .3s cubic-bezier(.22,1,.36,1)}
+.rf.on{background:var(--red);color:#fff}
+.replist{display:flex;flex-direction:column;padding:4px 0;border-radius:22px;background:var(--card)}
+.rr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 14px;border:0;background:none;color:var(--fg);text-align:left;box-shadow:inset 0 -1px 0 var(--sep);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.rr:last-child{box-shadow:none}
+.rr.today{background:var(--tile);border-radius:14px;box-shadow:none}
+.rd{flex:none;width:34px;display:flex;flex-direction:column;gap:1px}
+.rd small{font:700 10px/1.1 var(--font);text-transform:uppercase;color:var(--mut)}
+.rd b{font:700 17px/1.15 var(--font);font-variant-numeric:tabular-nums}
+.rd.hol b,.rr.today .rd b{color:var(--red)}
+.rb{flex:none;width:4px;height:34px;border-radius:2px}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rt b{font:600 15px/1.25 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.rt small{font:500 12px/1.25 var(--font);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr.lib .rt b{color:var(--mint)}
+.rr.fer .rt b{color:var(--fer)}
+.rr.mal .rt b{color:var(--mal)}
+.rr.nes .rt b{color:var(--mut);font-weight:500}
+.rh{flex:none;font:700 15px/1 var(--font);font-variant-numeric:tabular-nums}
+.rr:not(.lav) .rh{color:var(--mut);font-weight:600}
+.rr.hid{opacity:.45}
+.repnone{margin:0;padding:28px 16px;text-align:center;color:var(--mut)}
+.repfoot{margin:14px 4px 0;text-align:center;font:500 14px/1.4 var(--font);color:var(--mut)}
+.repfoot b{color:var(--fg)}
+@media (min-width:1000px){.rep{padding-left:32px;padding-right:32px}.repsum{grid-template-columns:repeat(4,minmax(0,1fr))}}
