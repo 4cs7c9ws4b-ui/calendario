@@ -1,45 +1,95 @@
-/* tutorial a schede, stile iOS, colori pieni */
-html.tu-open,html.tu-open body{overflow:hidden}
-#tu{position:fixed;inset:0;z-index:200;display:grid;place-items:end center;padding:0 0 env(safe-area-inset-bottom,0px)}
-@media (min-height:700px){#tu{place-items:center}}
-#tu .tu-bk{position:absolute;inset:0;background:rgba(0,0,0,.42);animation:tuFade .35s ease both}
-#tu .tu-card{position:relative;width:min(100% - 24px,420px);margin:12px;border-radius:32px;background:var(--bg,#fff);color:var(--fg,#000);padding:18px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:tuUp .55s cubic-bezier(.22,1.2,.36,1) both;overflow:hidden}
-#tu.out .tu-bk{animation:tuFade .3s ease reverse both}
-#tu.out .tu-card{animation:tuDown .35s cubic-bezier(.5,0,.75,0) both}
-@keyframes tuFade{from{opacity:0}to{opacity:1}}
-@keyframes tuUp{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes tuDown{to{opacity:0;transform:translateY(60px) scale(.96)}}
-#tu .tu-bars{display:flex;gap:5px;margin:0 56px 0 0}
-#tu .tu-bars i{flex:1;height:4px;border-radius:9px;background:var(--sep,rgba(60,60,67,.13));overflow:hidden}
-#tu .tu-bars b{display:block;height:100%;width:0;border-radius:inherit;background:var(--red,#FF8D28);transition:width .45s cubic-bezier(.22,1,.36,1)}
-#tu .tu-skip{position:absolute;top:8px;right:12px;border:0;background:none;color:var(--mut,#8E8E93);font:600 15px/1 var(--font);padding:8px 6px}
-#tu .tu-body{min-height:330px;display:grid;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
-#tu .tu-sl{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:26px;animation:tuIn .5s cubic-bezier(.22,1,.36,1) both}
-@keyframes tuIn{from{opacity:0;transform:translateX(var(--dx,0)) scale(.98)}to{opacity:1;transform:none}}
-#tu .tu-ic{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:var(--red,#FF8D28);color:#fff;animation:tuPop .7s cubic-bezier(.34,1.56,.64,1) .05s both,tuFloat 3.2s ease-in-out .8s infinite}
-#tu .tu-ic svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-@keyframes tuPop{from{transform:scale(.5) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes tuFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-#tu h2{font:700 26px/1.15 var(--font);letter-spacing:-.02em;margin:20px 0 8px}
-#tu p{margin:0;color:var(--mut,#8E8E93);font:500 16px/1.42 var(--font);max-width:330px}
-#tu .tu-x{margin-top:20px;width:100%;animation:tuIn .6s cubic-bezier(.22,1,.36,1) .12s both}
-#tu .tu-dock{display:flex;justify-content:space-around;padding:6px;border-radius:26px;background:var(--card,#F2F2F7)}
-#tu .tu-dock span{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 2px;border-radius:20px;color:var(--fg)}
-#tu .tu-dock span.on{background:var(--tile,#fff);color:var(--red,#FF8D28);animation:tuHi 1.8s ease-in-out .6s infinite}
-:root[data-theme="dark"] #tu .tu-dock span.on{background:#3A3A3C}
-#tu .tu-dock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#tu .tu-dock small{font:600 10px/1.1 var(--font)}
-@keyframes tuHi{0%,100%{transform:none}30%{transform:scale(1.08)}55%{transform:scale(.98)}}
-#tu .tu-seg{display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--card,#F2F2F7);width:230px}
-#tu .tu-seg span{padding:9px 0;border-radius:999px;font:600 14px/1 var(--font);color:var(--mut)}
-#tu .tu-seg span.on{background:var(--tile,#fff);color:var(--red,#FF8D28)}
-:root[data-theme="dark"] #tu .tu-seg span.on{background:#3A3A3C}
-#tu .tu-foot{display:flex;gap:10px;margin-top:18px}
-#tu .tu-prev{flex:none;width:52px;border:0;border-radius:16px;background:var(--card,#F2F2F7);color:var(--fg);font:500 28px/1 var(--font)}
-#tu .tu-next{flex:1;border:0;border-radius:16px;padding:16px;background:var(--red,#FF8D28);color:#fff;font:600 17px/1 var(--font);transition:transform .15s}
-#tu .tu-next:active,#tu .tu-prev:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){#tu *{animation:none!important;transition:none!important}}
-:root[data-theme="dark"] #tu .tu-card{background:#1C1C1E}
-:root[data-theme="dark"] #tu .tu-dock,:root[data-theme="dark"] #tu .tu-seg,:root[data-theme="dark"] #tu .tu-prev{background:#2C2C2E}
-:root[data-theme="dark"] #tu .tu-bars i{background:#3A3A3C}
-#tu .tu-body{min-height:350px}
+/* guida interattiva: luce sul punto da toccare, fumetto, schede di inizio e fine, coriandoli */
+#co{position:fixed;inset:0;z-index:400;pointer-events:none;font-family:var(--font);-webkit-tap-highlight-color:transparent}
+#co .co-hole{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:50%;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 200vmax rgba(0,0,0,.52);transition:opacity .35s ease}
+#co.on .co-hole{opacity:1}
+#co.out .co-hole{opacity:0}
+#co.mv .co-hole,#co.card .co-hole{transition:left .46s cubic-bezier(.22,1,.36,1),top .46s cubic-bezier(.22,1,.36,1),width .46s cubic-bezier(.22,1,.36,1),height .46s cubic-bezier(.22,1,.36,1),border-radius .46s ease,opacity .35s ease}
+#co .co-hole::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px rgba(255,255,255,.75);opacity:.9}
+#co.card .co-hole::after{opacity:0}
+#co.tap .co-hole::after{animation:coGlow 1.7s ease-in-out infinite}
+#co.ok .co-hole::after{animation:coOk .5s ease-out both}
+@keyframes coGlow{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 14px 2px rgba(255,141,40,.45)}50%{box-shadow:0 0 0 3px #fff,0 0 28px 8px rgba(255,141,40,.8)}}
+@keyframes coOk{0%{box-shadow:0 0 0 3px #fff,0 0 0 0 rgba(255,141,40,.9)}100%{box-shadow:0 0 0 2px rgba(255,255,255,0),0 0 0 22px rgba(255,141,40,0)}}
+/* chi tocca fuori dal punto illuminato non cambia niente */
+#co .co-b{position:fixed;left:0;top:0;width:0;height:0;pointer-events:auto;touch-action:none;background:transparent}
+#co.out .co-b{pointer-events:none}
+#co.tap .co-cv,#co.free .co-cv{display:none}
+
+/* il dito che tocca, e quello che trascina */
+#co .co-tapr{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;display:none}
+#co.tap .co-tapr{display:block}
+#co.ok .co-tapr{display:none}
+#co .co-tapr i{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(255,141,40,.5);animation:coTap 1.7s cubic-bezier(.2,.7,.4,1) infinite}
+#co .co-tapr i+i{animation-delay:.55s}
+@keyframes coTap{0%{transform:scale(.25);opacity:.95}100%{transform:scale(1.7);opacity:0}}
+#co .co-sw{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;display:none}
+#co.swipe .co-sw{display:block}
+#co.ok .co-sw{display:none}
+#co .co-sw i{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 12px rgba(0,0,0,.3),0 0 0 4px rgba(255,141,40,.35);animation:coSw 2s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes coSw{0%{transform:translateX(56px) scale(.8);opacity:0}14%{transform:translateX(52px) scale(1);opacity:1}64%{transform:translateX(-56px) scale(1);opacity:1}80%,100%{transform:translateX(-60px) scale(.8);opacity:0}}
+
+/* il fumetto */
+#co .co-tip{position:fixed;left:-999px;top:0;width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:12px 16px 14px;border-radius:22px;
+  background:var(--card,#fff);color:var(--fg,#000);box-shadow:0 18px 48px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.06);pointer-events:auto;
+  opacity:0;transform:translateY(8px) scale(.96);transition:opacity .26s ease,transform .42s cubic-bezier(.22,1.35,.36,1)}
+#co .co-tip.in{opacity:1;transform:none}
+#co.card .co-tip{display:none}
+:root[data-theme="dark"] #co .co-tip{background:#2C2C2E;box-shadow:0 18px 48px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.1)}
+#co .co-arr{position:absolute;left:20px;width:16px;height:16px;background:inherit;border-radius:3px;transform:rotate(45deg)}
+#co .co-tip[data-p="b"] .co-arr{top:-6px}
+#co .co-tip[data-p="t"] .co-arr{bottom:-6px}
+#co .co-tip[data-p="n"] .co-arr{display:none}
+#co .co-top{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+#co .co-n{flex:none;font:700 12px/1 var(--font);color:var(--red,#FF8D28);font-variant-numeric:tabular-nums}
+#co .co-pr{flex:1;height:4px;border-radius:9px;background:var(--sep,rgba(60,60,67,.13));overflow:hidden}
+#co .co-pr i{display:block;height:100%;border-radius:inherit;background:var(--red,#FF8D28);transition:width .5s cubic-bezier(.22,1,.36,1)}
+#co .co-skip{flex:none;border:0;background:none;padding:6px 2px;margin:-6px 0;color:var(--mut,#8E8E93);font:600 14px/1 var(--font);cursor:pointer}
+#co .co-tip h3{margin:0 0 4px;font:700 18px/1.2 var(--font);letter-spacing:-.01em}
+#co .co-tip p{margin:0;font:500 15px/1.38 var(--font);color:var(--mut,#6C6C70)}
+:root[data-theme="dark"] #co .co-tip p{color:rgba(235,235,245,.72)}
+#co .co-tip .co-hint{display:flex;align-items:center;gap:8px;margin-top:10px;font:600 13px/1.2 var(--font);color:var(--red,#FF8D28)}
+#co .co-dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:coDot 1.4s ease-in-out infinite}
+@keyframes coDot{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+#co .co-btns{display:flex;gap:8px;margin-top:12px}
+#co .co-btns button{flex:1;border:0;border-radius:14px;padding:12px 10px;background:var(--tile,#F2F2F7);color:var(--fg,#000);font:600 15px/1 var(--font);cursor:pointer;transition:transform .15s}
+:root[data-theme="dark"] #co .co-btns button:not(.main){background:#3A3A3C}
+#co .co-btns button.main{background:var(--red,#FF8D28);color:#fff}
+#co .co-btns button:active{transform:scale(.97)}
+#co .co-late{max-height:0;margin-top:0;overflow:hidden;opacity:0;transition:max-height .35s ease,margin .35s ease,opacity .3s ease}
+#co .co-late.on{max-height:60px;margin-top:12px;opacity:1}
+
+/* schede di inizio e di fine */
+#co .co-card{position:fixed;left:50%;top:50%;width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:24px 22px 18px;border-radius:32px;text-align:center;
+  background:var(--card,#fff);color:var(--fg,#000);box-shadow:0 24px 60px rgba(0,0,0,.32);pointer-events:auto;transform:translate(-50%,-50%);
+  animation:coCard .6s cubic-bezier(.22,1.3,.36,1) both}
+:root[data-theme="dark"] #co .co-card{background:#1C1C1E;box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 .5px rgba(255,255,255,.1)}
+#co .co-card.out{animation:coCardOut .26s cubic-bezier(.5,0,.75,0) both}
+@keyframes coCard{from{opacity:0;transform:translate(-50%,-50%) translateY(40px) scale(.92)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes coCardOut{to{opacity:0;transform:translate(-50%,-50%) scale(.94)}}
+#co .co-k{display:inline-block;margin:0 0 12px;padding:5px 11px;border-radius:999px;background:rgba(255,141,40,.14);color:var(--red,#FF8D28);font:700 12px/1 var(--font);letter-spacing:.04em;text-transform:uppercase}
+#co .co-ic{width:80px;height:80px;margin:0 auto 16px;border-radius:24px;display:grid;place-items:center;background:var(--red,#FF8D28);color:#fff;
+  box-shadow:0 12px 26px -10px rgba(255,141,40,.8);animation:coPop .7s cubic-bezier(.34,1.56,.64,1) .08s both,coFloat 3.2s ease-in-out .9s infinite}
+#co .co-ic svg{width:42px;height:42px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#co .co-card.fin .co-ic{animation:coPopBig .9s cubic-bezier(.34,1.7,.5,1) both,coFloat 3.2s ease-in-out 1s infinite}
+@keyframes coPop{from{transform:scale(.5) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes coPopBig{0%{transform:scale(.2) rotate(-25deg);opacity:0}55%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none}}
+@keyframes coFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#co .co-card h2{margin:0 0 8px;padding:0;font:700 26px/1.15 var(--font);letter-spacing:-.02em;text-transform:none;color:inherit}
+#co .co-tip h3{text-transform:none;color:inherit;padding:0}
+#co .co-card.fin h2{font-size:30px;background:linear-gradient(90deg,#FF8D28,#FF2D55 50%,#AF52DE);-webkit-background-clip:text;background-clip:text;color:transparent}
+#co .co-card p{margin:0 auto;max-width:300px;color:var(--mut,#6C6C70);font:500 16px/1.42 var(--font)}
+:root[data-theme="dark"] #co .co-card p{color:rgba(235,235,245,.72)}
+#co .co-card .co-btns{flex-direction:column;margin-top:20px}
+#co .co-card .co-btns button{padding:15px;font-size:17px;border-radius:16px}
+#co .co-card .co-btns button:not(.main){background:none;color:var(--mut,#8E8E93);padding:10px;font-size:15px}
+:root[data-theme="dark"] #co .co-card .co-btns button:not(.main){background:none}
+
+/* esplosione e coriandoli */
+.co-boom{position:fixed;left:50%;top:44%;z-index:405;pointer-events:none}
+.co-boom i{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:4px solid #FF8D28;animation:coBoom 1s cubic-bezier(.1,.7,.3,1) both}
+.co-boom i+i{border-color:#FFD60A;animation-delay:.12s}
+@keyframes coBoom{0%{transform:scale(.2);opacity:1}100%{transform:scale(9);opacity:0;border-width:1px}}
+.co-conf{position:fixed;left:0;top:0;width:100%;height:100%;z-index:410;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){#co *,#co *::after,.co-boom i{animation:none!important;transition:none!important}}
