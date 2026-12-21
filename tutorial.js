@@ -1,80 +1,347 @@
-/* Tutorial a schede: si apre la prima volta che entri, e si riapre dal profilo ("Come funziona").
-   Scorri a destra/sinistra, tocca il lato destro per andare avanti, "Salta" per chiudere. */
+/* Guida interattiva: illumina un punto dell'app e ti fa toccare le cose davvero.
+   - Chi entra per la prima volta: tutorial completo, passo passo (anche come collegare il partner).
+   - Chi usava gia' l'app: tour delle novita', con finale a coriandoli.
+   Si riapre dal profilo: "Come funziona" (apriTutorial) e "Novità" (apriNovita).
+   Nella pagina Account, con #guida, ti accompagna a collegare il partner. */
 (function(){
+  "use strict";
+  var VER="v67",RELEASE=new Date(2026,11,21).getTime();
+  var RED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var ACC=/account\.html$/.test(location.pathname);
+  var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
+  function uid(){return window.__fbUid||"x"}
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function kOld(){return "turni-tutorial-"+uid()}
+  function kNew(){return "turni-guida-"+VER+"-"+uid()}
+  function seen(){lsSet(kOld(),"1");lsSet(kNew(),"1")}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
   var IC={
+    spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
     cal:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v4M16 3v4M3 10h18"/>',
-    miei:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
-    add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
-    insieme:'<circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.6"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15.5 15.2c3 0 5.5 1.7 5.5 4.8"/>',
-    free:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
-    imp:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/>',
-    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+    party:'<path d="M4 20l5.5-13.5L17.5 14.5z"/><path d="M13 4.5c.6 1.2.4 2.6-.5 3.5M16.5 7.5c1.3-.4 2.7 0 3.5 1M15 3.5l.5-1M20.5 5l1-.5M19 11.5l1.5.5"/>',
     link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    swipe:'<path d="M8 12h12M16 8l4 4-4 4"/><path d="M4 7v10"/>',
-    theme:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'
+    ok:'<path d="M5 12.5l4.2 4.2L19 7"/>'
   };
-  var DOCK=[["miei","Turni"],["cal","Calendario"],["add","Aggiungi"],["insieme","Insieme"],["free","Liberi"]];
-  function sv(k){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'}
-  function dock(on,solo){return '<div class="tu-dock">'+DOCK.filter(function(d){return !solo||(d[0]!=="insieme"&&d[0]!=="free")}).map(function(d){return '<span class="'+(d[0]===on?"on":"")+'">'+sv(d[0])+'<small>'+d[1]+'</small></span>'}).join("")+'</div>'}
-  function seg(on){return '<div class="tu-seg"><span class="'+(on==="t"?"on":"")+'">Turni</span><span class="'+(on==="i"?"on":"")+'">Impegni</span></div>'}
+  function sv(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[k]||IC.spark)+'</svg>'}
 
-  function slides(){
-    var me=window.__fbMe||{},pt=window.__fbPartner,solo=!pt,nm=(me.nome||"").split(" ")[0];
-    var L=[
-      {ic:"cal",t:"Ciao"+(nm?" "+nm:"")+"!",d:"Qui tieni i tuoi turni di lavoro e i tuoi impegni, sempre a portata di mano. Ti mostro come funziona in pochi passi.",x:""},
-      {ic:"add",t:"Aggiungi i turni",d:"Tocca Aggiungi nella barra in basso. Scegli uno o più giorni, scrivi l’orario e, se c’è, la pausa. Puoi segnare anche i giorni liberi.",x:dock("add",solo)},
-      {ic:"miei",t:"I tuoi turni",d:"In Turni trovi il turno di domani, la settimana e il riepilogo del mese con ore, domeniche e festivi. Calendario ti porta al mese intero: tocca un giorno per vederlo.",x:dock("miei",solo)},
-      {ic:"imp",t:"Impegni",d:"Tocca Impegni in alto, o scorri la pagina verso sinistra, per cene, visite e appuntamenti. Ogni impegno ha una categoria con il suo colore.",x:seg("i")}
-    ];
-    if(pt){
-      L.push({ic:"insieme",t:"Tu e "+(pt.nome||"il partner"),d:"In Insieme vedete i turni di tutti e due, uno sotto l’altro, giorno per giorno. Ognuno modifica solo i propri.",x:dock("insieme",false)});
-      L.push({ic:"free",t:"Liberi insieme",d:"Liberi vi mostra le ore in cui nessuno dei due lavora. Negli Impegni puoi creare un impegno “Di coppia” che vedete entrambi.",x:dock("free",false)});
-    }else if(me.modo==="coppia"){
-      L.push({ic:"link",t:"Collega il partner",d:"Tocca la tua foto in alto e apri “Collega il tuo partner”. Crea un codice e mandaglielo: quando lo scrive, vedrete i turni insieme.",x:""});
-    }else{
-      L.push({ic:"link",t:"Anche in coppia",d:"Se vuoi vedere i turni insieme a qualcuno, tocca la tua foto in alto, apri Account e passa a “In coppia”.",x:""});
-    }
-    L.push({ic:"user",t:"Profilo e tema",d:"Tocca la tua foto in alto per cambiarla, aprire Account o rivedere questo tutorial. Il pulsante in alto a destra cambia tema: chiaro, scuro o automatico.",x:"",last:true});
-    return L;
+  /* ---------- elementi veri (non le copie dentro il vetro della barra) ---------- */
+  function real(el){return !!(el&&el.isConnected&&!el.closest('.gl,[inert],[aria-hidden="true"]')&&el.getClientRects().length)}
+  function q(sel){if(typeof sel==="function")return sel();var l=document.querySelectorAll(sel);for(var i=0;i<l.length;i++)if(real(l[i]))return l[i];return null}
+  function tap(sel){var e=q(sel);if(e)e.click();return !!e}
+  function page(){var p=document.querySelectorAll("[data-page]");for(var i=0;i<p.length;i++)if(!p[i].hidden&&real(p[i]))return p[i].dataset.page;return ""}
+  function tv(){var p=document.querySelector('[data-page="miei"]');return p?p.dataset.tv:""}
+  function solo(){return document.documentElement.classList.contains("solo")}
+  function hasPt(){return !!window.__fbPartner&&!solo()}
+  function repOn(){var r=document.getElementById("rep");return !!(r&&r.classList.contains("on"))}
+  function wTitle(){var h=q("#wcalbox .wnav h3");return h?h.textContent:""}
+  function buzz(p){if(navigator.vibrate)try{navigator.vibrate(p||8)}catch(e){}}
+  function fixedEl(el){for(var n=el;n&&n!==document.body;n=n.parentElement){var p=getComputedStyle(n).position;if(p==="fixed"||p==="sticky")return true}return false}
+
+  /* chiude fogli e resoconto, e torna a Turni > Settimana */
+  function closeAll(){
+    if(repOn())tap("#rep .repbk");
+    ["ushbk","ishbk","lpbk"].forEach(function(id){var b=document.getElementById(id);if(b&&b.isConnected)b.click()});
+    var m=document.querySelector(".thmenu");if(m&&!m.hidden)document.body.click();
+  }
+  function toWeek(){
+    closeAll();
+    var p=page();
+    if(p==="impegni"){tap('#imppage [data-sw="miei"]');setTimeout(function(){if(tv()!=="week")tap('#dock [data-dock="miei"]')},1000);return 1500}
+    if(p!=="miei"||tv()!=="week"){tap('#dock [data-dock="miei"]');return 650}
+    try{window.scrollTo({top:0,behavior:RED?"auto":"smooth"})}catch(e){window.scrollTo(0,0)}
+    return 350;
   }
 
-  var REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function apri(){
-    if(document.getElementById("tu"))return;
-    var S=slides(),i=0,el=document.createElement("div");el.id="tu";el.setAttribute("role","dialog");el.setAttribute("aria-label","Come funziona");
-    el.innerHTML='<div class="tu-bk"></div><div class="tu-card"><div class="tu-bars">'+S.map(function(){return '<i><b></b></i>'}).join("")+'</div>'
-      +'<button type="button" class="tu-skip">Salta</button><div class="tu-body" aria-live="polite"></div>'
-      +'<div class="tu-foot"><button type="button" class="tu-prev" aria-label="Indietro">‹</button><button type="button" class="tu-next">Avanti</button></div></div>';
-    document.body.appendChild(el);document.documentElement.classList.add("tu-open");
-    var body=el.querySelector(".tu-body"),bars=el.querySelectorAll(".tu-bars b"),next=el.querySelector(".tu-next"),prev=el.querySelector(".tu-prev");
-    function show(n,dir){
-      i=Math.max(0,Math.min(S.length-1,n));var s=S[i];
-      body.innerHTML='<div class="tu-sl" style="--dx:'+(dir||0)*36+'px"><div class="tu-ic">'+sv(s.ic)+'</div><h2>'+s.t+'</h2><p>'+s.d+'</p>'+(s.x?'<div class="tu-x">'+s.x+'</div>':'')+'</div>';
-      [].forEach.call(bars,function(b,k){b.style.width=k<=i?"100%":"0"});
-      next.textContent=s.last?"Inizia":"Avanti";prev.style.visibility=i?"visible":"hidden";
-    }
-    function chiudi(){
-      try{localStorage.setItem("turni-tutorial-"+(window.__fbUid||"x"),"1")}catch(e){}
-      el.classList.add("out");document.documentElement.classList.remove("tu-open");setTimeout(function(){el.remove()},REDUCED?0:380);
-    }
-    next.addEventListener("click",function(){if(S[i].last)chiudi();else show(i+1,1)});
-    prev.addEventListener("click",function(){show(i-1,-1)});
-    el.querySelector(".tu-skip").addEventListener("click",chiudi);
-    el.querySelector(".tu-bk").addEventListener("click",chiudi);
-    body.addEventListener("click",function(e){var r=body.getBoundingClientRect();if(e.clientX>r.left+r.width*.6){if(S[i].last)chiudi();else show(i+1,1)}else if(e.clientX<r.left+r.width*.25&&i)show(i-1,-1)});
-    var x0=null,y0=0;
-    body.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-    body.addEventListener("touchend",function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
-      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){e.preventDefault();if(dx<0){if(S[i].last)chiudi();else show(i+1,1)}else show(i-1,-1)}});
-    document.addEventListener("keydown",function k(e){if(!document.getElementById("tu")){document.removeEventListener("keydown",k);return}
-      if(e.key==="ArrowRight")next.click();else if(e.key==="ArrowLeft")prev.click();else if(e.key==="Escape")chiudi()});
-    show(0,0);setTimeout(function(){next.focus()},50);
+  /* ---------- motore ---------- */
+  var T=null,co,hole,cv,bl={},tip,tapr,swp,raf=0;
+  function build(){
+    co=document.createElement("div");co.id="co";
+    co.innerHTML='<div class="co-hole"></div><div class="co-b" data-b="t"></div><div class="co-b" data-b="l"></div><div class="co-b" data-b="r"></div><div class="co-b" data-b="d"></div><div class="co-b co-cv"></div>'
+      +'<div class="co-tapr" aria-hidden="true"><i></i><i></i></div><div class="co-sw" aria-hidden="true"><i></i></div>'
+      +'<div class="co-tip" role="dialog" aria-live="polite" aria-label="Guida"></div>';
+    document.body.appendChild(co);
+    hole=co.querySelector(".co-hole");cv=co.querySelector(".co-cv");tip=co.querySelector(".co-tip");tapr=co.querySelector(".co-tapr");swp=co.querySelector(".co-sw");
+    [].forEach.call(co.querySelectorAll(".co-b[data-b]"),function(b){bl[b.dataset.b]=b});
+    [].forEach.call(co.querySelectorAll(".co-b"),function(b){b.addEventListener("click",nudge);b.addEventListener("pointerdown",function(e){e.preventDefault()})});
+    tip.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!T)return;
+      if(b.classList.contains("co-skip")){skip();return}
+      var k=Number(b.dataset.k),s=T.s,o=s&&s.btns&&s.btns[k];
+      if(!o){if(b.dataset.next)next();return}
+      if(o.fn)o.fn();if(o.skip){skip();return}if(o.next)next()});
+    requestAnimationFrame(function(){co.classList.add("on")});
   }
-  window.apriTutorial=apri;
+  function nudge(){if(!T||!tip)return;buzz(14);if(tip.animate&&!RED)tip.animate([{transform:"translateX(0)"},{transform:"translateX(-7px)"},{transform:"translateX(6px)"},{transform:"translateX(-3px)"},{transform:"translateX(0)"}],{duration:340,easing:"ease-out"})}
+  function count(){var k=0;for(var i=0;i<=T.i&&i<T.cnt.length;i++)if(T.cnt[i])k++;return [Math.max(1,k),T.tot]}
+  function val(v){return typeof v==="function"?v():v}
 
-  /* la prima volta che questo utente entra, appena l'app sa chi è */
-  var tries=0;(function wait(){
-    if(window.__fbUid){var seen=null;try{seen=localStorage.getItem("turni-tutorial-"+window.__fbUid)}catch(e){}if(!seen)setTimeout(apri,900);return}
-    if(++tries<80)setTimeout(wait,150);
+  function run(steps,opt){
+    if(T)end();
+    T={steps:steps,i:-1,tok:0,opt:opt||{}};
+    T.cnt=steps.map(function(s){return !s.card&&!s.nc&&(!s.when||!!s.when())});T.tot=T.cnt.filter(Boolean).length;build();
+    window.addEventListener("click",onTap,true);window.addEventListener("pointerup",onTap,true);
+    document.addEventListener("keydown",onKey);
+    loop();go(0);
+  }
+  function go(n){
+    if(!T)return;var tok=++T.tok;T.i=n;T.el=null;T.s=null;T.done=false;clearTimeout(T.lt);clearInterval(T.pi);
+    var s=T.steps[n];if(!s){finish();return}
+    if(s.when&&!s.when()){go(n+1);return}
+    tipOut();co.classList.remove("tap","free","swipe","ok","card");
+    var w=0;try{w=s.before?s.before()||0:0}catch(e){w=0}
+    setTimeout(function(){if(!T||tok!==T.tok)return;if(s.card){showCard(s);return}find(s,tok,0)},w);
+  }
+  function next(){if(T)go(T.i+1)}
+  function find(s,tok,tries){
+    var el=q(s.sel);
+    if(!el){if(tries<(s.tries||14)){setTimeout(function(){if(T&&tok===T.tok)find(s,tok,tries+1)},120);return}go(T.i+1);return}
+    var r=el.getBoundingClientRect(),vh=innerHeight,fx=fixedEl(el),top=76,bot=vh-(fx?8:112);
+    var inView=fx||(r.top>=top&&r.bottom<=bot)||(r.height>bot-top&&r.top>=0&&r.top<=top+60);
+    if(!inView){try{el.scrollIntoView({block:r.height>bot-top?"start":"center",behavior:RED?"auto":"smooth"})}catch(e){el.scrollIntoView()}}
+    setTimeout(function(){if(T&&tok===T.tok)show(s,el)},inView?0:(RED?80:560));
+  }
+  function show(s,el){
+    T.s=s;T.el=el;T.last=null;
+    co.classList.toggle("tap",!!s.tap);co.classList.toggle("free",!!s.free);co.classList.toggle("swipe",!!s.swipe);
+    co.classList.add("mv");clearTimeout(T.mt);T.mt=setTimeout(function(){if(co)co.classList.remove("mv")},480);
+    var c=count(),pr='<span class="co-pr"><i style="width:'+Math.round(c[0]/Math.max(1,c[1])*100)+'%"></i></span>';
+    var btn="";
+    if(s.btns)btn='<div class="co-btns">'+s.btns.map(function(o,k){return '<button type="button" data-k="'+k+'"'+(o.main?' class="main"':'')+'>'+esc(o.t)+'</button>'}).join("")+'</div>';
+    else if(!s.tap&&!s.done)btn='<div class="co-btns"><button type="button" class="main" data-next="1">'+esc(s.nt||"Avanti")+'</button></div>';
+    else if(s.done)btn='<div class="co-btns co-late"><button type="button" data-next="1">Avanti</button></div>';
+    var hint=s.tap?'<p class="co-hint"><span class="co-dot"></span>'+esc(s.hint||"Tocca il punto illuminato")+'</p>':(s.swipe?'<p class="co-hint"><span class="co-dot"></span>'+esc(s.hint||"Trascina dentro il riquadro")+'</p>':'');
+    tip.innerHTML='<div class="co-top"><span class="co-n">'+c[0]+' di '+c[1]+'</span>'+pr+'<button type="button" class="co-skip">Salta</button></div>'
+      +'<h3>'+esc(val(s.title))+'</h3><p>'+esc(val(s.text))+'</p>'+hint+btn+'<span class="co-arr"></span>';
+    tip.dataset.p="n";T.tipPos=null;
+    if(s.done){var tok=T.tok,t0=wTitle(),base=s.base?s.base():t0;T.base=base;
+      T.pi=setInterval(function(){if(!T||tok!==T.tok){return}if(s.done(T.base)){clearInterval(T.pi);ok();setTimeout(function(){if(T&&tok===T.tok)next()},s.after||520)}},140);
+      T.lt=setTimeout(function(){var l=tip.querySelector(".co-late");if(l)l.classList.add("on")},s.late==null?3500:s.late)}
+    requestAnimationFrame(function(){requestAnimationFrame(function(){if(T&&T.s===s)tip.classList.add("in");var m=tip.querySelector(".co-btns .main")||tip.querySelector(".co-btns button");if(m&&!s.tap)try{m.focus({preventScroll:true})}catch(e){}})});
+  }
+  function ok(){if(!co)return;co.classList.add("ok");buzz(10)}
+  function tipOut(){if(tip){tip.classList.remove("in");tip.dataset.p="n"}}
+  function onTap(e){
+    if(!T||!T.s||!T.el||T.done||!T.s.tap)return;
+    var s=T.s,t=e.target;if(!t||!t.closest)return;
+    if(e.type==="pointerup"&&!s.up)return;
+    var hit=T.el.contains(t)?(s.tapSel?t.closest(s.tapSel):T.el):null;
+    if(!hit||!T.el.contains(hit))return;
+    T.done=true;ok();
+    var tok=T.tok,t0=Date.now();
+    (function wt(){if(!T||tok!==T.tok)return;
+      if(!s.wait||s.wait()||Date.now()-t0>(s.maxWait||3200)){setTimeout(function(){if(T&&tok===T.tok)next()},s.after==null?380:s.after);return}
+      setTimeout(wt,90)})();
+  }
+  function onKey(e){if(!T)return;if(e.key==="Escape"){e.preventDefault();skip()}}
+
+  function setBox(el,x,y,w,h){var s=el.style;s.left=x+"px";s.top=y+"px";s.width=Math.max(0,w)+"px";s.height=Math.max(0,h)+"px"}
+  function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function f(){if(!T)return;raf=requestAnimationFrame(f);frame()})}
+  function frame(){
+    var vw=innerWidth,vh=innerHeight;
+    if(!T.s||T.s.card||!T.el)return;
+    if(!real(T.el)){var n=q(T.s.sel);if(n)T.el=n;else return}
+    var r=T.el.getBoundingClientRect(),s=T.s,p=s.pad==null?8:s.pad;
+    var key=[r.left,r.top,r.width,r.height,vw,vh,tip.offsetHeight].map(Math.round).join(",");
+    if(key===T.last)return;T.last=key;
+    var x=Math.max(4,r.left-p),y=Math.max(4,r.top-p),x2=Math.min(vw-4,r.right+p),y2=Math.min(vh-4,r.bottom+p);
+    if(y2<y+10)y2=y+10;
+    var br=parseFloat(getComputedStyle(T.el).borderTopLeftRadius)||0;
+    hole.style.borderRadius=Math.min((y2-y)/2,(x2-x)/2,(s.r!=null?s.r:br+p))+"px";
+    setBox(hole,x,y,x2-x,y2-y);
+    /* le zone fuori dal punto illuminato non si toccano */
+    var a=Math.max(0,r.left),b=Math.max(0,r.top),c=Math.min(vw,r.right),d=Math.min(vh,r.bottom);
+    setBox(bl.t,0,0,vw,b);setBox(bl.d,0,d,vw,vh-d);setBox(bl.l,0,b,a,d-b);setBox(bl.r,c,b,vw-c,d-b);setBox(cv,a,b,c-a,d-b);
+    var cx=(Math.max(r.left,0)+Math.min(r.right,vw))/2,cy=(Math.max(r.top,0)+Math.min(r.bottom,vh))/2;
+    tapr.style.left=cx+"px";tapr.style.top=cy+"px";swp.style.left=cx+"px";swp.style.top=cy+"px";
+    placeTip({x:x,y:y,w:x2-x,h:y2-y},cx);
+  }
+  function placeTip(R,cx){
+    var vw=innerWidth,vh=innerHeight,tw=tip.offsetWidth,th=tip.offsetHeight,m=12,g=14,pos=T.s.place;
+    var below=vh-(R.y+R.h)-m,above=R.y-m;
+    if(pos!=="b"&&pos!=="t"&&pos!=="in")pos=below>=th+g?"b":above>=th+g?"t":"in";
+    var top=pos==="b"?R.y+R.h+g:pos==="t"?R.y-g-th:vh-th-(T.s.inb||110);
+    top=Math.max(m+6,Math.min(vh-th-m,top));
+    var left=Math.max(m,Math.min(vw-tw-m,cx-tw/2));
+    tip.style.left=left+"px";tip.style.top=top+"px";
+    var ar=tip.querySelector(".co-arr");if(ar)ar.style.left=Math.max(20,Math.min(tw-36,cx-left-8))+"px";
+    tip.dataset.p=pos==="in"?"n":pos;
+  }
+
+  function showCard(s){
+    T.s=s;T.el=null;co.classList.add("card");
+    setBox(hole,innerWidth/2,innerHeight/2,0,0);hole.style.borderRadius="50%";
+    setBox(bl.t,0,0,innerWidth,innerHeight);
+    ["l","r","d"].forEach(function(k){setBox(bl[k],0,0,0,0)});setBox(cv,0,0,0,0);
+    tip.classList.remove("in");
+    var old=co.querySelector(".co-card");if(old)old.remove();
+    var c=document.createElement("div");c.className="co-card"+(s.final?" fin":"");c.setAttribute("role","dialog");c.setAttribute("aria-label",val(s.title));
+    c.innerHTML=(s.k?'<span class="co-k">'+esc(s.k)+'</span>':'')+'<div class="co-ic">'+sv(s.ic)+'</div><h2>'+esc(val(s.title))+'</h2><p>'+esc(val(s.text))+'</p>'
+      +'<div class="co-btns">'+(s.btns||[{t:"Avanti",main:1,next:1}]).map(function(o,k){return '<button type="button" data-k="'+k+'"'+(o.main?' class="main"':'')+'>'+esc(o.t)+'</button>'}).join("")+'</div>';
+    co.appendChild(c);
+    c.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!T)return;var o=(s.btns||[{next:1}])[Number(b.dataset.k)];if(!o)return;
+      if(o.fn)o.fn();if(o.skip){skip();return}if(o.next){c.classList.add("out");setTimeout(function(){c.remove();next()},RED?0:260)}});
+    if(s.final){seen();setTimeout(function(){boom();confetti()},RED?0:160);buzz([12,40,20,40,30])}
+    setTimeout(function(){var m=c.querySelector(".main");if(m)try{m.focus({preventScroll:true})}catch(e){}},60);
+  }
+  function finish(){var o=T&&T.opt;seen();end();if(o&&o.onEnd)o.onEnd()}
+  function skip(){var o=T&&T.opt;seen();end();if(o&&o.onSkip)o.onSkip()}
+  function end(){
+    if(!T)return;T.tok++;clearTimeout(T.lt);clearInterval(T.pi);T=null;cancelAnimationFrame(raf);
+    window.removeEventListener("click",onTap,true);window.removeEventListener("pointerup",onTap,true);document.removeEventListener("keydown",onKey);
+    var c=co;co=null;if(!c)return;c.classList.add("out");c.classList.remove("on");setTimeout(function(){c.remove()},RED?0:420);
+  }
+
+  /* ---------- finale: esplosione e coriandoli ---------- */
+  function boom(){if(RED)return;var b=document.createElement("div");b.className="co-boom";b.innerHTML="<i></i><i></i>";document.body.appendChild(b);setTimeout(function(){b.remove()},1300)}
+  function confetti(){
+    if(RED)return;
+    var c=document.createElement("canvas");c.className="co-conf";c.setAttribute("aria-hidden","true");
+    var dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
+    var x=c.getContext("2d");if(!x){c.remove();return}x.scale(dpr,dpr);
+    var COL=["#FF8D28","#FFB340","#FFD60A","#34C759","#30B0C7","#5AC8FA","#AF52DE","#FF2D55"],P=[];
+    function burst(ox,oy,n,ang,spread,sp){for(var i=0;i<n;i++){var a=ang+(Math.random()-.5)*spread,v=sp*(.35+Math.random()*.85);
+      P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:5+Math.random()*6,h:8+Math.random()*9,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:COL[(Math.random()*COL.length)|0],k:Math.random()<.22,t:0,life:130+Math.random()*90,wb:Math.random()*6.28})}}
+    burst(W/2,H*.44,150,0,6.283,15);
+    setTimeout(function(){burst(-10,H*.86,80,-1.0,.6,22);burst(W+10,H*.86,80,-2.14,.6,22)},280);
+    setTimeout(function(){burst(W*.5,-20,70,1.57,1.2,6)},620);
+    var last=performance.now(),t0=last;
+    requestAnimationFrame(function f(now){var k=Math.min(2.5,(now-last)/16.67);last=now;x.clearRect(0,0,W,H);var alive=0;
+      for(var i=0;i<P.length;i++){var p=P[i];if(p.t>p.life)continue;p.t+=k;alive++;
+        p.vy+=.3*k;p.vx*=Math.pow(.986,k);p.vy*=Math.pow(.986,k);p.wb+=.11*k;p.x+=(p.vx+Math.sin(p.wb)*.7)*k;p.y+=p.vy*k;p.r+=p.vr*k;
+        x.globalAlpha=Math.max(0,Math.min(1,(p.life-p.t)/28));x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);
+        if(p.k){x.beginPath();x.arc(0,0,p.w*.45,0,6.283);x.fill()}else{x.scale(1,Math.cos(p.t*.16+p.wb));x.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
+        x.restore()}
+      if(alive&&now-t0<7000)requestAnimationFrame(f);else c.remove()});
+  }
+
+  /* ---------- i percorsi ---------- */
+  function nm(){var n=((window.__fbMe||{}).nome||"").split(" ")[0];return n}
+  function ptn(){return ((window.__fbPartner||{}).nome||"il partner").split(" ")[0]}
+  function lgOk(){var b=q("#lgbar");return !!b&&!b.hidden}
+  var S={
+    mese:{sel:'#dock [data-dock="cal"]',tap:1,title:"Tocca Mese",text:"Apri la schermata con tutto il mese.",wait:function(){return tv()==="month"&&page()==="miei"},after:520},
+    sett:{sel:'#dock [data-dock="miei"]',tap:1,title:"Tocca Settimana",text:"Torniamo alla tua settimana.",wait:function(){return tv()==="week"&&page()==="miei"},after:480},
+    add:{sel:'#dock [data-dock="add"]',tap:1,title:"Tocca Aggiungi",text:"Sta sempre al centro della barra.",wait:function(){return !!q("#wcalbox")},after:520},
+    repApri:{sel:"#stats .statmore",tap:1,title:"Giorno per giorno",text:"Tocca «Vedi giorno per giorno».",wait:repOn,after:560},
+    repChiudi:{sel:"#rep .repbk",tap:1,title:"Torna indietro",text:"Tocca «Indietro» per chiudere il resoconto.",wait:function(){return !repOn()},after:380},
+    imp:{sel:'[data-page="miei"] [data-sw="impegni"]',tap:1,title:"Tocca Impegni",text:"In alto passi dai turni agli impegni.",wait:function(){return page()==="impegni"&&!!q("#iweek")},after:950},
+    turni:{sel:'#imppage [data-sw="miei"]',tap:1,title:"Torna ai Turni",text:"Tocca Turni in alto.",wait:function(){return page()==="miei"},after:950},
+    swipe:{sel:"#wcalbox",free:1,swipe:1,title:"Scorri le settimane",text:function(){return TOUCH?"Trascina il calendario a destra o a sinistra: va avanti di una settimana alla volta.":"Scorri con due dita sul trackpad, a destra o a sinistra: va avanti di una settimana alla volta."},hint:TOUCH?"Trascina dentro il riquadro":"Scorri sopra il riquadro",done:function(b){var t=wTitle();return !!t&&t!==b},late:3500,after:620}
+  };
+  function cp(o,x){var r={},k;for(k in o)r[k]=o[k];for(k in x)r[k]=x[k];return r}
+
+  function novita(){
+    run([
+      {card:1,k:"Novità",ic:"spark",title:"Ci sono un po’ di novità!",text:"Te le faccio vedere una per una: tocca tu dove si illumina. Ci vuole un minuto.",
+        btns:[{t:"Fammi vedere",main:1,next:1},{t:"Non ora",skip:1}],before:toWeek},
+      {sel:"#dock",pad:6,title:"La barra è nuova",text:"Settimana e Mese ora sono due schermate separate, e Aggiungi sta sempre al centro."},
+      S.mese,
+      {sel:"#grid",tap:1,tapSel:"[data-date]",pad:6,title:"Pallini al centro",text:"I pallini dei giorni ora sono centrati e ordinati. Le ferie sono arancioni, la malattia rossa. Tocca un giorno.",hint:"Tocca un giorno"},
+      cp(S.repApri,{title:"Nuovo: il resoconto del mese",text:"Tocca «Vedi giorno per giorno»: trovi tutto il mese, giorno per giorno, con le ore a fianco."}),
+      {sel:"#rep .repsum",title:"I totali del mese",text:"Ore lavorate, giorni liberi, ferie e malattia. Se tocchi un riquadro, la lista mostra solo quei giorni."},
+      {sel:"#rep .repf",tap:1,tapSel:"[data-repf]",pad:6,title:"Filtra i giorni",text:"Tocca un filtro, per esempio «Lavoro» o «Domeniche».",hint:"Tocca un filtro",after:600},
+      {sel:"#rep .replist",before:function(){if(q("#rep .repnone")){tap('#rep .rf[data-repf="tutti"]');return 420}return 0},place:"in",inb:24,pad:4,title:"Ogni giorno con le sue ore",text:"Lavorati, liberi, ferie e malattia. Se tocchi un giorno, lo apri nel calendario."},
+      S.repChiudi,
+      S.sett,
+      {sel:"#lgbar",when:lgOk,pad:6,title:"I tuoi luoghi di lavoro",text:"Se lavori in più sedi, creale con «Nuovo luogo». Toccane una per spegnerla: i suoi turni non contano nelle ore."},
+      S.add,
+      S.swipe,
+      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Vediamo cosa c’è di nuovo qui.",wait:function(){return !!q("#abody .wmode")},after:480},
+      {sel:'#abody [data-wmode="ferie"]',tap:1,title:"Nuovo: Ferie e Malattia",text:"Oltre a Lavoro e Libero ora puoi segnare Ferie e Malattia. Tocca Ferie.",after:480},
+      {sel:"#wmbody",title:"Le ferie sono arancioni",text:"Nel calendario le ferie si vedono in arancione e la malattia in rosso. Tranquillo: non salvo niente, è solo una prova."},
+      S.sett,
+      cp(S.imp,{title:"Tocca Impegni",text:"Anche gli impegni ora hanno Settimana e Mese, come i turni."}),
+      {sel:"#iweek",place:"in",pad:4,title:"La settimana in verticale",text:"Un giorno sotto l’altro. Tocca un giorno vuoto per aggiungere un impegno proprio lì."},
+      {sel:"#idock",pad:6,title:"Settimana e Mese, anche qui",text:"In basso trovi Settimana, Mese e Aggiungi, come nei turni."},
+      cp(S.turni,{when:hasPt,text:"Manca solo Insieme."}),
+      {when:hasPt,sel:'#dock [data-dock="insieme"]',tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
+      {when:hasPt,sel:"#dayBoth",title:"Arancione, come tutto il resto",text:"Il riquadro del giorno in Insieme ora è arancione pieno, non più di vetro."},
+      {when:hasPt,sel:"#weekBoth",place:"in",pad:4,title:"Orari sempre leggibili",text:"Anche i turni corti, come 18–23, mostrano sempre l’orario: la scritta si adatta al riquadro."},
+      {card:1,final:1,ic:"party",title:"Spero vi piaccia!",text:function(){return "Queste erano tutte le novità. Buon lavoro"+(nm()?", "+nm():"")+"!"},btns:[{t:"Grazie!",main:1,next:1}]}
+    ],{onEnd:toWeek,onSkip:function(){}});
+  }
+
+  function guida(){
+    var pt=hasPt();
+    run([
+      {card:1,ic:"cal",title:"Ciao"+(nm()?" "+nm():"")+"!",text:"Ti faccio vedere come funziona l’app. Tocca tu dove si illumina: in due minuti sai fare tutto.",
+        btns:[{t:"Iniziamo",main:1,next:1},{t:"Salta",skip:1}],before:toWeek},
+      {sel:"#dock",pad:6,title:"La barra in basso",text:pt?"Settimana, Mese, Aggiungi al centro, poi Insieme e Liberi per la coppia.":"Settimana, Aggiungi e Mese: da qui ti muovi in tutta l’app."},
+      cp(S.add,{title:"Aggiungi un turno",text:"Cominciamo dalla cosa più importante. Tocca Aggiungi."}),
+      {sel:"#wcalbox",tap:1,tapSel:"[data-wd]",pad:6,title:"Scegli il giorno",text:"Oggi è già scelto. Tocca il giorno del tuo turno: puoi sceglierne anche più di uno.",hint:"Tocca un giorno",after:450},
+      S.swipe,
+      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Ora scegli che giorno è e l’orario.",wait:function(){return !!q("#abody .wmode")},after:480},
+      {sel:"#abody .wmode",pad:6,title:"Che giorno è?",text:"Lavoro, Libero, Ferie o Malattia. Per un turno lascia Lavoro."},
+      {sel:"#abody .wtime",free:1,pad:6,title:"L’orario",text:"Scorri le rotelle per l’inizio e la fine. Sotto vedi quante ore sono.",nt:"Fatto"},
+      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Adesso la pausa e il luogo.",wait:function(){return !!q("#abody .wchips")},after:480},
+      {sel:"#abody .wchips",free:1,pad:6,title:"La pausa",text:"Se hai una pausa, sceglila: non conta nelle ore lavorate."},
+      {sel:"#abody .wprow",when:function(){return !!q("#abody .wprow")},nc:1,pad:6,title:"Dove lavori",text:"Scegli la sede del turno, o creane una nuova. Puoi averne quante vuoi."},
+      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Vediamo il riepilogo.",wait:function(){return !!q("#abody .wsum,#abody .wsumm")},after:480},
+      {sel:"#afoot #anext",tap:1,title:"Salva il turno",text:"Tocca «Salva turno» per salvarlo davvero. Se era solo una prova, tocca «Salta questo».",hint:"Tocca Salva turno",
+        btns:[{t:"Salta questo",next:1}],wait:function(){return page()==="miei"},maxWait:4500,after:500},
+      cp(S.sett,{nc:1,when:function(){return page()!=="miei"||tv()!=="week"},title:"Tocca Settimana",text:"Andiamo a vedere la tua settimana."}),
+      {sel:"#week",place:"in",pad:4,title:"La tua settimana",text:"Qui vedi i turni giorno per giorno, con le ore della settimana."},
+      {sel:"#next",title:"Il prossimo turno",text:"Il prossimo turno è sempre in primo piano."},
+      {sel:"#lgbar",when:lgOk,pad:6,title:"I tuoi luoghi di lavoro",text:"Se lavori in più sedi, creale con «Nuovo luogo». Toccane una per spegnerla: i suoi turni non contano nelle ore."},
+      S.mese,
+      {sel:"#grid",tap:1,tapSel:"[data-date]",pad:6,title:"Tocca un giorno",text:"Ogni pallino è un giorno: azzurro o viola se lavori, verde se sei libero, arancione per le ferie.",hint:"Tocca un giorno"},
+      {sel:"#tday",title:"Il giorno scelto",text:"Qui trovi il turno di quel giorno: orario, pausa e ore."},
+      {sel:"#stats",place:"in",pad:4,title:"Il riepilogo del mese",text:"Ore totali, domeniche e festivi lavorati."},
+      S.repApri,
+      {sel:"#rep .repsum",title:"Il resoconto",text:"In alto i totali, sotto tutti i giorni con le ore. Tocca un riquadro per filtrare."},
+      S.repChiudi,
+      cp(S.imp,{title:"Gli impegni",text:"Oltre ai turni puoi segnare cene, visite e appuntamenti. Tocca Impegni."}),
+      {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Ogni impegno ha una categoria con il suo colore."},
+      {sel:'#idock [data-iv="add"]',pad:6,title:"Aggiungi un impegno",text:pt?"Da qui aggiungi un impegno. Se lo fai «Di coppia», lo vedete tutti e due.":"Da qui aggiungi un impegno: titolo, orario e categoria."},
+      S.turni,
+      {when:hasPt,sel:'#dock [data-dock="insieme"]',tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
+      {when:hasPt,sel:"#weekBoth",place:"in",pad:4,title:function(){return "Tu e "+ptn()},text:"I vostri turni uno sotto l’altro, giorno per giorno. Ognuno modifica solo i propri."},
+      {when:hasPt,sel:'#dock [data-dock="free"]',tap:1,title:"Tocca Liberi",text:"Le ore libere di tutti e due.",wait:function(){return page()==="liberi"},after:560},
+      {when:hasPt,sel:"#fbody",place:"in",pad:4,title:"Liberi insieme",text:"Le ore in cui nessuno dei due lavora: perfette per organizzarvi."},
+      cp(S.sett,{nc:1,when:function(){return page()!=="miei"||tv()!=="week"}}),
+      {sel:".thm",title:"Chiaro o scuro",text:"Da qui cambi l’aspetto: chiaro, scuro o automatico come il telefono."},
+      {sel:".hav",tap:1,pad:6,title:"Il tuo profilo",text:"Tocca la tua foto.",wait:function(){return !!q("#ush.on")},after:520},
+      {sel:"#ush .uopts",pad:6,title:"La tua foto",text:"Mettila dalla galleria o scattala adesso."},
+      pt?{sel:'#ush a.fbacc[href="account.html"]',pad:6,title:"Account e coppia",text:function(){return "Qui gestisci il tuo account e il collegamento con "+ptn()+"."}}
+        :{sel:'#ush a.fbacc[href="account.html"]',pad:6,title:"Vuoi aggiungere il partner?",text:"Fai così: tocca qui, passa a «In coppia», crea un codice e mandalo al partner. Quando lo scrive, vedete i turni insieme.",
+          btns:[{t:"Portami lì",fn:function(){seen();location.href="account.html#guida"}},{t:"Dopo",main:1,next:1}]},
+      {sel:'#ush [data-tu="guida"]',pad:6,title:"Rivedi la guida",text:"Se ti serve, riapri questa guida da qui. In «Novità» trovi le cose nuove dell’app."},
+      {card:1,final:1,ic:"party",before:function(){closeAll();return 380},title:"Tutto pronto!",text:"Ora sai usare l’app. Spero ti piaccia!",btns:[{t:"Inizia",main:1,next:1}]}
+    ],{onEnd:toWeek,onSkip:function(){}});
+  }
+
+  /* pagina Account: collega il partner, passo passo */
+  function guidaAccount(){
+    try{history.replaceState(null,"",location.pathname)}catch(e){}
+    function sel(s){var b=q(s);return !!b}
+    run([
+      {sel:'#modo [data-m="coppia"]',when:function(){var b=q('#modo [data-m="coppia"]');return !!b&&b.getAttribute("aria-selected")!=="true"},tap:1,pad:6,
+        title:"Passa a «In coppia»",text:"Tocca qui: così puoi collegare il tuo partner.",wait:function(){return sel('[data-a="crea"],[data-a="condividi"],.av.pt')},maxWait:8000,after:450},
+      {sel:'[data-a="crea"]',tap:1,pad:6,title:"Crea il codice",text:"Tocca qui: crei un codice da mandare al tuo partner.",wait:function(){return sel("#code")},maxWait:8000,after:450},
+      {sel:"#code",pad:6,title:"Questo è il tuo codice",text:"Il partner lo scrive nel suo account. Se non è ancora registrato, gli serve anche per iscriversi."},
+      {sel:'[data-a="condividi"]',pad:6,title:"Mandalo al partner",text:"Tocca «Manda il codice» per mandarlo con WhatsApp o un messaggio. Quando lo scrive, vedete i turni insieme."},
+      {sel:"#cod",when:function(){return !q(".av.pt")},pad:8,title:"Hai ricevuto tu un codice?",text:"Se è il partner che ti ha mandato il suo codice, scrivilo qui e tocca «Collegami»."},
+      {card:1,ic:"link",title:function(){return q(".av.pt")?"Siete collegati!":"Fatto!"},
+        text:"Quando siete collegati, nel calendario trovi Insieme e Liberi nella barra in basso.",btns:[{t:"Apri il calendario",main:1,fn:function(){end();location.href="app.html"}},{t:"Resto qui",next:1}]}
+    ],{});
+  }
+
+  window.apriTutorial=function(){setTimeout(guida,60)};
+  window.apriNovita=function(){setTimeout(novita,60)};
+
+  /* parte da sola: la prima volta guida completa, a chi c'era gia' le novita' */
+  if(ACC){
+    if(/^#guida/.test(location.hash)){var t1=Date.now();(function w(){if(q("#modo")||q("#box .btn")){setTimeout(guidaAccount,500);return}if(Date.now()-t1<15000)setTimeout(w,200)})()}
+    return;
+  }
+  function decide(){
+    if(!window.__fbUid||lsGet(kNew())||T||document.getElementById("co"))return;
+    var me=window.__fbMe||{},cr=me.creato,ms=cr?(cr.toMillis?cr.toMillis():cr.seconds?cr.seconds*1000:0):0;
+    if(lsGet(kOld())||(ms&&ms<RELEASE))novita();else guida();
+  }
+  var t0=Date.now();(function wait(){
+    if(window.__fbUid&&window.__appPronto&&q("#dock")){setTimeout(decide,900);return}
+    if(Date.now()-t0<20000)setTimeout(wait,200);else decide();
   })();
 })();
