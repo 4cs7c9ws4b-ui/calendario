@@ -45,6 +45,7 @@
     })(performance.now());
   }
   function glideAll(snap){if(!add)return;add.querySelectorAll(GROUPS).forEach(function(g){glide(g,snap)})}
+  window.__lglSnap=function(){glideAll(true)};
   if(add){
     /* nuovo passaggio o nuova settimana: la goccia compare gia' al suo posto */
     new MutationObserver(function(list){var fresh=list.some(function(m){return [].some.call(m.addedNodes,function(n){return n.nodeType===1&&!n.classList.contains("lgl")&&(n.matches(GROUPS)||n.querySelector(GROUPS))})});if(fresh)requestAnimationFrame(function(){glideAll(true)});requestAnimationFrame(function(){backBtn();wheels()})}).observe(add.querySelector("#abody"),{childList:true,subtree:true});
@@ -99,15 +100,20 @@
     c.querySelectorAll("input,select,textarea,button,a").forEach(function(n){n.setAttribute("tabindex","-1");n.removeAttribute("name")});
     c.setAttribute("aria-hidden","true");c.setAttribute("inert","");return c}
   var SIDES=[["gl-c",""],["gl-t","t"],["gl-b","b"],["gl-l","l"],["gl-r","r"]];
-  function Glass(w){
-    var boxes=SIDES.map(function(s){var b=document.createElement("div");b.className="gl "+s[0];w.appendChild(b);return b}),C=[];
+  /* live: il centro del vetro e' la pagina vera vista attraverso (si muove con lei, in tempo reale);
+     le copie servono solo ai bordi, dove la luce si piega: mentre la pagina cambia spariscono un attimo
+     e tornano appena la pagina e' ferma, gia' aggiornate */
+  function Glass(w,live){
+    if(live)w.classList.add("live");
+    var boxes=SIDES.map(function(s){var b=document.createElement("div");b.className="gl "+s[0];w.appendChild(b);return b}),C=[],first=live?1:0;
     function build(){
       var base=pageCopy(),q=MAIN.getBoundingClientRect(),css="position:absolute;margin:0;pointer-events:none;animation:none;transition:none;width:"+q.width+"px;height:"+q.height+"px",gen=(w.__gen=(w.__gen||0)+1);
       /* prima il pezzo centrale, poi i bordi uno per volta nei momenti liberi: nessun fotogramma lungo */
-      function put(i){var c=i?base.cloneNode(true):base;c.style.cssText=css;boxes[i].replaceChildren(c);C[i]=c}
-      if(!C.length){C=[];boxes.forEach(function(b,i){put(i)});sync();return}
-      put(0);sync();var i=1,ric2=window.requestIdleCallback||function(f){return setTimeout(f,16)};
-      (function nxt(){if(i>=boxes.length||w.__gen!==gen)return;ric2(function(){if(w.__gen!==gen)return;put(i++);sync();nxt()},{timeout:500})})();
+      function put(i){var c=i>first?base.cloneNode(true):base;c.style.cssText=css;boxes[i].replaceChildren(c);C[i]=c}
+      function fresh(){if(w.__gen===gen)w.classList.remove("stale")}
+      if(!C.length){C=[];for(var j=first;j<boxes.length;j++)put(j);sync();fresh();return}
+      put(first);sync();var i=first+1,ric2=window.requestIdleCallback||function(f){return setTimeout(f,16)};
+      (function nxt(){if(w.__gen!==gen)return;if(i>=boxes.length){fresh();return}ric2(function(){if(w.__gen!==gen)return;put(i++);sync();nxt()},{timeout:live?120:500})})();
     }
     function sync(){
       if(!C.length||!w.isConnected)return;
@@ -126,12 +132,14 @@
     /* la copia si rifa' solo a pagina ferma: mai durante uno swipe o un'animazione */
     var rb=0,ric=window.requestIdleCallback||function(f){return setTimeout(f,1)};
     function busy(){if(window.__touching)return true;try{return document.getAnimations().some(function(a){return a.playState==="running"&&!(a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest(".dock,.gl"))&&!(a.effect&&a.effect.getTiming&&a.effect.getTiming().iterations===Infinity)})}catch(e){return false}}
-    function later(){clearTimeout(rb);rb=setTimeout(function tryB(){if(!w.isConnected)return;if(busy()){rb=setTimeout(tryB,250);return}ric(function(){if(w.isConnected)build()},{timeout:800})},450)}
+    function later(){if(live){w.__gen=(w.__gen||0)+1;w.classList.add("stale")}
+      clearTimeout(rb);rb=setTimeout(function tryB(){if(!w.isConnected)return;if(busy()){rb=setTimeout(tryB,live?110:250);return}ric(function(){if(w.isConnected)build()},{timeout:live?250:800})},live?130:450)}
     var mo=new MutationObserver(function(list){
       if(!w.isConnected){mo.disconnect();return}
-      for(var j=0;j<list.length;j++){var t=list[j].target;if(t.nodeType===1&&t.closest&&t.closest(".dock"))continue;later();return}
+      for(var j=0;j<list.length;j++){var t=list[j].target;if(t.nodeType!==1)t=t.parentNode;if(t&&t.closest&&t.closest(".dock,.gl"))continue;later();return}
     });
-    mo.observe(MAIN,{childList:true,subtree:true,attributes:true,characterData:true,attributeFilter:["class","hidden"]});
+    /* il vetro live si accorge di ogni cambio (anche di schermata, come Settimana e Mese); quello del menu solo dei grandi cambi */
+    mo.observe(MAIN,live?{childList:true,subtree:true,attributes:true,characterData:true}:{childList:true,subtree:true,attributes:true,characterData:true,attributeFilter:["class","hidden"]});
     function onScroll(){if(!w.isConnected){window.removeEventListener("scroll",onScroll);return}sync()}
     window.addEventListener("scroll",onScroll,{passive:true});
     window.addEventListener("resize",function(){sync();later()});
@@ -149,7 +157,7 @@
     var dock=document.querySelector(".dock");
     if(dock){
       var dw=document.createElement("div");dw.className="dlens glass";dw.setAttribute("aria-hidden","true");document.body.appendChild(dw);dock.classList.add("haslens");
-      dw.style.height=dock.offsetHeight+"px";Glass(dw);
+      dw.style.height=dock.offsetHeight+"px";Glass(dw,true);
     }
   }
 })();

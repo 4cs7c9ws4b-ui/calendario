@@ -1308,3 +1308,9 @@ html.repon,html.repon body{overflow:hidden}
 .repfoot{margin:14px 4px 0;text-align:center;font:500 14px/1.4 var(--font);color:var(--mut)}
 .repfoot b{color:var(--fg)}
 @media (min-width:1000px){.rep{padding-left:32px;padding-right:32px}.repsum{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* v68: vetro della barra in basso dal vivo. Il centro mostra la pagina vera attraverso il vetro (segue ogni movimento);
+   ai bordi le copie piegate tornano appena la pagina e' ferma */
+.dlens.glass.live{-webkit-backdrop-filter:blur(1px) saturate(1.4);backdrop-filter:blur(1px) saturate(1.4)}
+.dlens.live .gl-c{display:none}
+.dlens.live .gl-t,.dlens.live .gl-b,.dlens.live .gl-l,.dlens.live .gl-r{transition:opacity .26s ease}
+.dlens.live.stale .gl-t,.dlens.live.stale .gl-b,.dlens.live.stale .gl-l,.dlens.live.stale .gl-r{opacity:0;transition-duration:.12s}

@@ -1556,66 +1556,106 @@ main{gap:10px!important}
     },true);
     el.addEventListener("click",function(e){var it=e.target.closest&&e.target.closest(".wi");if(!it)return;var c=it.parentNode;c.scrollTo({top:[].indexOf.call(c.children,it)*36,behavior:"smooth"})});
     /* settimana dopo / prima con lo swipe; sui passi successivi, swipe verso destra per tornare indietro */
-    /* Aggiungi, "Che giorni?": la settimana segue il dito e scorre via in modo continuo.
-       Un gesto = una settimana sola, anche con il trackpad (che continua a mandare eventi per inerzia) */
-    var WB=false;
-    function wParts(){var b=document.getElementById("wcalbox");return b?[b.querySelector(".wgrid"),b.querySelector(".wnav")].filter(Boolean):[]}
-    function wWeek(n,off){
-      off=off||0;
-      if(!W||W.saved||W.step!==0||!wOk()||WB)return false;
-      var box=document.getElementById("wcalbox");if(!box)return false;
-      var olds=wParts().map(function(el){return {c:el.cloneNode(true),t:el.offsetTop,l:el.offsetLeft,w:el.offsetWidth,h:el.offsetHeight}});
-      var bw=box.clientWidth||320;
-      wPick(iso(addDays(fromIso(W.date),7*n)));W.days=[W.date];
+    /* Aggiungi, "Che giorni?": le settimane stanno una accanto all'altra, come le pagine su iPhone.
+       Mentre trascini arriva quella vicina; quando lasci, una molla la porta al suo posto con la velocita' del dito.
+       Un gesto = una settimana sola, anche con il trackpad */
+    var PG=null;
+    function wParts(){var b=document.getElementById("wcalbox");return b?[b.querySelector(":scope>.wgrid:not(.wghost)"),b.querySelector(":scope>.wnav:not(.wghost)")].filter(Boolean):[]}
+    /* le settimane vicine (prima e dopo), disegnate accanto a quella di adesso */
+    function wGhosts(box,real){
+      var sv={wk:W.wk,days:W.days},G={};
+      [-1,1].forEach(function(n){
+        var d=addDays(fromIso(W.date),7*n);W.wk=iso(addDays(d,-((d.getDay()+6)%7)));W.days=[iso(d)];
+        var t=document.createElement("div");t.innerHTML=wCalInner();
+        G[n]=real.map(function(r){var g=t.querySelector(":scope>."+(r.classList.contains("wgrid")?"wgrid":"wnav"));
+          g.classList.add("wghost");g.setAttribute("aria-hidden","true");g.setAttribute("inert","");
+          g.style.cssText="position:absolute;margin:0;pointer-events:none;top:"+r.offsetTop+"px;left:"+r.offsetLeft+"px;width:"+r.offsetWidth+"px;height:"+r.offsetHeight+"px;transform:translate3d("+(n*box.clientWidth)+"px,0,0)";
+          box.appendChild(g);return g});
+      });
+      W.wk=sv.wk;W.days=sv.days;return G}
+    function pgAlive(){return !!(PG&&PG.box.isConnected&&PG.real.every(function(n){return n.isConnected&&n.parentNode===PG.box})&&PG.g[1][0].isConnected)}
+    function pgKill(){if(!PG)return;if(PG.raf)cancelAnimationFrame(PG.raf);[-1,1].forEach(function(n){PG.g[n].forEach(function(g){if(g.parentNode)g.remove()})});
+      PG.real.forEach(function(p){p.style.transform="";p.style.transition="";p.style.opacity=""});PG=null}
+    function pgDraw(){var x=PG.x,bw=PG.bw,f=function(v){return "translate3d("+v.toFixed(2)+"px,0,0)"};
+      PG.real.forEach(function(p){p.style.transform=f(x)});PG.g[-1].forEach(function(p){p.style.transform=f(x-bw)});PG.g[1].forEach(function(p){p.style.transform=f(x+bw)})}
+    /* inizio del gesto; se la molla sta ancora andando, la si prende al volo da dov'e' */
+    function pgBegin(){
+      if(PG&&!pgAlive())pgKill();
+      if(PG){if(PG.raf){cancelAnimationFrame(PG.raf);PG.raf=0}PG.base=PG.x;PG.s=[];return true}
+      if(!W||W.saved||W.step!==0||!wOk())return false;
+      var box=document.getElementById("wcalbox"),real=wParts();if(!box||real.length<2)return false;
+      PG={box:box,real:real,bw:box.clientWidth||320,x:0,base:0,s:[],raf:0};
+      real.forEach(function(p){p.style.transition="none";p.style.opacity=""});
+      PG.g=wGhosts(box,real);return true}
+    function pgMove(x){if(!PG)return;var bw=PG.bw,ax=Math.abs(x);
+      if(ax>bw)x=(x<0?-1:1)*(bw+(ax-bw)*.22);
+      PG.x=x;var now=performance.now();PG.s.push([now,x]);while(PG.s.length>2&&now-PG.s[0][0]>90)PG.s.shift();pgDraw()}
+    function pgVel(){var s=PG&&PG.s;if(!s||s.length<2)return 0;var a=s[0],b=s[s.length-1];return performance.now()-b[0]>90?0:(b[1]-a[1])/Math.max(8,b[0]-a[0])}
+    /* fine del gesto: si sceglie la pagina (un colpo veloce basta) e la molla ci arriva senza rimbalzi */
+    function pgRelease(v,force){
+      if(!pgAlive()){pgKill();return}
+      var bw=PG.bw,r=-PG.x/bw,p;
+      if(force)p=force;else if(Math.abs(v)>.2)p=v<0?Math.ceil(r):Math.floor(r);else p=r>.3?1:r<-.3?-1:0;
+      p=Math.max(-1,Math.min(1,p));
+      var T=-p*bw,w=2*Math.PI/.44,vx=v*1000,d=PG.x-T;
+      if(vx*d<0&&Math.abs(vx)>w*Math.abs(d))vx=-w*d;
+      if(REDUCED){pgEnd(p);return}
+      var last=0;
+      (function step(now){
+        if(!pgAlive()){pgKill();return}
+        var dt=Math.min(.034,last?(now-last)/1000:.016);last=now;
+        var n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;
+        for(var i=0;i<n;i++){vx+=(-w*w*(PG.x-T)-2*w*vx)*h;PG.x+=vx*h}
+        pgDraw();
+        if(Math.abs(PG.x-T)<.35&&Math.abs(vx)<24){PG.x=T;pgDraw();PG.raf=0;pgEnd(p);return}
+        PG.raf=requestAnimationFrame(step);
+      })(performance.now());
+    }
+    /* arrivati: la settimana nuova diventa quella vera (identica a quella appena vista, nessuno scatto) */
+    function pgEnd(p){var box=PG.box;
+      if(!p){pgKill();return}
+      PG=null;
+      wPick(iso(addDays(fromIso(W.date),7*p)));W.days=[W.date];
       box.innerHTML=wCalInner();
+      if(window.__lglSnap)window.__lglSnap();
       var wi=document.getElementById("winfo");if(wi)wi.innerHTML=wInfo();
       if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}
-      if(REDUCED||!box.animate)return true;
-      WB=true;
-      var news=wParts(),D=420,E="cubic-bezier(.2,.8,.25,1)";
-      olds.forEach(function(o,ix){var c=o.c,nu=news[ix];
-        c.removeAttribute("id");c.style.cssText="position:absolute;margin:0;pointer-events:none;top:"+o.t+"px;left:"+o.l+"px;width:"+o.w+"px;height:"+o.h+"px";c.setAttribute("aria-hidden","true");box.appendChild(c);
-        c.animate([{transform:"translateX("+off+"px)",opacity:1},{transform:"translateX("+(-n*bw)+"px)",opacity:.2}],{duration:D,easing:E,fill:"forwards"});
-        setTimeout(function(){if(c.parentNode)c.remove()},D+40);
-        if(nu)nu.animate([{transform:"translateX("+(n*bw+off)+"px)",opacity:.2},{transform:"none",opacity:1}],{duration:D,easing:E});
-      });
-      setTimeout(function(){WB=false},D-80);
-      return true;
     }
+    /* per chi chiama da fuori (tutorial, tastiera): una settimana avanti o indietro */
+    function wWeek(n){if(!pgBegin())return false;pgRelease(0,n);return true}
+    window.__wWeek=wWeek;
     function wBack(){if(!W||W.saved||W.step<1||!wOk())return;wPrev();wRender(-1,true)}
-    var sx=0,sy=0,st=0,on=false,ax="",ddx=0;
-    el.addEventListener("touchstart",function(e){on=!!(W&&!W.saved&&e.touches.length===1&&e.target.closest("#abody"));ax="";ddx=0;if(on){sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()}},{passive:true});
+    var sx=0,sy=0,st=0,on=false,ax="",ddx=0,pgOn=false;
+    el.addEventListener("touchstart",function(e){on=!!(W&&!W.saved&&e.touches.length===1&&e.target.closest("#abody"));ax="";ddx=0;pgOn=false;if(on){sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()}},{passive:true});
     el.addEventListener("touchmove",function(e){
-      if(!on||!W||W.step!==0||WB)return;
+      if(!on||!W||W.step!==0)return;
       var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
       if(!ax){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;ax=Math.abs(dx)>Math.abs(dy)*1.2?"x":"y"}
       if(ax!=="x")return;
       if(e.cancelable)e.preventDefault();
-      ddx=dx;wParts().forEach(function(p){p.style.transition="none";p.style.transform="translateX("+dx+"px)";p.style.opacity=String(Math.max(.35,1-Math.abs(dx)/600))});
+      /* il dito parte da dove ha preso la settimana: niente salto dei primi 8 px */
+      if(!pgOn){if(!pgBegin()){on=false;return}pgOn=true;PG.base=PG.x-dx}
+      ddx=dx;pgMove(PG.base+dx);
     },{passive:false});
-    function wRelease(dx,dt){
-      var fast=Math.abs(dx)/Math.max(1,dt)>.35&&Math.abs(dx)>24;
-      if(Math.abs(dx)>64||fast){if(wWeek(dx<0?1:-1,dx))return}
-      wParts().forEach(function(p){p.style.transform="";p.style.opacity="";if(p.animate&&dx)p.animate([{transform:"translateX("+dx+"px)"},{transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.9,.3,1.15)"})});
-    }
     el.addEventListener("touchend",function(e){
       if(!on)return;on=false;
       var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-      if(W&&W.step===0){if(ax==="x")wRelease(dx,Date.now()-st);return}
+      if(W&&W.step===0){if(ax==="x"&&pgOn){pgOn=false;if(PG){pgMove(PG.base+dx);pgRelease(pgVel())}}return}
       if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.4)return;
       if(dx>0)wBack();
     },{passive:true});
-    el.addEventListener("touchcancel",function(){if(on&&ax==="x")wRelease(0,1);on=false},{passive:true});
-    /* trackpad: si somma lo spostamento del gesto; scatta una volta e resta fermo finche' il gesto non finisce */
-    var wacc=0,wlock=false,wend=0;
+    el.addEventListener("touchcancel",function(){if(on&&pgOn&&PG)pgRelease(0);on=false;pgOn=false},{passive:true});
+    /* trackpad: la settimana segue le dita; appena e' chiaro dove vuoi andare la molla finisce il lavoro,
+       e il resto del gesto (l'inerzia del trackpad) viene ignorato: una settimana per gesto */
+    var wacc=0,wlock=false,wend=0,wgo=false;
     el.addEventListener("wheel",function(e){
       if(!W||W.step!==0||Math.abs(e.deltaX)<Math.abs(e.deltaY))return;
       e.preventDefault();clearTimeout(wend);
-      wend=setTimeout(function(){if(!wlock&&wacc)wRelease(0,1);wacc=0;wlock=false},160);
-      if(wlock||WB)return;
-      wacc+=e.deltaX;var dx=-Math.max(-90,Math.min(90,wacc));
-      wParts().forEach(function(p){p.style.transform="translateX("+dx+"px)"});
-      if(Math.abs(wacc)>70){wlock=true;wWeek(wacc>0?1:-1,dx)}
+      wend=setTimeout(function(){if(wgo&&!wlock&&PG)pgRelease(pgVel());wacc=0;wlock=false;wgo=false},140);
+      if(wlock)return;
+      if(!wgo){if(!pgBegin())return;wgo=true;wacc=0}
+      wacc+=e.deltaX;pgMove(PG.base-wacc);
+      if(Math.abs(wacc)>56){wlock=true;var v=pgVel();pgRelease(Math.abs(v)>.2?v:(wacc>0?-.6:.6),wacc>0?1:-1)}
     },{passive:false});
   })();
   (function(){var h=document.querySelector(".hero");if(!h)return;
@@ -2602,8 +2642,12 @@ main{gap:10px!important}
     var timer=setTimeout(function(){setStatus("Non riesco a raggiungere i turni, potrebbero non essere aggiornati.")},10000);
     function done(){if(loaded.me&&loaded.other){clearTimeout(timer);setStatus("");window.__appPronto=true}}
     function fail(){clearTimeout(timer);setStatus("Non riesco a leggere i turni. Riapri la pagina tra poco.")}
-    db.collection(mineCol).onSnapshot(function(sn){me=toMap(sn);offMe=toOff(sn);fotoMe=toFoto(sn);impMe=toImp(sn);catsMe=toCats(sn);LGme=toLuoghi(sn);plSync();lgMigrate(sn);if(!sn.metadata.fromCache)loaded.me=true;done();renderAll(false)},fail);
-    db.collection(otherCol).onSnapshot(function(sn){other=toMap(sn);offOther=toOff(sn);fotoOther=toFoto(sn);impOther=toImp(sn);catsOther=toCats(sn);LGot=toLuoghi(sn);plSync();if(!sn.metadata.fromCache)loaded.other=true;done();renderAll(false)},fail);
+    /* con i dati gia' sul telefono, la conferma "aggiornato" arriva senza cambi: va ascoltata anche quella */
+    var MD={includeMetadataChanges:true},seen={me:false,other:false};
+    function metaOnly(sn,w){if(!seen[w]||!sn.docChanges||sn.docChanges().length)return false;if(!sn.metadata.fromCache&&!loaded[w]){loaded[w]=true;done()}return true}
+    function listen(n,cb){var c=db.collection(n);return c.firestore?c.onSnapshot(MD,cb,fail):c.onSnapshot(cb,fail)}
+    listen(mineCol,function(sn){if(metaOnly(sn,"me")){lgMigrate(sn);return}seen.me=true;me=toMap(sn);offMe=toOff(sn);fotoMe=toFoto(sn);impMe=toImp(sn);catsMe=toCats(sn);LGme=toLuoghi(sn);plSync();lgMigrate(sn);if(!sn.metadata.fromCache)loaded.me=true;done();renderAll(false)});
+    listen(otherCol,function(sn){if(metaOnly(sn,"other"))return;seen.other=true;other=toMap(sn);offOther=toOff(sn);fotoOther=toFoto(sn);impOther=toImp(sn);catsOther=toCats(sn);LGot=toLuoghi(sn);plSync();if(!sn.metadata.fromCache)loaded.other=true;done();renderAll(false)});
   })();
 })();
 </script>
