@@ -2,14 +2,14 @@
 <title>Calendario turni</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Turni"><meta name="theme-color" content="#000000">
 <script>try{if(localStorage.getItem("turni-solo")!=="0")document.documentElement.classList.add("solo")}catch(e){document.documentElement.classList.add("solo")}</script>
-<style>.page{grid-template-columns:minmax(0,1fr)}.hday .hcol{min-width:0;flex:1}.hday .hg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:52px}html.solo .isw.two[aria-label="Con chi"]{display:none!important}.fbacc{display:block;width:100%;margin-top:12px;padding:13px 16px;border:0;border-radius:14px;background:var(--tile,#fff);color:var(--red,#FF8D28);font-weight:600;font-size:15px;text-align:center;text-decoration:none}</style>
+<style>.page{grid-template-columns:minmax(0,1fr)}.hday .hcol{min-width:0;flex:1}.hday .hg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:52px}html.solo .isw.two[aria-label="Con chi"]{display:none!important}</style>
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=70">
-<link rel="stylesheet" href="pillole.css?v=70">
-<link rel="stylesheet" href="tutorial.css?v=70">
-<link rel="stylesheet" href="desktop.css?v=70">
+<link rel="stylesheet" href="v20.css?v=71">
+<link rel="stylesheet" href="pillole.css?v=71">
+<link rel="stylesheet" href="tutorial.css?v=71">
+<link rel="stylesheet" href="desktop.css?v=71">
 
 <div class="wrap">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgPress" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03 .045" numOctaves="1" seed="9" result="n"/><feDisplacementMap id="lgPressD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lgWarp" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018 .07" numOctaves="1" seed="4" result="n"/><feDisplacementMap id="lgDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -92,9 +92,9 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=70"></script>
-<script defer src="fb.js?v=70"></script>
-<script defer src="app-shim.js?v=70"></script>
+<script defer src="config.js?v=71"></script>
+<script defer src="fb.js?v=71"></script>
+<script defer src="app-shim.js?v=71"></script>
 
 <script>
 (function(){
@@ -176,31 +176,55 @@
   function hisName(){return (window.__fbPartner&&window.__fbPartner.nome)||(CACHE&&CACHE.ptn)||"Partner"}
   function fn1(n){return String(n||"").split(" ")[0]}
   function avHtml(f,n){return f?'<img src="'+esc(f)+'" alt="">':'<b>'+esc(String(n||"").charAt(0))+'</b>'}
-  /* pannello utenti: si apre toccando la foto */
+  /* pannello del profilo: si apre toccando la foto */
   function usersOpen(){
     if(document.getElementById("ush"))return;
     var bk=document.createElement("div");bk.id="ushbk";
-    var sh=document.createElement("div");sh.id="ush";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Profilo");
+    var sh=document.createElement("div");sh.id="ush";sh.className="in";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-label","Profilo");
     sh.innerHTML=usersHtml();document.body.appendChild(bk);document.body.appendChild(sh);
     requestAnimationFrame(function(){bk.classList.add("on");sh.classList.add("on")});
     bk.addEventListener("click",usersClose);
-    sh.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-      if(b.dataset.u==="gal")pickFoto(false);else if(b.dataset.u==="cam")pickFoto(true);else if(b.dataset.u==="rm")saveFoto("");else if(b.dataset.u==="chg")pickFoto(false)});
+    var noTap=0;
+    sh.addEventListener("click",function(e){
+      if(Date.now()<noTap){e.preventDefault();e.stopImmediatePropagation();return}
+      var b=e.target.closest("[data-u],[data-tu]");if(!b)return;var k=b.dataset.u;
+      if(b.dataset.tu){var f=b.dataset.tu==="guida"?window.apriTutorial:window.apriNovita;usersClose();setTimeout(function(){if(f)f()},420)}
+      else if(k==="open"){var on=sh.classList.toggle("foto");b.setAttribute("aria-expanded",String(on));document.getElementById("ufo").inert=!on;if(on)uMsg("");if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}}
+      else if(k==="gal")pickFoto(false);else if(k==="cam")pickFoto(true);else if(k==="rm")saveFoto("")},true);
+    /* si chiude trascinando verso il basso, anche partendo da una voce */
     var y0=0,dy=0,drag=false;
-    sh.addEventListener("touchstart",function(e){if(e.target.closest("button"))return;drag=true;y0=e.touches[0].clientY;dy=0;sh.style.transition="none"},{passive:true});
-    sh.addEventListener("touchmove",function(e){if(!drag)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.transform="translateY("+dy+"px)"},{passive:true});
-    sh.addEventListener("touchend",function(){if(!drag)return;drag=false;sh.style.transition="";sh.style.transform="";if(dy>90)usersClose()},{passive:true});
+    sh.addEventListener("touchstart",function(e){drag=sh.scrollTop<=0;y0=e.touches[0].clientY;dy=0},{passive:true});
+    sh.addEventListener("touchmove",function(e){if(!drag)return;dy=e.touches[0].clientY-y0;if(sh.scrollTop>0||dy<0){dy=0;sh.style.transform="";return}
+      if(dy>6){sh.style.transition="none";sh.style.transform="translateY("+(dy-6)+"px)"}},{passive:true});
+    function su(){if(!drag)return;drag=false;sh.style.transition="";sh.style.transform="";if(dy>6)noTap=Date.now()+350;if(dy>90)usersClose()}
+    sh.addEventListener("touchend",su,{passive:true});sh.addEventListener("touchcancel",su,{passive:true});
   }
+  var UI={cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',gal:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.4"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
+    rm:'<path d="M5 7h14M10 7V4.8h4V7M7 7l.8 12.2h8.4L17 7"/>',plus:'<path d="M12 6v12M6 12h12"/>',notte:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
+    cuore:'<path d="M12 19.5S4.5 15 4.5 9.6A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.5 1.4C19.5 15 12 19.5 12 19.5z"/>',io:'<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 19.5c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4"/>',
+    guida:'<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.8-1.1 1.6M12 16.4v.1"/>',nov:'<path d="M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9zM18.6 16.6v3.4M16.9 18.3h3.4"/>',
+    utenti:'<circle cx="9" cy="8.6" r="3.2"/><path d="M3 18.8c.6-3 3-4.6 6-4.6s5.4 1.6 6 4.6M15.6 5.7a3.2 3.2 0 0 1 0 5.8M17.6 14.7c1.9.7 3 2.1 3.4 4.1"/>',va:'<path d="M9 5l7 7-7 7"/>'};
+  function uIc(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+UI[k]+'</svg>'}
+  function uRow(tag,at,ic,col,t,v){return '<'+tag+' class="ulr" '+at+'><i class="uli '+col+'">'+uIc(ic)+'</i><span>'+t+'</span>'+(v?'<small>'+v+'</small>':'')+uIc("va")+'</'+tag+'>'}
   function usersHtml(){
-    var cw=dbOk&&canWrite&&db&&mineCol;
-    return '<span class="ugrab"></span><p class="ut">'+(window.__fbPartner?'Chi usa Calendario':'Profilo')+'</p>'
-      +'<div class="urow"><span class="uav">'+avHtml(fotoMe,myName())+'</span><span class="ucol"><b>'+esc(myName())+'</b><small>Tu'+(cw?' · modifichi i tuoi turni':'')+'</small></span>'+(cw?'<button type="button" class="uchg" data-u="chg">Cambia foto</button>':'')+'</div>'
-      +(window.__fbPartner?'<div class="urow"><span class="uav">'+avHtml(fotoOther,hisName())+'</span><span class="ucol"><b>'+esc(hisName())+'</b><small>Partner · vede i turni insieme a te</small></span></div>':'')
-      +(cw?'<div class="uopts"><button type="button" data-u="gal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.4"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>Galleria</button><button type="button" data-u="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotocamera</button></div>'
-      +(fotoMe?'<button type="button" class="urm" data-u="rm">Togli la foto e usa l’iniziale</button>':''):'')
-      +'<p class="umsg" id="umsg" role="status"></p>'+(cw?'<button type="button" class="fbacc unot" data-notte="1"><span>Ore notturne</span><small>dalle '+NOT.da+' alle '+NOT.a+'</small></button>':'')+'<a class="fbacc" href="account.html">'+(window.__fbPartner?'Account e coppia':(window.__fbMe&&window.__fbMe.modo==="coppia"?'Collega il tuo partner':'Account'))+'</a>'+'<a class="fbacc" href="#" data-tu="guida" style="margin-top:8px" onclick="event.preventDefault();var c=document.getElementById(\'ushbk\');if(c)c.click();setTimeout(function(){window.apriTutorial&&apriTutorial()},420)">Come funziona</a><a class="fbacc" href="#" data-tu="novita" style="margin-top:8px" onclick="event.preventDefault();var c=document.getElementById(\'ushbk\');if(c)c.click();setTimeout(function(){window.apriNovita&&apriNovita()},420)">Novità dell’app</a>'+(window.__fbAdmin?'<a class="fbacc" href="admin.html" style="margin-top:8px">Utenti registrati</a>':'');
+    var cw=dbOk&&canWrite&&db&&mineCol,pt=window.__fbPartner,cp=!pt&&window.__fbMe&&window.__fbMe.modo==="coppia",
+      mio='<span class="uavw"><span class="uav">'+avHtml(fotoMe,myName())+'</span>'+(cw?'<i class="ucam">'+uIc("cam")+'</i>':'')+'</span><b>'+esc(myName())+'</b>';
+    return '<span class="ugrab"></span>'
+      +'<div class="uhero'+(pt||cp?' due':'')+'">'
+        +(cw?'<button type="button" class="upr" data-u="open" aria-expanded="false" aria-controls="ufo">'+mio+'<small class="lk">Cambia foto</small></button>':'<div class="upr">'+mio+'<small>Tu</small></div>')
+        +(pt||cp?'<span class="uhrt'+(pt?'':' no')+'">'+uIc("cuore")+'</span>':'')
+        +(pt?'<div class="upr"><span class="uavw"><span class="uav">'+avHtml(fotoOther,hisName())+'</span></span><b>'+esc(hisName())+'</b><small>Partner</small></div>'
+          :cp?'<a class="upr" href="account.html"><span class="uavw"><span class="uav vuoto">'+uIc("plus")+'</span></span><b>Partner</b><small class="lk">Collega</small></a>':'')
+      +'</div>'
+      +(cw?'<div class="ufo" id="ufo" inert><div><div class="ufob"><button type="button" data-u="gal">'+uIc("gal")+'Galleria</button><button type="button" data-u="cam">'+uIc("cam")+'Fotocamera</button>'+(fotoMe?'<button type="button" data-u="rm">'+uIc("rm")+'Togli</button>':'')+'</div></div></div>':'')
+      +'<p class="umsg" id="umsg" role="status"></p>'
+      +'<div class="ulst">'+(cw?uRow('button','type="button" data-notte="1"','notte','not','Ore notturne',NOT.da+' – '+NOT.a):'')
+        +uRow('a','href="account.html"',pt?'cuore':'io',pt?'cuo':'',pt?'Account e coppia':(cp?'Collega il tuo partner':'Account'))+'</div>'
+      +'<div class="ulst">'+uRow('button','type="button" data-tu="guida"','guida','','Come funziona')+uRow('button','type="button" data-tu="novita"','nov','','Novità dell’app')+'</div>'
+      +(window.__fbAdmin?'<div class="ulst">'+uRow('a','href="admin.html"','utenti','gri','Utenti registrati')+'</div>':'');
   }
-  function usersRefresh(){var sh=document.getElementById("ush");if(sh)sh.innerHTML=usersHtml()}
+  function usersRefresh(){var sh=document.getElementById("ush");if(!sh)return;sh.classList.remove("in","foto");sh.innerHTML=usersHtml();
+    var a=sh.querySelector(".uav");if(a.animate&&!REDUCED)a.animate([{transform:"scale(.86)"},{transform:"scale(1.06)",offset:.55},{transform:"scale(1)"}],{duration:520,easing:"cubic-bezier(.22,1,.36,1)"})}
   function usersClose(){
     var sh=document.getElementById("ush"),bk=document.getElementById("ushbk");if(!sh)return;
     sh.classList.remove("on");if(bk)bk.classList.remove("on");
@@ -2304,9 +2328,9 @@
   })();
 })();
 </script>
-<script src="glass.js?v=70"></script>
-<script src="tema.js?v=70"></script>
-<script src="tabbar.js?v=70"></script>
-<script src="tutorial.js?v=70"></script>
+<script src="glass.js?v=71"></script>
+<script src="tema.js?v=71"></script>
+<script src="tabbar.js?v=71"></script>
+<script src="tutorial.js?v=71"></script>
 
 </body></html>

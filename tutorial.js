@@ -307,10 +307,10 @@
       cp(S.sett,{nc:1,when:function(){return page()!=="miei"||tv()!=="week"}}),
       {sel:".thm",title:"Chiaro o scuro",text:"Da qui cambi l’aspetto: chiaro, scuro o automatico come il telefono."},
       {sel:".hav",tap:1,pad:6,title:"Il tuo profilo",text:"Tocca la tua foto.",wait:function(){return !!q("#ush.on")},after:520},
-      {sel:"#ush .uopts",pad:6,title:"La tua foto",text:"Mettila dalla galleria o scattala adesso."},
-      {sel:"#ush .unot",pad:6,title:"Le tue ore notturne",text:"Anche da qui scegli da che ora partono, in base al contratto."},
-      pt?{sel:'#ush a.fbacc[href="account.html"]',pad:6,title:"Account e coppia",text:function(){return "Qui gestisci il tuo account e il collegamento con "+ptn()+"."}}
-        :{sel:'#ush a.fbacc[href="account.html"]',pad:6,title:"Vuoi aggiungere il partner?",text:"Fai così: tocca qui, passa a «In coppia», crea un codice e mandalo al partner. Quando lo scrive, vedete i turni insieme.",
+      {sel:"#ush .upr",pad:8,title:"La tua foto",text:"Toccala per cambiarla: la prendi dalla galleria o la scatti adesso."},
+      {sel:"#ush [data-notte]",pad:6,title:"Le tue ore notturne",text:"Anche da qui scegli da che ora partono, in base al contratto."},
+      pt?{sel:'#ush .ulr[href="account.html"]',pad:6,title:"Account e coppia",text:function(){return "Qui gestisci il tuo account e il collegamento con "+ptn()+"."}}
+        :{sel:'#ush .ulr[href="account.html"]',pad:6,title:"Vuoi aggiungere il partner?",text:"Fai così: tocca qui, passa a «In coppia», crea un codice e mandalo al partner. Quando lo scrive, vedete i turni insieme.",
           btns:[{t:"Portami lì",fn:function(){seen();location.href="account.html#guida"}},{t:"Dopo",main:1,next:1}]},
       {sel:'#ush [data-tu="guida"]',pad:6,title:"Rivedi la guida",text:"Se ti serve, riapri questa guida da qui. In «Novità» trovi le cose nuove dell’app."},
       {card:1,final:1,ic:"party",before:function(){closeAll();return 380},title:"Tutto pronto!",text:"Ora sai usare l’app. Spero ti piaccia!",btns:[{t:"Inizia",main:1,next:1}]}
