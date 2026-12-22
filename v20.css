@@ -32,6 +32,7 @@ main{display:grid;gap:12px;padding:4px 0 32px}
 .page{display:grid;gap:12px;min-width:0}
 .status{font-size:12px;color:var(--mut);text-align:center;margin:6px 0 0;min-height:1.4em}
 .status:empty{display:none}
+.status.ko{color:var(--red);font-size:13px;font-weight:700}
 /* intestazione */
 .hday{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:calc(22px + env(safe-area-inset-top,0px)) 56px 4px 2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hday .hg{display:block;font:300 clamp(24px,7vw,30px)/1.15 var(--font);letter-spacing:-.01em;color:var(--fg)}

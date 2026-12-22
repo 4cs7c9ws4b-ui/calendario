@@ -6,15 +6,16 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=69">
-<link rel="stylesheet" href="pillole.css?v=69">
-<link rel="stylesheet" href="tutorial.css?v=69">
-<link rel="stylesheet" href="desktop.css?v=69">
+<link rel="stylesheet" href="v20.css?v=70">
+<link rel="stylesheet" href="pillole.css?v=70">
+<link rel="stylesheet" href="tutorial.css?v=70">
+<link rel="stylesheet" href="desktop.css?v=70">
 
 <div class="wrap">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgPress" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03 .045" numOctaves="1" seed="9" result="n"/><feDisplacementMap id="lgPressD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lgWarp" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018 .07" numOctaves="1" seed="4" result="n"/><feDisplacementMap id="lgDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <main>
   <p class="status" id="status" role="status">Collegamento ai turni…</p>
+  <p class="status" id="sync" role="status"></p>
 
   <div class="page" data-page="miei" data-tv="week"><div class="hday" data-nav="0" role="button" tabindex="0"></div><div class="iswrow"></div>
     <div class="lgbar" id="lgbar" role="group" aria-label="I tuoi luoghi di lavoro"></div>
@@ -91,9 +92,9 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=69"></script>
-<script defer src="fb.js?v=69"></script>
-<script defer src="app-shim.js?v=69"></script>
+<script defer src="config.js?v=70"></script>
+<script defer src="fb.js?v=70"></script>
+<script defer src="app-shim.js?v=70"></script>
 
 <script>
 (function(){
@@ -224,11 +225,28 @@
     im.onerror=function(){URL.revokeObjectURL(url);uMsg("Non riesco ad aprire questa immagine.")};
     im.src=url;
   }
+  /* salvataggi: appena il dato e' scritto sul telefono si va avanti, l'invio a Firebase prosegue in sottofondo.
+     Se la memoria del telefono non e' disponibile si aspetta la risposta di Firebase, come prima. */
+  var WAITL=[],PEND=0,LENTO="Salvato sul telefono. Lo invio appena la connessione lo permette.";
+  function syncMsg(t,ko){var el=document.getElementById("sync");if(!el||(el.textContent===t&&el.classList.contains("ko")===!!ko))return;el.textContent=t;el.classList.toggle("ko",!!ko)}
+  function dbSave(ids,del,run,ok,ko,what){
+    var fin=false,w=null,tm=0;syncMsg("");PEND++;
+    function fatto(){if(fin)return;fin=true;tm=setTimeout(function(){syncMsg(LENTO)},4000);ok()}
+    function chiudi(){PEND--;clearTimeout(tm);var i=WAITL.indexOf(w);if(i>=0)WAITL.splice(i,1)}
+    if(window.FB&&FB.durevole){w={ids:ids,del:del,fn:fatto};WAITL.push(w)}
+    var p;try{p=Promise.resolve(run())}catch(e){p=Promise.reject(e)}
+    p.then(function(){fatto();chiudi();if(!PEND){var el=document.getElementById("sync");if(el&&!el.classList.contains("ko"))syncMsg("")}},
+      function(e){var era=fin;fin=true;chiudi();if(era)syncMsg(what?what+" non è stato salvato. Riprova.":"L’ultima modifica non è stata salvata. Riprova.",true);else ko(e)});
+  }
+  /* la copia sul telefono ha gia' la modifica? */
+  function dbEcho(sn){
+    if(!WAITL.length)return;var D={};sn.docs.forEach(function(d){D[d.id]=d});
+    WAITL.slice().forEach(function(w){if(w.ids.every(function(k){return w.del?!D[k]:!!(D[k]&&D[k].metadata&&D[k].metadata.hasPendingWrites)})){WAITL.splice(WAITL.indexOf(w),1);w.fn()}})}
   function saveFoto(data){
     if(!db||!mineCol||!canWrite){uMsg("Da qui non puoi cambiare la foto.");return}
     uMsg(data?"Salvo…":"Tolgo la foto…");
-    var p=data?db.collection(mineCol).doc("profilo").set({foto:data}):db.collection(mineCol).doc("profilo").delete();
-    p.then(function(){fotoMe=data;greet();usersRefresh();uMsg(data?"Foto aggiornata.":"Foto tolta.")}).catch(function(){uMsg("Non sono riuscito a salvare la foto. Riprova tra poco.")});
+    dbSave(["profilo"],!data,function(){var r=db.collection(mineCol).doc("profilo");return data?r.set({foto:data}):r.delete()},
+      function(){fotoMe=data;greet();usersRefresh();uMsg(data?"Foto aggiornata.":"Foto tolta.")},function(){uMsg("Non sono riuscito a salvare la foto. Riprova tra poco.")});
   }
   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".hav");if(!a)return;e.stopImmediatePropagation();e.preventDefault();if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}usersOpen()},true);
   var mineCol=null,canWrite=false,loaded={me:false,other:false},dbOk=false,flash="",tab="miei";
@@ -372,7 +390,7 @@
         var wi=e.target.closest(".wi");if(wi){var wc=wi.parentNode;wc.scrollTo({top:[].indexOf.call(wc.children,wi)*36,behavior:"smooth"});return}
         if(!e.target.closest("[data-nsave]"))return;var m=document.getElementById("nmsg");
         if(v.da===v.a){m.textContent="Inizio e fine sono uguali: controlla gli orari.";return}
-        m.textContent="Salvo…";db.collection(mineCol).doc("impostazioni").set({notteDa:v.da,notteA:v.a}).then(function(){NOT=v;sheetClose();renderStats();if(REP&&document.querySelector("#rep.on"))repDraw(0)},function(){m.textContent="Non sono riuscito a salvare. Riprova tra poco."})});
+        m.textContent="Salvo…";dbSave(["impostazioni"],false,function(){return db.collection(mineCol).doc("impostazioni").set({notteDa:v.da,notteA:v.a})},function(){NOT=v;sheetClose();renderStats();if(REP&&document.querySelector("#rep.on"))repDraw(0)},function(){m.textContent="Non sono riuscito a salvare. Riprova tra poco."})});
     requestAnimationFrame(function(){impWheelInit(sh)});
     sh.addEventListener("scroll",function(e){var r=wheelRead(e.target);if(r)v[r.id==="NS"?"da":"a"]=r.v},true)}
   document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-notte]")){var bk=document.getElementById("ushbk");if(bk){bk.click();setTimeout(notteOpen,320)}else notteOpen()}});
@@ -718,7 +736,7 @@
     if(e.target.closest("[data-ladd]")){LE.list.push(lgNew());lgRedraw();var ins=document.querySelectorAll("#ish [data-ln]");if(ins.length)ins[ins.length-1].focus();return}
     if(e.target.closest("[data-lsave]")){var m=document.getElementById("lmsg"),l=LE.list.map(function(k){return {id:k.id,nome:(k.nome||"").trim().slice(0,24),col:k.col,on:k.on}}).filter(function(k){return k.nome});
       var nw=l.filter(function(k){return !PL[k.id]}),doc=lgDoc(l,l.filter(function(k){return !k.on}).map(function(k){return k.id}));m.textContent="Salvo…";
-      db.collection(mineCol).doc("luoghi").set(doc).then(function(){LGme=doc;plSync();if(W&&nw.length===1&&!W.place)W.place=nw[0].id;renderAll(true);wPlacesRefresh();sheetClose()},function(){m.textContent="Non sono riuscito a salvare. Riprova tra poco."})}}
+      dbSave(["luoghi"],false,function(){return db.collection(mineCol).doc("luoghi").set(doc)},function(){LGme=doc;plSync();if(W&&nw.length===1&&!W.place)W.place=nw[0].id;renderAll(true);wPlacesRefresh();sheetClose()},function(){m.textContent="Non sono riuscito a salvare. Riprova tra poco."})}}
   function wPlaceBtns(){return myPl().map(function(k){var on=!!W&&W.place===k.id;return '<button type="button" class="wpb'+(on?' on':'')+'" data-wplace="'+esc(k.id)+'" aria-pressed="'+on+'" style="--pc:'+k.col+'"><i></i>'+esc(k.nome)+'</button>'}).join("")
     +'<button type="button" class="wpb add" data-wplnew="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuovo luogo</button>'}
   function wPlacesRefresh(){var r=document.querySelector("#addpage .wprow");if(r)r.innerHTML=wPlaceBtns()}
@@ -781,7 +799,10 @@
   /* ---------- schermata "Aggiungi turno": una procedura a passi ---------- */
   var W=null,ASTEPS=["Che giorni?","A che ora?","Pausa e luogo","Controlla e salva"];
   function wEl(){return document.getElementById("addpage")}
-  function wOk(){return dbOk&&canWrite}
+  /* con i dati gia' sul telefono si compila subito, anche mentre l'app si sta ancora collegando */
+  var dbKo=false;
+  function wOk(){return dbOk?canWrite:!!CACHE&&!dbKo}
+  function wFail(){dbKo=true;if(!W||!W.wait)return;W.wait=false;var n=document.getElementById("anext");if(n){n.disabled=false;n.textContent="Torna ai turni"}wMsg("Non riesco a collegarmi, il turno non è salvato. Chiudi e riapri l’app.")}
   /* "Che giorni?": una settimana o un mese intero. I giorni scelti restano scelti anche cambiando settimana o mese */
   function wCalInner(){
     var h,i,ttl,cells=[],ms=W.view==="mese",t0=iso(today);
@@ -873,8 +894,8 @@
   function wDayHead(){return W.same&&!W.one?'<p class="wdayh"><b>'+W.days.length+' giorni</b><span>'+esc(W.days.length>7?wDaysTxt():"stesso orario")+'</span></p>'
     :'<p class="wdayh"><b>'+esc(cap(longDate(fromIso(W.date))))+'</b><span>'+(W.one?'solo questo giorno':(W.i+1)+' di '+W.days.length)+'</span></p>'}
   function wStepHtml(){
-    if(!dbOk)return '<div class="wcard"><p class="wnote">Sto collegando i turni… riprova tra un attimo.</p></div>';
-    if(!canWrite)return '<div class="wcard"><p class="wnote">Puoi guardare i turni ma non modificarli. Chiedi a chi ti ha invitato di darti il ruolo di collaboratore.</p></div>';
+    if(!dbOk&&!wOk())return '<div class="wcard"><p class="wnote">Sto collegando i turni… riprova tra un attimo.</p></div>';
+    if(dbOk&&!canWrite)return '<div class="wcard"><p class="wnote">Puoi guardare i turni ma non modificarli. Chiedi a chi ti ha invitato di darti il ruolo di collaboratore.</p></div>';
     var s=W.step;
     if(s===0)return '<div class="wmode wview" role="group" aria-label="Settimana o mese">'+[["week","Settimana"],["mese","Mese"]].map(function(o){return '<button type="button" class="wmb'+(W.view===o[0]?' on':'')+'" data-wview="'+o[0]+'" aria-pressed="'+(W.view===o[0])+'">'+o[1]+'</button>'}).join("")+'</div><div class="wcard" id="wcalbox">'+wCalInner()+'</div><div class="wqk" id="wqk" role="group" aria-label="Scelta veloce">'+wQuick()+'</div><p class="winfo" id="winfo">'+wInfo()+'</p>';
     var dh=(wMulti()&&(s===1||s===2))?(s===1&&!W.one&&(W.i===0||W.same)?wSameHtml():'')+'<div id="wdh">'+wDayHead()+'</div>':'';
@@ -903,7 +924,7 @@
   }
   function wRender(dir,anim){
     var el=wEl();if(!el||!W)return;
-    okClear();
+    okClear();W.wait=false;
     var b=el.querySelector("#abody"),f=el.querySelector("#afoot"),ok=wOk();
     el.querySelector("#astep").textContent=W.saved?"Fatto!":(ok?(W.off&&W.step===1?"Lavori o sei libero?":ASTEPS[W.step]):"Aggiungi turno");
     el.querySelectorAll(".adots i").forEach(function(d,i){d.className=(W.saved||(ok&&i<W.step))?"done":(ok&&i===W.step?"on":"")});
@@ -983,27 +1004,30 @@
   }
   function wSave(){
     var nx=document.getElementById("anext");
+    /* ancora in collegamento: appena pronto salva da solo */
+    if(!dbOk&&CACHE&&!dbKo){W.wait=true;nx.disabled=true;nx.textContent="Salvo…";return}
     if(!db||!mineCol){wMsg("I turni condivisi non sono disponibili da qui.");return}
     var list=W.days.length>1?W.days.map(function(k){var e=W.E[k];return [k,e.start,e.end,e.pausa,e.place,e.off?offK(e.off):false]}):[[W.date,W.start,W.end,W.pausa,W.place,W.off?offK(W.off):false]];
-    nx.disabled=true;nx.textContent="Salvo…";
+    nx.disabled=true;setTimeout(function(){if(nx.disabled)nx.textContent="Salvo…"},220);
     var C=db.collection(mineCol),bt=list.length>1&&C.firestore&&C.firestore.batch?C.firestore.batch():null;
-    Promise.all(list.map(function(x){function put(v){return bt?(bt.set(C.doc(x[0]),v),null):C.doc(x[0]).set(v)}if(x[5])return put(x[5]==="ferie"||x[5]==="malattia"?{libero:true,tipo:x[5]}:{libero:true});var o={start:x[1],end:x[2],pausa:Number(x[3])||0};if(PL[x[4]])o.luogo=x[4];return put(o)})).then(function(){return bt?bt.commit():null}).then(function(){
+    dbSave(list.map(function(x){return x[0]}),false,function(){return Promise.all(list.map(function(x){function put(v){return bt?(bt.set(C.doc(x[0]),v),null):C.doc(x[0]).set(v)}if(x[5])return put(x[5]==="ferie"||x[5]==="malattia"?{libero:true,tipo:x[5]}:{libero:true});var o={start:x[1],end:x[2],pausa:Number(x[3])||0};if(PL[x[4]])o.luogo=x[4];return put(o)})).then(function(){return bt?bt.commit():null})},function(){
       if(!W)return;W.nSaved=list.length;if(list.length>1){W.date=list[0][0];var x0=fromIso(W.date);W.y=x0.getFullYear();W.m=x0.getMonth()}
       selected=W.date;cur={y:W.y,m:W.m};flash="Turno salvato.";renderAll(true);
       W.saved=true;W.removed=false;wRender(1,true);
-    }).catch(function(err){
+    },function(err){
       var n=document.getElementById("anext");if(n){n.disabled=false;n.textContent=W&&W.days.length>1?"Salva "+W.days.length+" giorni":(W&&W.off?OFFB[offK(W.off)]:"Salva turno")}
       wMsg((err&&err.code==="invalid_argument")?"Non hai il permesso di modificare questi turni.":"Non sono riuscito a salvare. Riprova tra poco.");
-    });
+    },list.length>1?"Il gruppo di "+list.length+" turni":"Il turno del "+shortDay(list[0][0]));
   }
+  function shortDay(k){var d=fromIso(k);return d.getDate()+" "+MESI[d.getMonth()]}
   function wDelete(){
     var bt=document.getElementById("adel");
     if(!db||!mineCol)return;if(bt)bt.disabled=true;
-    db.collection(mineCol).doc(W.date).delete().then(function(){
+    var k0=W.date;dbSave([k0],true,function(){return db.collection(mineCol).doc(k0).delete()},function(){
       if(!W)return;
       selected=W.date;cur={y:W.y,m:W.m};renderAll(true);
       W.saved=true;W.removed=true;wRender(1,true);
-    }).catch(function(){var n=document.getElementById("adel");if(n)n.disabled=false;wMsg("Non sono riuscito a togliere il turno. Riprova tra poco.")});
+    },function(){var n=document.getElementById("adel");if(n)n.disabled=false;wMsg("Non sono riuscito a togliere il turno. Riprova tra poco.")});
   }
   /* prima l'OK; poi il cerchio diventa un cuore 2D piatto che prende fuoco (fiamme a tre toni, niente ombre ne' luci).
      Movimento: token del Motion Kit (molle snappy / smooth / bouncy / hero, uscita piu' veloce dell'ingresso, solo transform e opacita'). */
@@ -1483,9 +1507,9 @@
     function rem(){
       if(busy||!mn)return;busy=true;var b=document.getElementById("lprm"),k=mk;
       b.disabled=true;b.textContent="Tolgo…";
-      db.collection(mineCol).doc(k).delete().then(function(){
+      dbSave([k],true,function(){return db.collection(mineCol).doc(k).delete()},function(){
         selected=k;var d=fromIso(k);cur={y:d.getFullYear(),m:d.getMonth()};renderAll(true);close();
-      }).catch(function(){
+      },function(){
         busy=false;var e=document.getElementById("lpe");if(!b.parentNode)return;
         b.disabled=false;b.textContent="Rimuovi";if(e)e.textContent="Non sono riuscito a toglierlo. Riprova tra poco.";
       });
@@ -2062,9 +2086,9 @@
       if(!DAYID.test(F.data||"")){m.textContent="Scegli il giorno.";return}
       var o={titolo:F.titolo.slice(0,60),data:F.data,cat:F.cat,coppia:!!F.coppia};if(F.condiviso&&!F.coppia)o.condiviso=true;if(!F.allday&&TIME.test(F.start)){o.start=F.start;if(TIME.test(F.end)&&F.end!==F.start)o.end=F.end}if(F.nota.trim())o.nota=F.nota.trim().slice(0,80);
       var id=F.id||("imp_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-      m.textContent="Salvo…";catsSaveIf();db.collection(mineCol).doc(id).set(o).then(function(){impSel=F.data;var d0=addDays(today,-((today.getDay()+6)%7)),df=Math.floor((fromIso(F.data)-d0)/864e5);impWk=Math.floor(df/7);sheetClose();renderImp()},function(){m.textContent="Non sono riuscito a salvare. Riprova tra poco."});return}
+      m.textContent="Salvo…";catsSaveIf();dbSave([id],false,function(){return db.collection(mineCol).doc(id).set(o)},function(){impSel=F.data;var d0=addDays(today,-((today.getDay()+6)%7)),df=Math.floor((fromIso(F.data)-d0)/864e5);impWk=Math.floor(df/7);sheetClose();renderImp()},function(){m.textContent="Non sono riuscito a salvare. Riprova tra poco."});return}
     if(e.target.closest("[data-idel]")){var b=e.target.closest("[data-idel]");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tocca di nuovo per eliminare";return}
-      db.collection(mineCol).doc(F.id).delete().then(function(){sheetClose();renderImp()},function(){document.getElementById("imsg").textContent="Non sono riuscito a eliminare."})}
+      dbSave([F.id],true,function(){return db.collection(mineCol).doc(F.id).delete()},function(){sheetClose();renderImp()},function(){document.getElementById("imsg").textContent="Non sono riuscito a eliminare."})}
   }
   document.addEventListener("transitionend",function(e){if(e.target.id==="ish"&&e.target.classList.contains("on")){cpPlace(e.target,true);icGlass(true)}});
 
@@ -2088,7 +2112,7 @@
     if(e.target.closest("[data-csave]")){var m=document.getElementById("cmsg"),l=CE.list.map(function(k){return {id:k.id,nome:(k.nome||"").trim().slice(0,20),col:k.col}}).filter(function(k){return k.nome});
       if(!l.length){m.textContent="Serve almeno una categoria.";return}
       m.textContent="Salvo…";var back=CE.back;
-      db.collection(mineCol).doc("categorie").set({list:l}).then(function(){catsMe=l;renderImp();if(back){IF=back;var sh=sheetOpen("iform",impFormHtml(),"Impegno",impFormClick);sh.addEventListener("input",impFormInput);sh.addEventListener("change",impFormInput)}else sheetClose()},function(){m.textContent="Non sono riuscito a salvare."})}
+      dbSave(["categorie"],false,function(){return db.collection(mineCol).doc("categorie").set({list:l})},function(){catsMe=l;renderImp();if(back){IF=back;var sh=sheetOpen("iform",impFormHtml(),"Impegno",impFormClick);sh.addEventListener("input",impFormInput);sh.addEventListener("change",impFormInput)}else sheetClose()},function(){m.textContent="Non sono riuscito a salvare."})}
   }
 
   /* ===== viste degli Impegni: Agenda, Mese, Di coppia, Insieme + barra in basso propria ===== */
@@ -2249,19 +2273,21 @@
 
   (async function(){
     if(document.readyState==="loading")await new Promise(function(r){document.addEventListener("DOMContentLoaded",r,{once:true})});
-    if(!window.claude||!window.claude.use){setStatus("Il sito non è ancora collegato a Firebase: apri config.js e incolla i dati del progetto.");return}
+    if(!window.claude||!window.claude.use){setStatus("Il sito non è ancora collegato a Firebase: apri config.js e incolla i dati del progetto.");wFail();return}
     var user=null,isOwner=false;
     try{user=await claude.use("user");isOwner=user?((await user.isOwner())||false):false}catch(e){}
     isOwnerV=isOwner;try{db=await claude.use("db")}catch(e){db=null}
-    if(!db){setStatus("I turni condivisi non sono disponibili da qui.");return}
-    dbOk=true;
+    if(!db){setStatus("I turni condivisi non sono disponibili da qui.");wFail();return}
+    var pr=wOk();dbOk=true;
     /* dati salvati da un altro account: via */
-    if(CACHE&&CACHE.uid!==window.__fbUid){CACHE=null;fromState({})}
+    if(CACHE&&CACHE.uid!==window.__fbUid){CACHE=null;pr=false;if(W)W.wait=false;fromState({})}
     var otherCol;
     if(isOwner||!user){mineCol="miei";otherCol="suoi"}else{mineCol="suoi";otherCol="miei"}
     greet();if(isOwner){canWrite=true}
     else if(user){var cw=null;try{cw=await user.can("data.write")}catch(e){}canWrite=cw!==false}
-    renderAll(true);if(tab==="aggiungi"&&W)wRender(1,false);
+    renderAll(true);if(tab==="aggiungi"&&W){if(!pr||!wOk())wRender(1,false);else if(W.wait){W.wait=false;wSave()}}
+    /* nome o partner cambiati da un altro telefono */
+    window.addEventListener("fb-profilo",function(){renderAll(true);cacheSave()});
     var timer=setTimeout(function(){setStatus("Non riesco a raggiungere i turni, potrebbero non essere aggiornati.")},10000);
     function done(){if(loaded.me&&loaded.other){clearTimeout(timer);setStatus("");window.__appPronto=true}}
     function fail(){clearTimeout(timer);setStatus("Non riesco a leggere i turni. Riapri la pagina tra poco.")}
@@ -2272,14 +2298,15 @@
     /* si ridisegna una volta sola anche se arrivano insieme i dati tuoi e del partner, e solo se qualcosa e' cambiato */
     var drawn=JSON.stringify(snapState()),dT=0;
     function soon(){clearTimeout(dT);dT=setTimeout(function(){var n=JSON.stringify(snapState());cacheSave();if(n===drawn)return;drawn=n;renderAll(false)},0)}
-    listen(mineCol,function(sn){if(metaOnly(sn,"me")){lgMigrate(sn);cacheSave();return}if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.me=true;me=toMap(sn);offMe=toOff(sn);fotoMe=toFoto(sn);impMe=toImp(sn);catsMe=toCats(sn);LGme=toLuoghi(sn);NOT=toNotte(sn);plSync();lgMigrate(sn);if(!sn.metadata.fromCache)loaded.me=true;done();soon()});
+    listen(mineCol,function(sn){mio(sn);dbEcho(sn)});
+    function mio(sn){if(metaOnly(sn,"me")){lgMigrate(sn);cacheSave();return}if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.me=true;me=toMap(sn);offMe=toOff(sn);fotoMe=toFoto(sn);impMe=toImp(sn);catsMe=toCats(sn);LGme=toLuoghi(sn);NOT=toNotte(sn);plSync();lgMigrate(sn);if(!sn.metadata.fromCache)loaded.me=true;done();soon()}
     listen(otherCol,function(sn){if(metaOnly(sn,"other"))return;if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.other=true;other=toMap(sn);offOther=toOff(sn);fotoOther=toFoto(sn);impOther=toImp(sn);catsOther=toCats(sn);LGot=toLuoghi(sn);plSync();if(!sn.metadata.fromCache)loaded.other=true;done();soon()});
   })();
 })();
 </script>
-<script src="glass.js?v=69"></script>
-<script src="tema.js?v=69"></script>
-<script src="tabbar.js?v=69"></script>
-<script src="tutorial.js?v=69"></script>
+<script src="glass.js?v=70"></script>
+<script src="tema.js?v=70"></script>
+<script src="tabbar.js?v=70"></script>
+<script src="tutorial.js?v=70"></script>
 
 </body></html>

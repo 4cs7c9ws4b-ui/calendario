@@ -190,8 +190,8 @@ window.__okDone=function(host,done){
     tl.style.opacity=Math.min(1,Math.max(0,(t-.95)/.3)).toFixed(3);tl.style.transform="translateY("+(14*(1-tt)).toFixed(2)+"px)";
     sb.style.opacity=Math.min(1,Math.max(0,(t-1.05)/.3)).toFixed(3);sb.style.transform="translateY("+(12*(1-ts)).toFixed(2)+"px)";
     if(!buzz&&t>.8){buzz=true;if(navigator.vibrate)try{navigator.vibrate([12,60,18])}catch(e){}}
-    if(t>2.6){end();return}
+    if(t>1.7){end();return}
     raf=requestAnimationFrame(frame);
   })(performance.now());
-  setTimeout(end,3200);
+  setTimeout(end,2300);
 };
