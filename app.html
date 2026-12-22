@@ -6,10 +6,10 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=72">
-<link rel="stylesheet" href="pillole.css?v=72">
-<link rel="stylesheet" href="tutorial.css?v=72">
-<link rel="stylesheet" href="desktop.css?v=72">
+<link rel="stylesheet" href="v20.css?v=73">
+<link rel="stylesheet" href="pillole.css?v=73">
+<link rel="stylesheet" href="tutorial.css?v=73">
+<link rel="stylesheet" href="desktop.css?v=73">
 
 <div class="wrap">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgPress" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03 .045" numOctaves="1" seed="9" result="n"/><feDisplacementMap id="lgPressD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lgWarp" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018 .07" numOctaves="1" seed="4" result="n"/><feDisplacementMap id="lgDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -18,9 +18,9 @@
   <p class="status" id="sync" role="status"></p>
 
   <div class="page" data-page="miei" data-tv="week"><div class="hday" data-nav="0" role="button" tabindex="0"></div><div class="iswrow"></div>
+    <section class="card next" id="next" aria-live="polite"></section>
     <div class="lgbar" id="lgbar" role="group" aria-label="I tuoi luoghi di lavoro"></div>
     <section class="card" id="week" aria-label="Settimana"></section>
-    <section class="card next" id="next" aria-live="polite"></section>
     <section class="card" id="stats" aria-label="Riepilogo del mese"></section>
     <section class="card" aria-label="Calendario">
       <div class="cal-nav">
@@ -92,9 +92,9 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=72"></script>
-<script defer src="fb.js?v=72"></script>
-<script defer src="app-shim.js?v=72"></script>
+<script defer src="config.js?v=73"></script>
+<script defer src="fb.js?v=73"></script>
+<script defer src="app-shim.js?v=73"></script>
 
 <script>
 (function(){
@@ -281,19 +281,19 @@
       function(){fotoMe=data;greet();usersRefresh();uMsg(data?"Foto aggiornata.":"Foto tolta.")},function(){uMsg("Non sono riuscito a salvare la foto. Riprova tra poco.")});
   }
   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".hav");if(!a)return;e.stopImmediatePropagation();e.preventDefault();if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}usersOpen()},true);
-  var mineCol=null,canWrite=false,loaded={me:false,other:false},dbOk=false,flash="",tab="miei";
+  var mineCol=null,canWrite=false,loaded={me:false,other:false},dbOk=false,NOK=false,flash="",tab="miei";
   var wm={},wo={};
 
   /* ---------- pagina: i miei turni ---------- */
   function renderNext(){
     var tm=addDays(today,1),kT=iso(today),kM=iso(tm),s=me[kM],st=me[kT];
-    var head,sub;
-    if(!dbOk&&!loaded.me&&!CACHE){head="Turni non disponibili";sub="Apri la pagina dal link condiviso per vedere i turni."}
+    var head,sub,wait=!loaded.me&&!CACHE&&!Object.keys(me).length&&!Object.keys(offMe).length;
+    if(wait){head=NOK?"Turni non disponibili":"Carico i turni…";sub=NOK?"Riapri la pagina tra poco":"Un attimo solo"}
     else if(s&&TIME.test(s.start)){head="Domani lavori alle <b>"+s.start+"</b>";sub="fino alle "+esc(s.end)+" · "+fmtH(hours(s))}
     else if(offMe[kM]){var okM=offK(offMe[kM]);head="Domani sei <b>"+(okM==="libero"?"libero":OFFS[okM])+"</b>";sub=HOL[kM]?esc(HOL[kM]):(okM==="ferie"?"Buone ferie!":okM==="malattia"?"Riposati e rimettiti presto":"Giorno di riposo")}
     else if(HOL[kM]){head="Domani è festa";sub=esc(HOL[kM])}
     else{head="Domani non lavori";sub=""}
-    $("#next").innerHTML='<p class="when">'+esc(cap(longDate(tm)))+'</p><p class="big">'+head+'</p><p class="sub">'+sub+'</p><div class="more">Oggi: '+(st?range(st):offLbl(offMe[iso(today)]))+'</div>';
+    $("#next").innerHTML='<p class="when">'+esc(cap(longDate(tm)))+'</p><p class="big">'+head+'</p><div class="nft">'+(sub?'<span class="sub">'+sub+'</span>':'')+(wait?'':'<span class="more">Oggi: '+(st?range(st):offLbl(offMe[kT]))+'</span>')+'</div>';
   }
 
   function renderWeek(){if(!need("miei"))return;
@@ -1802,9 +1802,11 @@
   function dockSync(){document.querySelectorAll("#dock button").forEach(function(b){b.setAttribute("aria-current",String(b.dataset.dock===dockSel))})}
   /* Turni: due schermate, Settimana e Mese, come negli Impegni */
   var TV="week";
-  function tvSet(v,anim){if(v!=="month")v="week";var pg=document.querySelector('[data-page="miei"]');if(!pg)return;var ch=TV!==v;TV=v;pg.dataset.tv=v;if(!ch)return;
+  function tvSet(v,anim){if(v!=="month")v="week";var pg=document.querySelector('[data-page="miei"]');if(!pg)return;var ch=TV!==v,lg=$("#lgbar"),y0=lg.offsetTop;TV=v;pg.dataset.tv=v;if(!ch)return;
     if(v==="month")requestAnimationFrame(function(){focusGrid($("#grid"))});else requestAnimationFrame(function(){placeBarsNow(true)});
-    if(anim&&!REDUCED&&pg.animate){var dir=v==="month"?1:-1;pg.querySelectorAll(v==="month"?'section[aria-label="Calendario"],#tday,#stats':'#week,#next').forEach(function(el){el.animate([{opacity:.3,transform:"translateX("+(dir*24)+"px)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"})})}}
+    if(anim&&!REDUCED&&pg.animate){var dir=v==="month"?1:-1,dy=y0-lg.offsetTop;
+      if(dy&&!lg.hidden)lg.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});
+      pg.querySelectorAll(v==="month"?'section[aria-label="Calendario"],#tday,#stats':'#week,#next').forEach(function(el){el.animate([{opacity:.3,transform:"translateX("+(dir*24)+"px)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"})})}}
   document.addEventListener("click",function(e){
     var b=e.target.closest("#dock button");
     if(b){var k=b.dataset.dock;
@@ -2310,11 +2312,11 @@
 
   (async function(){
     if(document.readyState==="loading")await new Promise(function(r){document.addEventListener("DOMContentLoaded",r,{once:true})});
-    if(!window.claude||!window.claude.use){setStatus("Il sito non è ancora collegato a Firebase: apri config.js e incolla i dati del progetto.");wFail();return}
+    if(!window.claude||!window.claude.use){setStatus("Il sito non è ancora collegato a Firebase: apri config.js e incolla i dati del progetto.");NOK=true;renderNext();wFail();return}
     var user=null,isOwner=false;
     try{user=await claude.use("user");isOwner=user?((await user.isOwner())||false):false}catch(e){}
     isOwnerV=isOwner;try{db=await claude.use("db")}catch(e){db=null}
-    if(!db){setStatus("I turni condivisi non sono disponibili da qui.");wFail();return}
+    if(!db){setStatus("I turni condivisi non sono disponibili da qui.");NOK=true;renderNext();wFail();return}
     var pr=wOk();dbOk=true;
     /* dati salvati da un altro account: via */
     if(CACHE&&CACHE.uid!==window.__fbUid){CACHE=null;pr=false;if(W)W.wait=false;fromState({})}
@@ -2327,23 +2329,24 @@
     window.addEventListener("fb-profilo",function(){renderAll(true);cacheSave()});
     var timer=setTimeout(function(){setStatus("Non riesco a raggiungere i turni, potrebbero non essere aggiornati.")},10000);
     function done(){if(loaded.me&&loaded.other){clearTimeout(timer);setStatus("");window.__appPronto=true}}
-    function fail(){clearTimeout(timer);setStatus("Non riesco a leggere i turni. Riapri la pagina tra poco.")}
+    function fail(){clearTimeout(timer);setStatus("Non riesco a leggere i turni. Riapri la pagina tra poco.");NOK=true;renderNext()}
     /* con i dati gia' sul telefono, la conferma "aggiornato" arriva senza cambi: va ascoltata anche quella */
     var MD={includeMetadataChanges:true},seen={me:false,other:false};
     function metaOnly(sn,w){if(!seen[w]||!sn.docChanges||sn.docChanges().length)return false;if(!sn.metadata.fromCache&&!loaded[w]){loaded[w]=true;done()}return true}
     function listen(n,cb){var c=db.collection(n);return c.firestore?c.onSnapshot(MD,cb,fail):c.onSnapshot(cb,fail)}
     /* si ridisegna una volta sola anche se arrivano insieme i dati tuoi e del partner, e solo se qualcosa e' cambiato */
-    var drawn=JSON.stringify(snapState()),dT=0;
-    function soon(){clearTimeout(dT);dT=setTimeout(function(){var n=JSON.stringify(snapState());cacheSave();if(n===drawn)return;drawn=n;renderAll(false)},0)}
+    function sig(){return JSON.stringify(snapState())+loaded.me}
+    var drawn=sig(),dT=0;
+    function soon(){clearTimeout(dT);dT=setTimeout(function(){var n=sig();cacheSave();if(n===drawn)return;drawn=n;renderAll(false)},0)}
     listen(mineCol,function(sn){mio(sn);dbEcho(sn)});
-    function mio(sn){if(metaOnly(sn,"me")){lgMigrate(sn);cacheSave();return}if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.me=true;me=toMap(sn);offMe=toOff(sn);fotoMe=toFoto(sn);impMe=toImp(sn);catsMe=toCats(sn);LGme=toLuoghi(sn);NOT=toNotte(sn);plSync();lgMigrate(sn);if(!sn.metadata.fromCache)loaded.me=true;done();soon()}
+    function mio(sn){if(metaOnly(sn,"me")){lgMigrate(sn);soon();return}if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.me=true;me=toMap(sn);offMe=toOff(sn);fotoMe=toFoto(sn);impMe=toImp(sn);catsMe=toCats(sn);LGme=toLuoghi(sn);NOT=toNotte(sn);plSync();lgMigrate(sn);if(!sn.metadata.fromCache)loaded.me=true;done();soon()}
     listen(otherCol,function(sn){if(metaOnly(sn,"other"))return;if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.other=true;other=toMap(sn);offOther=toOff(sn);fotoOther=toFoto(sn);impOther=toImp(sn);catsOther=toCats(sn);LGot=toLuoghi(sn);plSync();if(!sn.metadata.fromCache)loaded.other=true;done();soon()});
   })();
 })();
 </script>
-<script src="glass.js?v=72"></script>
-<script src="tema.js?v=72"></script>
-<script src="tabbar.js?v=72"></script>
-<script src="tutorial.js?v=72"></script>
+<script src="glass.js?v=73"></script>
+<script src="tema.js?v=73"></script>
+<script src="tabbar.js?v=73"></script>
+<script src="tutorial.js?v=73"></script>
 
 </body></html>
