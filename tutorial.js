@@ -288,7 +288,7 @@
       cp(S.sett,{nc:1,when:function(){return page()!=="miei"||tv()!=="week"},title:"Tocca Settimana",text:"Andiamo a vedere la tua settimana."}),
       {sel:"#week",place:"in",pad:4,title:"La tua settimana",text:"Qui vedi i turni giorno per giorno, con le ore della settimana."},
       {sel:"#next",title:"Il prossimo turno",text:"Il prossimo turno è sempre in primo piano."},
-      {sel:"#lgbar",when:lgOk,pad:6,title:"I tuoi luoghi di lavoro",text:"Se lavori in più sedi, creale con «Nuovo luogo». Toccane una per spegnerla: i suoi turni non contano nelle ore."},
+      {sel:"#lgbar",when:lgOk,pad:6,title:"I tuoi luoghi di lavoro",text:function(){return q("#lgbar .lgno")?"Aggiungi qui la tua sede, o più di una: poi la scegli quando inserisci un turno.":"Con il + aggiungi e modifichi le tue sedi. Toccane una per spegnerla: i suoi turni non contano nelle ore."}},
       S.mese,
       {sel:"#stats",pad:4,title:"Il riepilogo del mese",text:"Sempre in alto: ore totali, ore notturne, domeniche e festivi lavorati."},
       {sel:"#grid",tap:1,tapSel:"[data-date]",pad:6,title:"Tocca un giorno",text:"Il trattino dice che giorno è: arancione per la mattina, blu per il pomeriggio, verde se sei libero.",hint:"Tocca un giorno"},
