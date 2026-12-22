@@ -32,3 +32,25 @@
 @media (min-width:1000px) and (hover:hover){
   .wrow:hover,.iwrow:hover,.iwr:hover,.lgc:hover{filter:brightness(.97)}
 }
+/* v69: il riepilogo del mese sta in alto a tutta larghezza; resoconto allineato; frecce e tasto Indietro per chi usa il mouse */
+@media (min-width:1000px){
+  [data-page="miei"]>#stats{grid-column:1/-1;grid-row:4}
+  [data-page="miei"]>section[aria-label="Calendario"]{grid-column:1;grid-row:5/span 2}
+  [data-page="miei"]>#tday{grid-column:2;grid-row:5}
+  #stats .tiles{gap:12px}
+  #stats .tile{padding:14px 10px 13px}
+  #stats .tile .who{font-size:12.5px}
+  #stats .tile .num{font-size:24px}
+  .rep>*{max-width:760px}
+  .reptt{margin:10px auto 0}
+  .rs{transition:box-shadow .2s,transform .3s cubic-bezier(.22,1,.36,1),background-color .2s}
+}
+@media (min-width:1000px) and (hover:hover){
+  .wnav{justify-content:space-between}
+  .wnb{display:grid}
+  .afoot [data-aback]{display:block!important}
+  .afoot [data-aback] svg{display:none}
+  .afoot.hasback{grid-template-columns:1fr 2fr}
+  .rf:not(.on):hover{color:var(--fg)}
+  .rs:hover,.wqk button:hover,.wnb:hover,.repnot button:hover{filter:brightness(.97)}
+}

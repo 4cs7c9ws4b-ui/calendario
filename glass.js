@@ -4,7 +4,7 @@
   var add=document.getElementById("addpage");
 
   /* ---------- goccia di vetro nei gruppi di scelta (giorni, pause, luoghi) ---------- */
-  var GROUPS=".wgrid,.wchips,.wprow,.wmode";
+  var GROUPS=".wgrid:not(.mese),.wchips,.wprow,.wmode";
   var ST=new WeakMap();
   function items(g){return [].filter.call(g.children,function(c){return !c.classList.contains("lgl")})}
   function draw(g,S){

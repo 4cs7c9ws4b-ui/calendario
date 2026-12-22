@@ -1314,3 +1314,73 @@ html.repon,html.repon body{overflow:hidden}
 .dlens.live .gl-c{display:none}
 .dlens.live .gl-t,.dlens.live .gl-b,.dlens.live .gl-l,.dlens.live .gl-r{transition:opacity .26s ease}
 .dlens.live.stale .gl-t,.dlens.live.stale .gl-b,.dlens.live.stale .gl-l,.dlens.live.stale .gl-r{opacity:0;transition-duration:.12s}
+
+/* ===== v69 ===== */
+/* riepilogo del mese: compatto, sopra il calendario */
+#stats .sthd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+#stats .sthd h2{display:inline-flex!important;align-items:center;height:28px;min-width:0;margin:0!important;padding:0 12px;border-radius:999px;font:800 14px/1 var(--font)!important;letter-spacing:.01em;white-space:nowrap;color:var(--tp-fg)!important;background:var(--tp-bg)!important;box-shadow:var(--tp-sh)!important}
+#stats .statmore{width:auto;flex:none;gap:2px;margin:0 -6px 0 0;padding:7px 6px;border-radius:999px;background:none;font-size:13px;white-space:nowrap}
+#stats .statmore svg{width:14px;height:14px}
+#stats .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#stats .tile{padding:10px 4px 9px;text-align:center}
+#stats .tile .who{min-height:0;font-size:11px;line-height:1.2;white-space:nowrap}
+#stats .tile .num{margin:5px 0 0;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--fg)!important}
+#stats .tile.t-not .num{color:#5856D6!important}
+:root[data-theme="dark"] #stats .tile.t-not .num,:root[data-theme="dark"] .rs.not b{color:#8E8CFF!important}
+#stats .tile.t-dom .num,#stats .tile.t-fest .num{color:var(--red)!important}
+@media (max-width:389px){#stats .sthd{gap:6px}#stats .sthd h2{padding:0 10px;font-size:13px!important}#stats .statmore{font-size:12px}}
+@media (max-width:374px){#stats .sthd h2{height:26px;padding:0 9px;font-size:12px!important}#stats .statmore{font-size:11.5px;letter-spacing:-.01em}}
+#stats .statmore .sh{display:none}
+@media (max-width:339px){#stats .statmore .lg{display:none}#stats .statmore .sh{display:inline}#stats .tile .num{font-size:14px!important}#stats .tile .who{font-size:9.5px}}
+@media (max-width:374px){#stats .tiles{gap:5px}#stats .tile .who{font-size:10px}#stats .tile .num{font-size:16px}}
+
+/* resoconto: filtri in una barra con la pillola che scivola, come la barra in basso */
+.repf{position:relative;gap:0;margin:14px auto 12px;padding:4px;border-radius:999px;background:var(--card);overscroll-behavior-x:contain}
+.rfp{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:999px;background:var(--pl-bg);pointer-events:none;will-change:transform,width}
+.rf{position:relative;z-index:1;flex:1 0 auto;height:38px;background:none;color:var(--mut);transition:color .3s,transform .3s cubic-bezier(.22,1,.36,1)}
+.rf.on{background:none;color:var(--red);font-weight:700}
+.rs{overflow:hidden}
+.rs.dom b,.rs.fest b{color:var(--red)}
+.rs.not b{color:#5856D6}
+.repnot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--card);font:500 14px/1.3 var(--font)}
+.repnot[hidden]{display:none}
+.repnot b{font-weight:700;font-variant-numeric:tabular-nums}
+.repnot button{flex:none;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--pl-bg);color:var(--red);font:700 13px/1 var(--font);touch-action:manipulation;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.repnot button:active{transform:scale(.96)}
+.repfoot:empty{display:none}
+html.repon .ishbk{z-index:95}html.repon .ish{z-index:96}
+.unot{display:flex!important;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;font-family:var(--font)}
+.unot small{font:500 13px/1 var(--font);color:var(--mut)}
+
+/* aggiungi: settimana o mese intero */
+.wmode.wview{width:248px;margin-bottom:14px}
+.wmode.wsame{width:100%;max-width:330px;margin-bottom:14px}
+.wnav{justify-content:center}
+.wnb{display:none;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--tile);color:var(--fg);cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.wnb:active{transform:scale(.92)}
+.wnb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wdow.ms{margin:0 0 4px}
+.wdow button{height:28px;padding:0;border:0;border-radius:999px;background:none;color:var(--mut);font:600 11px/1 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wdow button:active{background:var(--pl-bg)}
+.wgrid.mese{gap:6px}
+.wgrid.mese .wd{height:46px;border-radius:16px;font-size:16px}
+.wgrid.mese .wd.has::after{bottom:5px}
+.wgrid.multi>.wd.on{color:var(--red)!important}
+.wqk{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.wqk button{height:36px;padding:0 15px;border:0;border-radius:999px;background:var(--card);color:var(--fg);font:600 13.5px/1 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.wqk button:active{transform:scale(.95)}
+.wqk .az{color:var(--red);background:none;box-shadow:inset 0 0 0 1px rgba(255,141,40,.35)}
+.wsl{max-height:min(46vh,430px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+button.wsr{width:100%;border-width:1px 0 0;border-style:solid;border-color:var(--sep);background:none;color:var(--fg);font:inherit;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.wsr:active{opacity:.6}
+.wsd.hol b{color:var(--red)}
+
+/* impegni condivisi */
+.isw.two.tre{grid-template-columns:repeat(3,minmax(0,1fr));max-width:360px}
+.ifwho{margin:2px 4px 0;font:500 13px/1.35 var(--font);color:var(--mut);text-align:center}
+html.solo .ifcon,html.solo .lcp{display:none!important}
+.imleg .lcp i.pt,.imk i.pt{box-sizing:border-box;background:none;border:1.5px solid var(--c)}
+.iwit .imav{flex:none;width:20px;height:20px;margin-left:auto;font-style:normal}
+.iwit .imav b{min-width:0;font-size:10px}
+#ipart .iempty{margin:0;padding:4px 6px 6px}
+.idh{overflow-wrap:anywhere}

@@ -5,7 +5,7 @@
    Nella pagina Account, con #guida, ti accompagna a collegare il partner. */
 (function(){
   "use strict";
-  var VER="v67",RELEASE=new Date(2026,11,21).getTime();
+  var VER="v69",RELEASE=Date.UTC(2026,11,22,18,45);
   var RED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -223,42 +223,45 @@
     mese:{sel:'#dock [data-dock="cal"]',tap:1,title:"Tocca Mese",text:"Apri la schermata con tutto il mese.",wait:function(){return tv()==="month"&&page()==="miei"},after:520},
     sett:{sel:'#dock [data-dock="miei"]',tap:1,title:"Tocca Settimana",text:"Torniamo alla tua settimana.",wait:function(){return tv()==="week"&&page()==="miei"},after:480},
     add:{sel:'#dock [data-dock="add"]',tap:1,title:"Tocca Aggiungi",text:"Sta sempre al centro della barra.",wait:function(){return !!q("#wcalbox")},after:520},
-    repApri:{sel:"#stats .statmore",tap:1,title:"Giorno per giorno",text:"Tocca «Vedi giorno per giorno».",wait:repOn,after:560},
+    repApri:{sel:"#stats .statmore",tap:1,title:"Giorno per giorno",text:"Tocca «Giorno per giorno».",wait:repOn,after:560},
     repChiudi:{sel:"#rep .repbk",tap:1,title:"Torna indietro",text:"Tocca «Indietro» per chiudere il resoconto.",wait:function(){return !repOn()},after:380},
     imp:{sel:'[data-page="miei"] [data-sw="impegni"]',tap:1,title:"Tocca Impegni",text:"In alto passi dai turni agli impegni.",wait:function(){return page()==="impegni"&&!!q("#iweek")},after:950},
     turni:{sel:'#imppage [data-sw="miei"]',tap:1,title:"Torna ai Turni",text:"Tocca Turni in alto.",wait:function(){return page()==="miei"},after:950},
-    swipe:{sel:"#wcalbox",free:1,swipe:1,title:"Scorri le settimane",text:function(){return TOUCH?"Trascina il calendario a destra o a sinistra: va avanti di una settimana alla volta.":"Scorri con due dita sul trackpad, a destra o a sinistra: va avanti di una settimana alla volta."},hint:TOUCH?"Trascina dentro il riquadro":"Scorri sopra il riquadro",done:function(b){var t=wTitle();return !!t&&t!==b},late:3500,after:620}
+    swipe:{sel:"#wcalbox",free:1,swipe:1,title:"Scorri le settimane",text:function(){return TOUCH?"Trascina il calendario a destra o a sinistra: va avanti di una settimana alla volta.":"Usa le frecce, o scorri con due dita sul trackpad: va avanti di una settimana alla volta."},hint:TOUCH?"Trascina dentro il riquadro":"Tocca una freccia",done:function(b){var t=wTitle();return !!t&&t!==b},late:3500,after:620}
   };
+  function repEnd(){var r=q("#rep .repf");if(r)r.scrollLeft=9999;return 260}
+  function sheetOn(){return !!q("#ish.on")}
+  function sheetOff(){var b=document.getElementById("ishbk");if(b)b.click();return 480}
+  S.notte={sel:'#rep .rf[data-repf="not"]',before:repEnd,tap:1,pad:4,title:"Tocca Notturne",text:"La pillola scivola sulla tua scelta e la lista mostra solo quei giorni.",wait:function(){return !!q("#rep .rs.not")},after:700};
+  S.riquadri={sel:"#rep .repsum",title:"I riquadri seguono la scelta",text:"Con Domeniche, Festivi e Notturne qui in alto compaiono i loro totali. Con gli altri filtri tornano ore, liberi, ferie e malattia."};
+  S.oraNotte={sel:"#rep .repnot",pad:6,title:"Da che ora partono",text:"Le ore notturne contano dalle 22 alle 6. Se il tuo contratto dice altro, tocca «Cambia»."};
+  S.vistaMese={sel:'#abody [data-wview="mese"]',tap:1,pad:6,title:"Tocca Mese",text:"Vedi tutto il mese e scegli tanti giorni insieme.",wait:function(){return !!q("#wcalbox .wgrid.mese")},after:620};
+  S.lunVen={sel:'#wqk [data-wq="fer"]',tap:1,pad:6,title:"Tocca Lun – Ven",text:"Sceglie tutti i giorni feriali. Puoi anche toccare i giorni uno per uno, o la lettera in alto per averli tutti.",wait:function(){return !!q("#wcalbox .wd.on")},after:700};
+  S.uguale={sel:"#abody .wsame",when:function(){return !!q("#abody .wsame")},nc:1,pad:6,title:"Uguale per tutti",text:"Scegli l’orario una volta sola, per esempio 11 – 18, e vale per tutti i giorni. Se sono diversi, scegli «Giorno per giorno»."};
+  S.impAdd={sel:'#idock [data-iv="add"]',tap:1,pad:6,title:"Tocca Aggiungi",text:"Vediamo come si aggiunge un impegno.",wait:sheetOn,after:620};
+  S.minuti={sel:"#ish .iwt",free:1,pad:6,title:"L’orario al minuto",text:"Per gli impegni scegli i minuti precisi, per esempio 9:37. Scorri le rotelle per provare.",nt:"Avanti"};
+  S.chiVede={sel:"#ish .ifcon",when:hasPt,free:1,pad:6,title:"Chi lo vede",text:function(){return "Decidi tu, impegno per impegno: «Solo io», «Condiviso» se vuoi che "+ptn()+" lo veda, o «Di coppia» se lo fate insieme."},nt:"Avanti"};
+  S.vaiCoppia={sel:'#idock [data-iv="coppia"]',when:hasPt,before:sheetOff,tap:1,pad:6,title:"Tocca Di coppia",text:"Qui trovate gli impegni in comune.",wait:function(){return !!q("#ipart")},after:520};
+  S.delPartner={sel:"#ipart",when:hasPt,pad:4,title:function(){return "Gli impegni di "+ptn()},text:"Qui compaiono gli impegni che ha scelto di condividere con te."};
   function cp(o,x){var r={},k;for(k in o)r[k]=o[k];for(k in x)r[k]=x[k];return r}
 
+  /* chi usava gia' l'app: solo le cose nuove */
   function novita(){
     run([
       {card:1,k:"Novità",ic:"spark",title:"Ci sono un po’ di novità!",text:"Te le faccio vedere una per una: tocca tu dove si illumina. Ci vuole un minuto.",
         btns:[{t:"Fammi vedere",main:1,next:1},{t:"Non ora",skip:1}],before:toWeek},
-      {sel:"#dock",pad:6,title:"La barra è nuova",text:"Settimana e Mese ora sono due schermate separate, e Aggiungi sta sempre al centro."},
       S.mese,
-      {sel:"#grid",tap:1,tapSel:"[data-date]",pad:6,title:"Pallini al centro",text:"I pallini dei giorni ora sono centrati e ordinati. Le ferie sono arancioni, la malattia rossa. Tocca un giorno.",hint:"Tocca un giorno"},
-      cp(S.repApri,{title:"Nuovo: il resoconto del mese",text:"Tocca «Vedi giorno per giorno»: trovi tutto il mese, giorno per giorno, con le ore a fianco."}),
-      {sel:"#rep .repsum",title:"I totali del mese",text:"Ore lavorate, giorni liberi, ferie e malattia. Se tocchi un riquadro, la lista mostra solo quei giorni."},
-      {sel:"#rep .repf",tap:1,tapSel:"[data-repf]",pad:6,title:"Filtra i giorni",text:"Tocca un filtro, per esempio «Lavoro» o «Domeniche».",hint:"Tocca un filtro",after:600},
-      {sel:"#rep .replist",before:function(){if(q("#rep .repnone")){tap('#rep .rf[data-repf="tutti"]');return 420}return 0},place:"in",inb:24,pad:4,title:"Ogni giorno con le sue ore",text:"Lavorati, liberi, ferie e malattia. Se tocchi un giorno, lo apri nel calendario."},
-      S.repChiudi,
+      {sel:"#stats",pad:4,title:"Il riepilogo è in alto",text:"Lo vedi subito, sopra il calendario. E ora ci sono anche le ore notturne."},
+      cp(S.repApri,{title:"Apri il resoconto"}),
+      S.notte,S.riquadri,S.oraNotte,S.repChiudi,
+      cp(S.add,{text:"Ora puoi inserire i turni di un mese intero."}),
+      S.vistaMese,S.lunVen,
+      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Tranquillo: non salvo niente, è solo una prova.",wait:function(){return !!q("#abody #wmbody")},after:520},
+      S.uguale,
       S.sett,
-      {sel:"#lgbar",when:lgOk,pad:6,title:"I tuoi luoghi di lavoro",text:"Se lavori in più sedi, creale con «Nuovo luogo». Toccane una per spegnerla: i suoi turni non contano nelle ore."},
-      S.add,
-      S.swipe,
-      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Vediamo cosa c’è di nuovo qui.",wait:function(){return !!q("#abody .wmode")},after:480},
-      {sel:'#abody [data-wmode="ferie"]',tap:1,title:"Nuovo: Ferie e Malattia",text:"Oltre a Lavoro e Libero ora puoi segnare Ferie e Malattia. Tocca Ferie.",after:480},
-      {sel:"#wmbody",title:"Le ferie sono arancioni",text:"Nel calendario le ferie si vedono in arancione e la malattia in rosso. Tranquillo: non salvo niente, è solo una prova."},
-      S.sett,
-      cp(S.imp,{title:"Tocca Impegni",text:"Anche gli impegni ora hanno Settimana e Mese, come i turni."}),
-      {sel:"#iweek",place:"in",pad:4,title:"La settimana in verticale",text:"Un giorno sotto l’altro. Tocca un giorno vuoto per aggiungere un impegno proprio lì."},
-      {sel:"#idock",pad:6,title:"Settimana e Mese, anche qui",text:"In basso trovi Settimana, Mese e Aggiungi, come nei turni."},
-      cp(S.turni,{when:hasPt,text:"Manca solo Insieme."}),
-      {when:hasPt,sel:'#dock [data-dock="insieme"]',tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
-      {when:hasPt,sel:"#dayBoth",title:"Arancione, come tutto il resto",text:"Il riquadro del giorno in Insieme ora è arancione pieno, non più di vetro."},
-      {when:hasPt,sel:"#weekBoth",place:"in",pad:4,title:"Orari sempre leggibili",text:"Anche i turni corti, come 18–23, mostrano sempre l’orario: la scritta si adatta al riquadro."},
-      {card:1,final:1,ic:"party",title:"Spero vi piaccia!",text:function(){return "Queste erano tutte le novità. Buon lavoro"+(nm()?", "+nm():"")+"!"},btns:[{t:"Grazie!",main:1,next:1}]}
+      cp(S.imp,{text:"Ci sono novità anche qui."}),
+      S.impAdd,S.minuti,S.chiVede,S.vaiCoppia,S.delPartner,
+      {card:1,final:1,ic:"party",before:function(){closeAll();return 420},title:"Spero vi piaccia!",text:function(){return "Queste erano tutte le novità. Buon lavoro"+(nm()?", "+nm():"")+"!"},btns:[{t:"Grazie!",main:1,next:1}]}
     ],{onEnd:toWeek,onSkip:function(){}});
   }
 
@@ -269,32 +272,34 @@
         btns:[{t:"Iniziamo",main:1,next:1},{t:"Salta",skip:1}],before:toWeek},
       {sel:"#dock",pad:6,title:"La barra in basso",text:pt?"Settimana, Mese, Aggiungi al centro, poi Insieme e Liberi per la coppia.":"Settimana, Aggiungi e Mese: da qui ti muovi in tutta l’app."},
       cp(S.add,{title:"Aggiungi un turno",text:"Cominciamo dalla cosa più importante. Tocca Aggiungi."}),
-      {sel:"#wcalbox",tap:1,tapSel:"[data-wd]",pad:6,title:"Scegli il giorno",text:"Oggi è già scelto. Tocca il giorno del tuo turno: puoi sceglierne anche più di uno.",hint:"Tocca un giorno",after:450},
+      {sel:"#wcalbox",tap:1,tapSel:"[data-wd],[data-wcol]",pad:6,title:"Scegli il giorno",text:"Oggi è già scelto. Tocca il giorno del tuo turno: puoi sceglierne anche più di uno.",hint:"Tocca un giorno",after:450},
       S.swipe,
-      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Ora scegli che giorno è e l’orario.",wait:function(){return !!q("#abody .wmode")},after:480},
-      {sel:"#abody .wmode",pad:6,title:"Che giorno è?",text:"Lavoro, Libero, Ferie o Malattia. Per un turno lascia Lavoro."},
+      {sel:"#abody .wview",pad:6,title:"Settimana o mese",text:"Con «Mese» vedi tutto il mese e inserisci tanti turni in una volta, fino a un mese intero."},
+      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Ora scegli che giorno è e l’orario.",wait:function(){return !!q("#abody #wmbody")},after:480},
+      S.uguale,
+      {sel:"#abody .wmode.m4",pad:6,title:"Che giorno è?",text:"Lavoro, Libero, Ferie o Malattia. Per un turno lascia Lavoro."},
       {sel:"#abody .wtime",free:1,pad:6,title:"L’orario",text:"Scorri le rotelle per l’inizio e la fine. Sotto vedi quante ore sono.",nt:"Fatto"},
       {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Adesso la pausa e il luogo.",wait:function(){return !!q("#abody .wchips")},after:480},
       {sel:"#abody .wchips",free:1,pad:6,title:"La pausa",text:"Se hai una pausa, sceglila: non conta nelle ore lavorate."},
       {sel:"#abody .wprow",when:function(){return !!q("#abody .wprow")},nc:1,pad:6,title:"Dove lavori",text:"Scegli la sede del turno, o creane una nuova. Puoi averne quante vuoi."},
       {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Vediamo il riepilogo.",wait:function(){return !!q("#abody .wsum,#abody .wsumm")},after:480},
-      {sel:"#afoot #anext",tap:1,title:"Salva il turno",text:"Tocca «Salva turno» per salvarlo davvero. Se era solo una prova, tocca «Salta questo».",hint:"Tocca Salva turno",
+      {sel:"#afoot #anext",tap:1,title:"Salva il turno",text:"Tocca il tasto arancione per salvarlo davvero. Se era solo una prova, tocca «Salta questo».",hint:"Tocca Salva",
         btns:[{t:"Salta questo",next:1}],wait:function(){return page()==="miei"},maxWait:4500,after:500},
       cp(S.sett,{nc:1,when:function(){return page()!=="miei"||tv()!=="week"},title:"Tocca Settimana",text:"Andiamo a vedere la tua settimana."}),
       {sel:"#week",place:"in",pad:4,title:"La tua settimana",text:"Qui vedi i turni giorno per giorno, con le ore della settimana."},
       {sel:"#next",title:"Il prossimo turno",text:"Il prossimo turno è sempre in primo piano."},
       {sel:"#lgbar",when:lgOk,pad:6,title:"I tuoi luoghi di lavoro",text:"Se lavori in più sedi, creale con «Nuovo luogo». Toccane una per spegnerla: i suoi turni non contano nelle ore."},
       S.mese,
-      {sel:"#grid",tap:1,tapSel:"[data-date]",pad:6,title:"Tocca un giorno",text:"Ogni pallino è un giorno: azzurro o viola se lavori, verde se sei libero, arancione per le ferie.",hint:"Tocca un giorno"},
-      {sel:"#tday",title:"Il giorno scelto",text:"Qui trovi il turno di quel giorno: orario, pausa e ore."},
-      {sel:"#stats",place:"in",pad:4,title:"Il riepilogo del mese",text:"Ore totali, domeniche e festivi lavorati."},
-      S.repApri,
-      {sel:"#rep .repsum",title:"Il resoconto",text:"In alto i totali, sotto tutti i giorni con le ore. Tocca un riquadro per filtrare."},
-      S.repChiudi,
+      {sel:"#stats",pad:4,title:"Il riepilogo del mese",text:"Sempre in alto: ore totali, ore notturne, domeniche e festivi lavorati."},
+      {sel:"#grid",tap:1,tapSel:"[data-date]",pad:6,title:"Tocca un giorno",text:"Il trattino dice che giorno è: arancione per la mattina, blu per il pomeriggio, verde se sei libero.",hint:"Tocca un giorno"},
+      {sel:"#tday",title:"Il giorno scelto",text:"Qui trovi il turno di quel giorno: orario e ore."},
+      cp(S.repApri,{title:"Il resoconto",text:"Tocca «Giorno per giorno»: trovi tutto il mese con le ore a fianco."}),
+      S.notte,S.riquadri,S.oraNotte,S.repChiudi,
       cp(S.imp,{title:"Gli impegni",text:"Oltre ai turni puoi segnare cene, visite e appuntamenti. Tocca Impegni."}),
       {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Ogni impegno ha una categoria con il suo colore."},
-      {sel:'#idock [data-iv="add"]',pad:6,title:"Aggiungi un impegno",text:pt?"Da qui aggiungi un impegno. Se lo fai «Di coppia», lo vedete tutti e due.":"Da qui aggiungi un impegno: titolo, orario e categoria."},
-      S.turni,
+      S.impAdd,S.minuti,S.chiVede,
+      cp(S.vaiCoppia,{}),S.delPartner,
+      cp(S.turni,{before:function(){return sheetOn()?sheetOff():0}}),
       {when:hasPt,sel:'#dock [data-dock="insieme"]',tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
       {when:hasPt,sel:"#weekBoth",place:"in",pad:4,title:function(){return "Tu e "+ptn()},text:"I vostri turni uno sotto l’altro, giorno per giorno. Ognuno modifica solo i propri."},
       {when:hasPt,sel:'#dock [data-dock="free"]',tap:1,title:"Tocca Liberi",text:"Le ore libere di tutti e due.",wait:function(){return page()==="liberi"},after:560},
@@ -303,6 +308,7 @@
       {sel:".thm",title:"Chiaro o scuro",text:"Da qui cambi l’aspetto: chiaro, scuro o automatico come il telefono."},
       {sel:".hav",tap:1,pad:6,title:"Il tuo profilo",text:"Tocca la tua foto.",wait:function(){return !!q("#ush.on")},after:520},
       {sel:"#ush .uopts",pad:6,title:"La tua foto",text:"Mettila dalla galleria o scattala adesso."},
+      {sel:"#ush .unot",pad:6,title:"Le tue ore notturne",text:"Anche da qui scegli da che ora partono, in base al contratto."},
       pt?{sel:'#ush a.fbacc[href="account.html"]',pad:6,title:"Account e coppia",text:function(){return "Qui gestisci il tuo account e il collegamento con "+ptn()+"."}}
         :{sel:'#ush a.fbacc[href="account.html"]',pad:6,title:"Vuoi aggiungere il partner?",text:"Fai così: tocca qui, passa a «In coppia», crea un codice e mandalo al partner. Quando lo scrive, vedete i turni insieme.",
           btns:[{t:"Portami lì",fn:function(){seen();location.href="account.html#guida"}},{t:"Dopo",main:1,next:1}]},
