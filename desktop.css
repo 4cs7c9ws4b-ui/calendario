@@ -147,9 +147,9 @@
   .sdadd:hover{filter:brightness(.96)}
   .wnav{justify-content:space-between}
   .wnb{display:grid}
-  .afoot [data-aback]{display:block!important}
-  .afoot [data-aback] svg{display:none}
-  .afoot.hasback{grid-template-columns:1fr 2fr}
+  
+  
+  
   .rf:not(.on):hover{color:var(--fg)}
-  .rs:hover,.wqk button:hover,.wnb:hover,.repnot button:hover{filter:brightness(.97)}
+  .rs:hover,.wnb:hover,.repnot button:hover{filter:brightness(.97)}
 }
