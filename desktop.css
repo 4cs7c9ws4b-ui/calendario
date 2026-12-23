@@ -77,7 +77,7 @@
   [data-page="miei"][data-tv="month"]>#stats{grid-column:1/-1;grid-row:1}
   [data-page="miei"][data-tv="month"]>section[aria-label="Calendario"]{grid-column:1;grid-row:2}
   [data-page="miei"][data-tv="month"]>#tday{grid-column:2;grid-row:2}
-  #next.card.next,#inxt.card.next{padding:18px 20px!important}
+  #next.card.next,#inxt.card.next{padding:18px 20px!important;box-shadow:0 6px 12px -8px rgba(255,141,40,.6)!important}
   #next.card.next .when,#inxt .when{font-size:14px;font-weight:600;line-height:18px}
   #next.card.next .big,#inxt .big{margin:6px 0 10px!important;font-size:24px;line-height:28px;letter-spacing:-.02em}
   #next .nft,#inxt .nft{font-size:14px;line-height:19px}
