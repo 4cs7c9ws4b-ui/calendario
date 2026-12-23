@@ -6,10 +6,10 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=77">
-<link rel="stylesheet" href="pillole.css?v=77">
-<link rel="stylesheet" href="tutorial.css?v=77">
-<link rel="stylesheet" href="desktop.css?v=77">
+<link rel="stylesheet" href="v20.css?v=78">
+<link rel="stylesheet" href="pillole.css?v=78">
+<link rel="stylesheet" href="tutorial.css?v=78">
+<link rel="stylesheet" href="desktop.css?v=78">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
 <div class="wrap">
@@ -99,9 +99,9 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=77"></script>
-<script defer src="fb.js?v=77"></script>
-<script defer src="app-shim.js?v=77"></script>
+<script defer src="config.js?v=78"></script>
+<script defer src="fb.js?v=78"></script>
+<script defer src="app-shim.js?v=78"></script>
 
 <script>
 (function(){
@@ -955,10 +955,11 @@
     if(dbOk&&!canWrite)return '<div class="wcard"><p class="wnote">Puoi guardare i turni ma non modificarli. Chiedi a chi ti ha invitato di darti il ruolo di collaboratore.</p></div>';
     var s=W.step;
     if(s===0)return '<div class="wmode wview" role="group" aria-label="Settimana o mese">'+[["week","Settimana"],["mese","Mese"]].map(function(o){return '<button type="button" class="wmb'+(W.view===o[0]?' on':'')+'" data-wview="'+o[0]+'" aria-pressed="'+(W.view===o[0])+'">'+o[1]+'</button>'}).join("")+'</div><div class="wcard" id="wcalbox">'+wCalInner()+'</div><div class="wqk" id="wqk" role="group" aria-label="Scelta veloce">'+wQuick()+'</div><p class="winfo" id="winfo">'+wInfo()+'</p>';
-    var dh=(s===1||s===2)?(s===1&&wMulti()&&!W.one&&(W.i===0||W.same)?wSameHtml():'')+'<div id="wdh">'+wDayHead()+'</div>':'';
+    var dh='<div id="wdh">'+wDayHead()+'</div>',sm=wMulti()&&!W.one&&(W.i===0||W.same)?wSameHtml():'';
     if(s===1){if(!TIME.test(W.start))W.start="09:00";if(!TIME.test(W.end))W.end="17:00"}
     var cm=W.off?offK(W.off):"work",mode='<div class="wmode m4" role="group" aria-label="Lavori o sei libero?">'+[["work","Lavoro"],["libero","Libero"],["ferie","Ferie"],["malattia","Malattia"]].map(function(o){var on=o[0]===cm;return '<button type="button" class="wmb'+(o[0]!=="work"?' free '+o[0]:'')+(on?' on':'')+'" data-wmode="'+o[0]+'" aria-pressed="'+on+'">'+o[1]+'</button>'}).join("")+'</div>';
-    if(s===1)return dh+mode+'<div id="wmbody">'+wModeBody()+'</div>';
+    /* prima le pillole, poi il giorno, attaccato all'orario che stai scegliendo */
+    if(s===1)return sm+mode+dh+'<div id="wmbody">'+wModeBody()+'</div>';
     if(s===2){
       var v=String(Number(W.pausa||0)),h=dh+'<div class="wcard"><p class="wq">Pausa</p><div class="wchips">'+[["0","Nessuna"],["0.5","30 min"],["1","1 ora"]].map(function(c){return '<button type="button" class="wchip'+(v===c[0]?' on':'')+'" data-wp="'+c[0]+'">'+c[1]+'</button>'}).join("")+'</div><label>Altra durata, in ore<input id="wPause" type="number" min="0" max="4" step="0.5" inputmode="decimal" placeholder="0" value="'+esc(W.pausa)+'"></label></div>';
       h+='<div class="wcard"><p class="wq">Dove lavori?</p><div class="wprow" role="group" aria-label="Dove lavori?">'+wPlaceBtns()+'</div></div>';
@@ -2536,9 +2537,9 @@
   })();
 })();
 </script>
-<script src="glass.js?v=77"></script>
-<script src="tema.js?v=77"></script>
-<script src="tabbar.js?v=77"></script>
-<script src="tutorial.js?v=77"></script>
+<script src="glass.js?v=78"></script>
+<script src="tema.js?v=78"></script>
+<script src="tabbar.js?v=78"></script>
+<script src="tutorial.js?v=78"></script>
 
 </body></html>
