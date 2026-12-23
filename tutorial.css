@@ -39,6 +39,7 @@
 #co .co-arr{position:absolute;left:20px;width:16px;height:16px;background:inherit;border-radius:3px;transform:rotate(45deg)}
 #co .co-tip[data-p="b"] .co-arr{top:-6px}
 #co .co-tip[data-p="t"] .co-arr{bottom:-6px}
+#co .co-tip[data-p="r"] .co-arr{left:-6px}
 #co .co-tip[data-p="n"] .co-arr{display:none}
 #co .co-top{display:flex;align-items:center;gap:10px;margin:0 0 6px}
 #co .co-n{flex:none;font:700 12px/1 var(--font);color:var(--red,#FF8D28);font-variant-numeric:tabular-nums}

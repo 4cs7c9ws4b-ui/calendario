@@ -1,51 +1,150 @@
-/* versione desktop: su schermi larghi le schede stanno affiancate su due colonne */
+/* versione per il computer, da 1000px in su: menu a sinistra, titolo grande, schede su due colonne.
+   Sotto i 1000px il menu e il titolo non esistono e l'app resta quella del telefono */
+.side,.phd,#inxt,.ist{display:none!important}
 @media (min-width:1000px){
-  .wrap{max-width:1160px!important;padding-left:32px!important;padding-right:32px!important}
-  main{padding-top:12px!important}
-  .page{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:22px!important;row-gap:18px!important;align-items:start}
+  html{--sdw:256px}
+  body{padding-bottom:24px}
+  .wrap{max-width:none!important;margin:0!important;padding-left:calc(var(--sdw) + 48px)!important;padding-right:28px!important}
+  main{max-width:1320px;margin:0 auto;padding-top:0!important;gap:0!important}
+  main>.status:not(:empty){margin:16px 0 0}
+  .page{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-items:start}
   .page>*{grid-column:1/-1;min-width:0}
   .page>.card{align-self:start}
-  /* Turni: sopra i luoghi; Settimana a sinistra con domani a destra; Mese a sinistra con il giorno e il riepilogo a destra */
-  [data-page="miei"]>#lgbar{grid-column:1/-1;grid-row:3}
-  [data-page="miei"]>#week{grid-column:1;grid-row:4}
-  [data-page="miei"]>#next{grid-column:2;grid-row:4}
-  [data-page="miei"]{grid-template-rows:auto auto auto auto auto 1fr}
-  [data-page="miei"]>section[aria-label="Calendario"]{grid-column:1;grid-row:4/span 3}
-  [data-page="miei"]>#tday{grid-column:2;grid-row:4}
-  [data-page="miei"]>#stats{grid-column:2;grid-row:5}
-  /* Insieme: a sinistra il giorno e il mese, a destra la settimana */
-  [data-page="insieme"]>#dayBoth{grid-column:1;grid-row:2}
-  [data-page="insieme"]>section[aria-label="Calendario insieme"]{grid-column:1;grid-row:3}
-  [data-page="insieme"]>#weekBoth{grid-column:2;grid-row:2/span 2}
+  /* quello che ora sta nel menu e nel titolo */
+  html body #dock,html body.onimp #idock,html body .dlens,html body.onimp .dlens{display:none!important}
+  html body .page>.hday,html body .page>.iswrow,#lgbar,#imppage #iact{display:none!important}
+  #week .head-row,#iweek .head-row,#imese .head-row,#iins .head-row,[data-page="miei"] .cal-nav,.fhead{display:none!important}
+
+  /* ---------- menu ---------- */
+  .side{position:fixed;left:20px;top:20px;bottom:20px;z-index:25;display:flex!important;flex-direction:column;gap:16px;box-sizing:border-box;width:var(--sdw);padding:18px 14px 14px;border-radius:28px;background:var(--card);color:var(--fg);user-select:none;-webkit-user-select:none}
+  .side svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .side svg .f{fill:currentColor;stroke:none}
+  .sdhi{display:flex;align-items:center;gap:12px;padding:0 2px}
+  .sdhi .hav{width:46px;height:46px;border:0;box-shadow:none}
+  .sdhi p{display:flex;flex-direction:column;gap:1px;min-width:0;margin:0}
+  .sdd{font:600 13px/17px var(--font);color:var(--mut)}
+  .sdg{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 17px/21px var(--font);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+  .sdsw .isw{width:100%;box-sizing:border-box;background:var(--pl-bg);box-shadow:none}
+  .sdsw .isw .iswp{background:var(--sel-bg)!important;box-shadow:var(--sel-sh)!important}
+  :root[data-theme="dark"] .sdsw .isw{background:#000}
+  .sdsw .isw>button{height:36px;gap:8px;font-size:15px}
+  .sdsw .isw>button[aria-selected="true"]{color:var(--fg)!important;font-weight:600}
+  .sdsw .isw svg{width:18px;height:18px}
+  .sdm{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:16px;margin-bottom:-6px;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+  .sdm::-webkit-scrollbar{display:none}
+  .sdn,.sdlg{position:relative;display:flex;flex-direction:column;gap:2px;flex:none}
+  .sdn[hidden]{display:none}
+  .sdp{position:absolute;left:0;right:0;top:0;height:44px;border-radius:14px;background:var(--pl-bg);opacity:0;pointer-events:none;transition:transform .46s cubic-bezier(.22,1.2,.36,1),opacity .25s}
+  .sdi{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:14px;background:none;color:var(--fg);font:600 15px/1.2 var(--font);text-align:left;transition:background-color .2s,opacity .3s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+  .sdi:active{transform:scale(.98)}
+  .sdi svg{width:20px;height:20px;color:var(--mut);transition:color .3s}
+  .sdi[aria-current="page"] svg,.sdi.sda svg{color:var(--red)}
+  .sdi>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sdi>i{flex:none;width:11px;height:11px;margin:0 4.5px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 2px var(--pc);transition:background-color .3s}
+  .sdi small{flex:none;font:600 13px/1 var(--font);color:var(--mut);font-variant-numeric:tabular-nums}
+  /* luogo spento: i suoi turni non contano */
+  .sdi[aria-pressed="false"]>i{background:transparent}
+  .sdi[aria-pressed="false"]>span,.sdi[aria-pressed="false"]>small{opacity:.45;text-decoration:line-through}
+  .sdt{margin:0;padding:0 14px 6px;font:600 13px/17px var(--font);color:var(--mut)}
+  .sdlg .sdi{min-height:40px}
+  .sdft{position:relative;display:flex;align-items:center;gap:10px}
+  .sdadd{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 12px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 15px/1 var(--font);white-space:nowrap;transition:transform .3s cubic-bezier(.3,1.4,.5,1),filter .2s}
+  .sdadd:active{transform:scale(.97)}
+  .sdadd svg{width:18px;height:18px;stroke-width:2.4}
+  .sdft .thm{position:static;flex:none;width:48px;height:48px;background:var(--pl-bg)}
+  .sdft .thmenu{top:auto;left:0;right:0;bottom:calc(100% + 10px);width:auto;transform-origin:88% 100%}
+  .sdft .thmenu small{display:block;margin-top:2px}
+  .side button:focus-visible,.phd button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+  /* ---------- titolo della pagina ---------- */
+  .phd:not([hidden]){display:flex!important;align-items:center;gap:12px;box-sizing:border-box;height:84px;padding:10px 4px 0}
+  .phd h1{position:relative;flex:1;min-width:0;margin:0;font:700 28px/34px var(--font);letter-spacing:-.02em;color:var(--fg)}
+  .pht{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+  .pht.old{position:absolute;left:0;top:0;pointer-events:none}
+  .phd .total,.phd .itoday{flex:none;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:999px;font:700 13px/1 var(--font);white-space:nowrap}
+  .phd .total[hidden],.phd .itoday[hidden],.phd .pnv[hidden]{display:none}
+  .phd .pnb{width:40px;height:40px;margin:0;background:var(--card)}
+  /* Aggiungi ha gia' il suo titolo al centro */
+  .phd[hidden]~#addpage{padding-top:36px}
+
+  /* ---------- Turni ---------- */
+  /* Settimana a sinistra; domani e il riepilogo del mese a destra */
+  [data-page="miei"]{grid-template-rows:auto 1fr}
+  [data-page="miei"][data-tv="week"]>#week{grid-column:1;grid-row:1/span 2}
+  [data-page="miei"][data-tv="week"]>#next{grid-column:2;grid-row:1}
+  [data-page="miei"][data-tv="week"]>#stats{display:block!important;grid-column:2;grid-row:2}
+  /* Mese: il riepilogo in alto, poi il calendario con il giorno scelto a destra */
+  [data-page="miei"][data-tv="month"]>#stats{grid-column:1/-1;grid-row:1}
+  [data-page="miei"][data-tv="month"]>section[aria-label="Calendario"]{grid-column:1;grid-row:2}
+  [data-page="miei"][data-tv="month"]>#tday{grid-column:2;grid-row:2}
+  #next.card.next,#inxt.card.next{padding:18px 20px!important}
+  #next.card.next .when,#inxt .when{font-size:14px;font-weight:600;line-height:18px}
+  #next.card.next .big,#inxt .big{margin:6px 0 10px!important;font-size:24px;line-height:28px;letter-spacing:-.02em}
+  #next .nft,#inxt .nft{font-size:14px;line-height:19px}
+  /* righe piu' comode, e le due colonne finiscono alla stessa altezza */
+  .wrow,.iwr{min-height:52px}
+  [data-page="miei"][data-tv="week"]>#week,[data-page="miei"][data-tv="week"]>#stats,#imppage #iweek,#imppage [data-view="agenda"]>.ist{align-self:stretch}
+  [data-page="miei"][data-tv="week"]>#stats,#imppage [data-view="agenda"]>.ist{display:flex!important;flex-direction:column}
+  [data-page="miei"][data-tv="week"] #stats .tiles,[data-view="agenda"] .itls{flex:1;grid-auto-rows:1fr}
+  [data-page="miei"][data-tv="week"] #stats .tile,[data-view="agenda"] .itl{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  /* riepilogo: gli stessi riquadri per i turni e per gli impegni */
+  #stats .tiles,.itls{gap:12px}
+  #stats .tile,.itl{padding:14px 10px 13px}
+  #stats .tile .who,.itl .who{font-size:12.5px}
+  #stats .tile .num,.itl .num{font-size:24px}
+  [data-page="miei"][data-tv="week"] #stats .tiles,[data-view="agenda"] .itls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-page="miei"][data-tv="week"] #stats .statmore .lg{display:none}
+  [data-page="miei"][data-tv="week"] #stats .statmore .sh{display:inline}
+
+  /* ---------- Insieme: a sinistra il giorno e il mese, a destra la settimana ---------- */
+  [data-page="insieme"]{grid-template-rows:auto 1fr}
+  [data-page="insieme"]>#dayBoth{grid-column:1;grid-row:1}
+  [data-page="insieme"]>section[aria-label="Calendario insieme"]{grid-column:1;grid-row:2}
+  [data-page="insieme"]>#weekBoth{grid-column:2;grid-row:1/span 2}
   /* Aggiungi resta una colonna centrata, come un modulo */
   [data-page="aggiungi"]{grid-template-columns:minmax(0,680px)!important;justify-content:center}
-  /* Impegni: due colonne dentro ogni vista */
-  #imppage .iview[data-view="agenda"]:not([hidden]),#imppage .iview[data-view="mese"]:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;align-items:start}
-  #imppage .iview[data-view="agenda"]>*{grid-column:1/-1;min-width:0}
-  #imppage #iweek{grid-column:1/-1!important;grid-row:3}
-  #imppage #imese{grid-column:1}
-  #imppage #imday{grid-column:2}
-  /* la barra in basso resta come il Dock del Mac; il mouse mostra cosa si può toccare */
-  button,[role="button"],[data-dock],[data-iv]{cursor:pointer}
-  .card{transition:box-shadow .25s}
-}
-@media (min-width:1000px) and (hover:hover){
-  .wrow:hover,.iwrow:hover,.iwr:hover,.lgc:hover{filter:brightness(.97)}
-}
-/* v69: il riepilogo del mese sta in alto a tutta larghezza; resoconto allineato; frecce e tasto Indietro per chi usa il mouse */
-@media (min-width:1000px){
-  [data-page="miei"]>#stats{grid-column:1/-1;grid-row:4}
-  [data-page="miei"]>section[aria-label="Calendario"]{grid-column:1;grid-row:5/span 2}
-  [data-page="miei"]>#tday{grid-column:2;grid-row:5}
-  #stats .tiles{gap:12px}
-  #stats .tile{padding:14px 10px 13px}
-  #stats .tile .who{font-size:12.5px}
-  #stats .tile .num{font-size:24px}
+
+  /* ---------- Impegni: la stessa cosa ---------- */
+  #imppage{grid-template-columns:minmax(0,1fr)!important}
+  #imppage .iview[data-view="agenda"]:not([hidden]),#imppage .iview[data-view="mese"]:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:18px;align-items:start}
+  #imppage .iview>*{min-width:0}
+  #imppage .iview:not([hidden]){gap:18px}
+  #imppage #iweek{grid-column:1;grid-row:1/span 2}
+  #imppage #inxt{display:block!important;grid-column:2;grid-row:1}
+  #imppage .ist{display:block!important}
+  #imppage [data-view="agenda"]>.ist{grid-column:2;grid-row:2}
+  #imppage [data-view="mese"]>.ist{grid-column:1/-1;grid-row:1}
+  #imppage #imese{grid-column:1;grid-row:2}
+  #imppage #imday{grid-column:2;grid-row:2}
+  .ist .sthd{margin:0 0 10px}
+  .ist .sthd h2,#tday .head-row h2{display:inline-flex;align-items:center;height:28px;margin:0;padding:0 12px;border-radius:999px;font:800 14px/1 var(--font);letter-spacing:.01em;white-space:nowrap;color:var(--tp-fg);background:var(--tp-bg);box-shadow:var(--tp-sh)}
+  .itls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .itl{min-width:0;border-radius:14px;background:var(--tile);text-align:center}
+  .itl .who{margin:0;font-weight:600;line-height:1.2;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .itl .num{margin:5px 0 0;font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #inxt .nft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+  #inxt.card.next .nft>span{margin:0!important;padding:0;border:0;font-size:inherit;font-weight:500;opacity:1}
+  #inxt .big b{font-weight:800;overflow-wrap:anywhere}
+
+  /* ---------- resoconto e modulo ---------- */
   .rep>*{max-width:760px}
   .reptt{margin:10px auto 0}
   .rs{transition:box-shadow .2s,transform .3s cubic-bezier(.22,1,.36,1),background-color .2s}
+  button,[role="button"],[data-dock],[data-iv]{cursor:pointer}
+  .card{transition:box-shadow .25s}
 }
+/* finestra bassa: il menu si stringe un po', quello che non entra scorre */
+@media (min-width:1000px) and (max-height:800px){
+  .side{gap:12px;padding-top:16px}
+  .sdm{gap:14px}
+  .sdi{min-height:40px}
+  .sdlg .sdi{min-height:36px}
+}
+@media (min-width:1000px) and (prefers-reduced-motion:reduce){.sdp,.sdi,.sdadd{transition:none}}
 @media (min-width:1000px) and (hover:hover){
+  .wrow:hover,.iwrow:hover,.iwr:hover{filter:brightness(.97)}
+  .sdi:not([aria-current="page"]):hover{background:var(--sep)}
+  .sdadd:hover{filter:brightness(.96)}
   .wnav{justify-content:space-between}
   .wnb{display:grid}
   .afoot [data-aback]{display:block!important}

@@ -15,10 +15,17 @@
   var menu=document.createElement("div");menu.className="thmenu";menu.setAttribute("role","menu");menu.hidden=true;
   menu.innerHTML='<p>Aspetto</p>'+["auto","light","dark"].map(function(k){return '<button type="button" role="menuitemradio" data-tema="'+k+'" aria-checked="false"><svg viewBox="0 0 24 24">'+IC[k]+'</svg><span>'+NM[k]+(k==="auto"?' <small style="color:var(--mut);font-weight:500">(come il telefono)</small>':'')+'</span><span class="ck">✓</span></button>'}).join("");
   wrap.appendChild(btn);wrap.appendChild(menu);
+  /* sul computer il tasto sta in fondo al menu a sinistra; con la finestra stretta torna in alto a destra */
+  var mqD=window.matchMedia?matchMedia("(min-width:1000px)"):null;
+  function posto(){var f=mqD&&mqD.matches&&document.querySelector("#side .sdft"),h=f||wrap,sm=menu.querySelector("small");
+    if(btn.parentNode!==h){menu.hidden=true;btn.setAttribute("aria-expanded","false");h.appendChild(btn);h.appendChild(menu)}
+    if(sm)sm.textContent=f?"(come il computer)":"(come il telefono)"}
+  window.__temaPosto=posto;posto();
+  if(mqD){if(mqD.addEventListener)mqD.addEventListener("change",posto);else if(mqD.addListener)mqD.addListener(posto)}
   function sync(){if(!btn)return;var p=window.__tema||"auto";btn.innerHTML='<svg viewBox="0 0 24 24">'+IC[p]+'</svg>';btn.setAttribute("aria-label","Aspetto: "+NM[p]);
     menu.querySelectorAll("[data-tema]").forEach(function(b){b.setAttribute("aria-checked",String(b.dataset.tema===p))})}
   var RED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function open(){menu.hidden=false;btn.setAttribute("aria-expanded","true");if(menu.animate&&!RED)menu.animate([{opacity:0,transform:"scale(.85) translateY(-6px)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.3,1.25,.5,1)"})}
+  function open(){menu.hidden=false;btn.setAttribute("aria-expanded","true");if(menu.animate&&!RED)menu.animate([{opacity:0,transform:"scale(.85) translateY("+(btn.parentNode===wrap?-6:6)+"px)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.3,1.25,.5,1)"})}
   function close(){if(menu.hidden)return;btn.setAttribute("aria-expanded","false");if(menu.animate&&!RED){menu.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.9)"}],{duration:160,easing:"ease-in"}).onfinish=function(){menu.hidden=true}}else menu.hidden=true}
   btn.addEventListener("click",function(e){e.stopPropagation();menu.hidden?open():close()});
   menu.addEventListener("click",function(e){var b=e.target.closest("[data-tema]");if(!b)return;e.stopPropagation();set(b.dataset.tema);setTimeout(close,180)});

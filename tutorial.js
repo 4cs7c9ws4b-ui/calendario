@@ -29,6 +29,11 @@
   /* ---------- elementi veri (non le copie dentro il vetro della barra) ---------- */
   function real(el){return !!(el&&el.isConnected&&!el.closest('.gl,[inert],[aria-hidden="true"]')&&el.getClientRects().length)}
   function q(sel){if(typeof sel==="function")return sel();var l=document.querySelectorAll(sel);for(var i=0;i<l.length;i++)if(real(l[i]))return l[i];return null}
+  /* sul computer (da 1000px in su) al posto della barra in basso c'e' il menu a sinistra */
+  function LAT(){return !!q("#side")}
+  function DK(k){return '#dock [data-dock="'+k+'"],#side [data-d="'+k+'"]'}
+  function IK(k){return '#idock [data-iv="'+k+'"],#side [data-i="'+k+'"]'}
+  function dove(tel,pc){return function(){return LAT()?pc:tel}}
   function tap(sel){var e=q(sel);if(e)e.click();return !!e}
   function page(){var p=document.querySelectorAll("[data-page]");for(var i=0;i<p.length;i++)if(!p[i].hidden&&real(p[i]))return p[i].dataset.page;return ""}
   function tv(){var p=document.querySelector('[data-page="miei"]');return p?p.dataset.tv:""}
@@ -48,8 +53,8 @@
   function toWeek(){
     closeAll();
     var p=page();
-    if(p==="impegni"){tap('#imppage [data-sw="miei"]');setTimeout(function(){if(tv()!=="week")tap('#dock [data-dock="miei"]')},1000);return 1500}
-    if(p!=="miei"||tv()!=="week"){tap('#dock [data-dock="miei"]');return 650}
+    if(p==="impegni"){tap('#imppage [data-sw="miei"],#side [data-sw="miei"]');setTimeout(function(){if(tv()!=="week")tap(DK("miei"))},1000);return 1500}
+    if(p!=="miei"||tv()!=="week"){tap(DK("miei"));return 650}
     try{window.scrollTo({top:0,behavior:RED?"auto":"smooth"})}catch(e){window.scrollTo(0,0)}
     return 350;
   }
@@ -160,6 +165,9 @@
     var vw=innerWidth,vh=innerHeight,tw=tip.offsetWidth,th=tip.offsetHeight,m=12,g=14,pos=T.s.place;
     var below=vh-(R.y+R.h)-m,above=R.y-m;
     if(pos!=="b"&&pos!=="t"&&pos!=="in")pos=below>=th+g?"b":above>=th+g?"t":"in";
+    /* le cose del menu a sinistra si spiegano di fianco, non sopra */
+    if(T.el&&T.el.closest("#side")){tip.style.left=Math.min(vw-tw-m,R.x+R.w+g)+"px";tip.style.top=Math.max(m+6,Math.min(vh-th-m,R.y+R.h/2-th/2))+"px";
+      var as=tip.querySelector(".co-arr");if(as)as.style.top=Math.max(20,Math.min(th-36,R.y+R.h/2-parseFloat(tip.style.top)-7))+"px";tip.dataset.p="r";return}
     var top=pos==="b"?R.y+R.h+g:pos==="t"?R.y-g-th:vh-th-(T.s.inb||110);
     top=Math.max(m+6,Math.min(vh-th-m,top));
     var left=Math.max(m,Math.min(vw-tw-m,cx-tw/2));
@@ -218,15 +226,15 @@
   /* ---------- i percorsi ---------- */
   function nm(){var n=((window.__fbMe||{}).nome||"").split(" ")[0];return n}
   function ptn(){return ((window.__fbPartner||{}).nome||"il partner").split(" ")[0]}
-  function lgOk(){var b=q("#lgbar");return !!b&&!b.hidden}
+  function lgOk(){return !!q("#lgbar,#side .sdlg .sdi")}
   var S={
-    mese:{sel:'#dock [data-dock="cal"]',tap:1,title:"Tocca Mese",text:"Apri la schermata con tutto il mese.",wait:function(){return tv()==="month"&&page()==="miei"},after:520},
-    sett:{sel:'#dock [data-dock="miei"]',tap:1,title:"Tocca Settimana",text:"Torniamo alla tua settimana.",wait:function(){return tv()==="week"&&page()==="miei"},after:480},
-    add:{sel:'#dock [data-dock="add"]',tap:1,title:"Tocca Aggiungi",text:"Sta sempre al centro della barra.",wait:function(){return !!q("#wcalbox")},after:520},
+    mese:{sel:DK("cal"),tap:1,title:"Tocca Mese",text:"Apri la schermata con tutto il mese.",wait:function(){return tv()==="month"&&page()==="miei"},after:520},
+    sett:{sel:DK("miei"),tap:1,title:"Tocca Settimana",text:"Torniamo alla tua settimana.",wait:function(){return tv()==="week"&&page()==="miei"},after:480},
+    add:{sel:DK("add"),tap:1,title:dove("Tocca Aggiungi","Tocca Nuovo turno"),text:dove("Sta sempre al centro della barra.","Sta sempre in fondo al menu."),wait:function(){return !!q("#wcalbox")},after:520},
     repApri:{sel:"#stats .statmore",tap:1,title:"Giorno per giorno",text:"Tocca «Giorno per giorno».",wait:repOn,after:560},
     repChiudi:{sel:"#rep .repbk",tap:1,title:"Torna indietro",text:"Tocca «Indietro» per chiudere il resoconto.",wait:function(){return !repOn()},after:380},
-    imp:{sel:'[data-page="miei"] [data-sw="impegni"]',tap:1,title:"Tocca Impegni",text:"In alto passi dai turni agli impegni.",wait:function(){return page()==="impegni"&&!!q("#iweek")},after:950},
-    turni:{sel:'#imppage [data-sw="miei"]',tap:1,title:"Torna ai Turni",text:"Tocca Turni in alto.",wait:function(){return page()==="miei"},after:950},
+    imp:{sel:'[data-page="miei"] [data-sw="impegni"],#side [data-sw="impegni"]',tap:1,title:"Tocca Impegni",text:"In alto passi dai turni agli impegni.",wait:function(){return page()==="impegni"&&!!q("#iweek")},after:950},
+    turni:{sel:'#imppage [data-sw="miei"],#side [data-sw="miei"]',tap:1,title:"Torna ai Turni",text:"Tocca Turni in alto.",wait:function(){return page()==="miei"},after:950},
     swipe:{sel:"#wcalbox",free:1,swipe:1,title:"Scorri le settimane",text:function(){return TOUCH?"Trascina il calendario a destra o a sinistra: va avanti di una settimana alla volta.":"Usa le frecce, o scorri con due dita sul trackpad: va avanti di una settimana alla volta."},hint:TOUCH?"Trascina dentro il riquadro":"Tocca una freccia",done:function(b){var t=wTitle();return !!t&&t!==b},late:3500,after:620}
   };
   function repEnd(){var r=q("#rep .repf");if(r)r.scrollLeft=9999;return 260}
@@ -238,10 +246,10 @@
   S.vistaMese={sel:'#abody [data-wview="mese"]',tap:1,pad:6,title:"Tocca Mese",text:"Vedi tutto il mese e scegli tanti giorni insieme.",wait:function(){return !!q("#wcalbox .wgrid.mese")},after:620};
   S.lunVen={sel:'#wqk [data-wq="fer"]',tap:1,pad:6,title:"Tocca Lun – Ven",text:"Sceglie tutti i giorni feriali. Puoi anche toccare i giorni uno per uno, o la lettera in alto per averli tutti.",wait:function(){return !!q("#wcalbox .wd.on")},after:700};
   S.uguale={sel:"#abody .wsame",when:function(){return !!q("#abody .wsame")},nc:1,pad:6,title:"Uguale per tutti",text:"Scegli l’orario una volta sola, per esempio 11 – 18, e vale per tutti i giorni. Se sono diversi, scegli «Giorno per giorno»."};
-  S.impAdd={sel:'#idock [data-iv="add"]',tap:1,pad:6,title:"Tocca Aggiungi",text:"Vediamo come si aggiunge un impegno.",wait:sheetOn,after:620};
+  S.impAdd={sel:IK("add"),tap:1,pad:6,title:dove("Tocca Aggiungi","Tocca Nuovo impegno"),text:"Vediamo come si aggiunge un impegno.",wait:sheetOn,after:620};
   S.minuti={sel:"#ish .iwt",free:1,pad:6,title:"L’orario al minuto",text:"Per gli impegni scegli i minuti precisi, per esempio 9:37. Scorri le rotelle per provare.",nt:"Avanti"};
   S.chiVede={sel:"#ish .ifcon",when:hasPt,free:1,pad:6,title:"Chi lo vede",text:function(){return "Decidi tu, impegno per impegno: «Solo io», «Condiviso» se vuoi che "+ptn()+" lo veda, o «Di coppia» se lo fate insieme."},nt:"Avanti"};
-  S.vaiCoppia={sel:'#idock [data-iv="coppia"]',when:hasPt,before:sheetOff,tap:1,pad:6,title:"Tocca Di coppia",text:"Qui trovate gli impegni in comune.",wait:function(){return !!q("#ipart")},after:520};
+  S.vaiCoppia={sel:IK("coppia"),when:hasPt,before:sheetOff,tap:1,pad:6,title:"Tocca Di coppia",text:"Qui trovate gli impegni in comune.",wait:function(){return !!q("#ipart")},after:520};
   S.delPartner={sel:"#ipart",when:hasPt,pad:4,title:function(){return "Gli impegni di "+ptn()},text:"Qui compaiono gli impegni che ha scelto di condividere con te."};
   function cp(o,x){var r={},k;for(k in o)r[k]=o[k];for(k in x)r[k]=x[k];return r}
 
@@ -270,8 +278,8 @@
     run([
       {card:1,ic:"cal",title:"Ciao"+(nm()?" "+nm():"")+"!",text:"Ti faccio vedere come funziona l’app. Tocca tu dove si illumina: in due minuti sai fare tutto.",
         btns:[{t:"Iniziamo",main:1,next:1},{t:"Salta",skip:1}],before:toWeek},
-      {sel:"#dock",pad:6,title:"La barra in basso",text:pt?"Settimana, Mese, Aggiungi al centro, poi Insieme e Liberi per la coppia.":"Settimana, Aggiungi e Mese: da qui ti muovi in tutta l’app."},
-      cp(S.add,{title:"Aggiungi un turno",text:"Cominciamo dalla cosa più importante. Tocca Aggiungi."}),
+      {sel:"#dock,#side",pad:LAT()?0:6,title:dove("La barra in basso","Il menu a sinistra"),text:pt?dove("Settimana, Mese, Aggiungi al centro, poi Insieme e Liberi per la coppia.","In alto scegli Turni o Impegni, sotto trovi le pagine: Settimana e Mese, poi Insieme e Liberi per la coppia."):dove("Settimana, Aggiungi e Mese: da qui ti muovi in tutta l’app.","In alto scegli Turni o Impegni, sotto trovi le pagine: da qui ti muovi in tutta l’app.")},
+      cp(S.add,{title:"Aggiungi un turno",text:dove("Cominciamo dalla cosa più importante. Tocca Aggiungi.","Cominciamo dalla cosa più importante. Tocca il tasto arancione.")}),
       {sel:"#wcalbox",tap:1,tapSel:"[data-wd],[data-wcol]",pad:6,title:"Scegli il giorno",text:"Oggi è già scelto. Tocca il giorno del tuo turno: puoi sceglierne anche più di uno.",hint:"Tocca un giorno",after:450},
       S.swipe,
       {sel:"#abody .wview",pad:6,title:"Settimana o mese",text:"Con «Mese» vedi tutto il mese e inserisci tanti turni in una volta, fino a un mese intero."},
@@ -286,8 +294,8 @@
       {sel:"#afoot #anext",tap:1,title:"Salva il turno",text:"Tocca il tasto arancione per salvarlo davvero. Se era solo una prova, tocca «Salta questo».",hint:"Tocca Salva",
         btns:[{t:"Salta questo",next:1}],wait:function(){return page()==="miei"},maxWait:4500,after:500},
       cp(S.sett,{nc:1,when:function(){return page()!=="miei"||tv()!=="week"},title:"Tocca Settimana",text:"Andiamo a vedere la tua settimana."}),
-      {sel:"#next",title:"Il prossimo turno",text:"In alto vedi subito se domani lavori e a che ora. Se lo tocchi, ti porta a quel giorno."},
-      {sel:"#lgbar",when:lgOk,pad:6,title:"I tuoi luoghi di lavoro",text:function(){return q("#lgbar .lgno")?"Aggiungi qui la tua sede, o più di una: poi la scegli quando inserisci un turno.":"Con il + aggiungi e modifichi le tue sedi. Toccane una per spegnerla: i suoi turni non contano nelle ore."}},
+      {sel:"#next",title:"Il prossimo turno",text:dove("In alto vedi subito se domani lavori e a che ora. Se lo tocchi, ti porta a quel giorno.","Qui vedi subito se domani lavori e a che ora. Se lo tocchi, ti porta a quel giorno.")},
+      {sel:"#lgbar,#side .sdlg",when:lgOk,pad:6,title:"I tuoi luoghi di lavoro",text:function(){return LAT()?(q("#side [data-lg]")?"Accanto a ogni sede vedi le sue ore. Toccane una per spegnerla: i suoi turni non contano nel totale.":"Aggiungi qui la tua sede, o più di una: poi la scegli quando inserisci un turno."):q("#lgbar .lgno")?"Aggiungi qui la tua sede, o più di una: poi la scegli quando inserisci un turno.":"Con il + aggiungi e modifichi le tue sedi. Toccane una per spegnerla: i suoi turni non contano nelle ore."}},
       {sel:"#week",place:"in",pad:4,title:"La tua settimana",text:"Qui vedi i turni giorno per giorno, con le ore della settimana. "+(TOUCH?"Scorri di lato per vedere le altre.":"Con le frecce in alto passi alle altre.")},
       S.mese,
       {sel:"#stats",pad:4,title:"Il riepilogo del mese",text:"Sempre in alto: ore totali, ore notturne, domeniche e festivi lavorati."},
@@ -300,12 +308,12 @@
       S.impAdd,S.minuti,S.chiVede,
       cp(S.vaiCoppia,{}),S.delPartner,
       cp(S.turni,{before:function(){return sheetOn()?sheetOff():0}}),
-      {when:hasPt,sel:'#dock [data-dock="insieme"]',tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
+      {when:hasPt,sel:DK("insieme"),tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
       {when:hasPt,sel:"#weekBoth",place:"in",pad:4,title:function(){return "Tu e "+ptn()},text:"I vostri turni uno sotto l’altro, giorno per giorno. Ognuno modifica solo i propri."},
-      {when:hasPt,sel:'#dock [data-dock="free"]',tap:1,title:"Tocca Liberi",text:"Le ore libere di tutti e due.",wait:function(){return page()==="liberi"},after:560},
+      {when:hasPt,sel:DK("free"),tap:1,title:"Tocca Liberi",text:"Le ore libere di tutti e due.",wait:function(){return page()==="liberi"},after:560},
       {when:hasPt,sel:"#fbody",place:"in",pad:4,title:"Liberi insieme",text:"Le ore in cui nessuno dei due lavora: perfette per organizzarvi."},
       cp(S.sett,{nc:1,when:function(){return page()!=="miei"||tv()!=="week"}}),
-      {sel:".thm",title:"Chiaro o scuro",text:"Da qui cambi l’aspetto: chiaro, scuro o automatico come il telefono."},
+      {sel:".thm",title:"Chiaro o scuro",text:dove("Da qui cambi l’aspetto: chiaro, scuro o automatico come il telefono.","Da qui cambi l’aspetto: chiaro, scuro o automatico come il computer.")},
       {sel:".hav",tap:1,pad:6,title:"Il tuo profilo",text:"Tocca la tua foto.",wait:function(){return !!q("#ush.on")},after:520},
       {sel:"#ush .upr",pad:8,title:"La tua foto",text:"Toccala per cambiarla: la prendi dalla galleria o la scatti adesso."},
       {sel:"#ush [data-notte]",pad:6,title:"Le tue ore notturne",text:"Anche da qui scegli da che ora partono, in base al contratto."},
@@ -329,7 +337,7 @@
       {sel:'[data-a="condividi"]',pad:6,title:"Mandalo al partner",text:"Tocca «Manda il codice» per mandarlo con WhatsApp o un messaggio. Quando lo scrive, vedete i turni insieme."},
       {sel:"#cod",when:function(){return !q(".av.pt")},pad:8,title:"Hai ricevuto tu un codice?",text:"Se è il partner che ti ha mandato il suo codice, scrivilo qui e tocca «Collegami»."},
       {card:1,ic:"link",title:function(){return q(".av.pt")?"Siete collegati!":"Fatto!"},
-        text:"Quando siete collegati, nel calendario trovi Insieme e Liberi nella barra in basso.",btns:[{t:"Apri il calendario",main:1,fn:function(){end();location.href="app.html"}},{t:"Resto qui",next:1}]}
+        text:"Quando siete collegati, nel calendario trovi anche Insieme e Liberi.",btns:[{t:"Apri il calendario",main:1,fn:function(){end();location.href="app.html"}},{t:"Resto qui",next:1}]}
     ],{});
   }
 
@@ -347,7 +355,7 @@
     if(lsGet(kOld())||(ms&&ms<RELEASE))novita();else guida();
   }
   var t0=Date.now();(function wait(){
-    if(window.__fbUid&&window.__appPronto&&q("#dock")){setTimeout(decide,900);return}
+    if(window.__fbUid&&window.__appPronto&&q("#dock,#side")){setTimeout(decide,900);return}
     if(Date.now()-t0<20000)setTimeout(wait,200);else decide();
   })();
 })();

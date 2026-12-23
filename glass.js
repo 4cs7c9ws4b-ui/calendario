@@ -107,7 +107,10 @@
   function Glass(w,live){
     if(live)w.classList.add("live");
     var boxes=SIDES.map(function(s){var b=document.createElement("div");b.className="gl "+s[0];w.appendChild(b);return b}),C=[],first=live?1:0;
+    /* sul computer c'e' il menu a sinistra e la barra non si vede: niente copie della pagina */
+    function off(){return live&&!w.getClientRects().length}
     function build(){
+      if(off())return;
       var base=pageCopy(),q=MAIN.getBoundingClientRect(),css="position:absolute;margin:0;pointer-events:none;animation:none;transition:none;width:"+q.width+"px;height:"+q.height+"px",gen=(w.__gen=(w.__gen||0)+1);
       /* prima il pezzo centrale, poi i bordi uno per volta nei momenti liberi: nessun fotogramma lungo */
       function put(i){var c=i>first?base.cloneNode(true):base;c.style.cssText=css;boxes[i].replaceChildren(c);C[i]=c}
@@ -133,7 +136,7 @@
     /* la copia si rifa' solo a pagina ferma: mai durante uno swipe o un'animazione */
     var rb=0,ric=window.requestIdleCallback||function(f){return setTimeout(f,1)};
     function busy(){if(window.__touching)return true;try{return document.getAnimations().some(function(a){return a.playState==="running"&&!(a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest(".dock,.gl"))&&!(a.effect&&a.effect.getTiming&&a.effect.getTiming().iterations===Infinity)})}catch(e){return false}}
-    function later(){if(live){w.__gen=(w.__gen||0)+1;w.classList.add("stale")}
+    function later(){if(off())return;if(live){w.__gen=(w.__gen||0)+1;w.classList.add("stale")}
       clearTimeout(rb);rb=setTimeout(function tryB(){if(!w.isConnected)return;if(busy()){rb=setTimeout(tryB,live?110:250);return}ric(function(){if(w.isConnected)build()},{timeout:live?250:800})},live?130:450)}
     var mo=new MutationObserver(function(list){
       if(!w.isConnected){mo.disconnect();return}
