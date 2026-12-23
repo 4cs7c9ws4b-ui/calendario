@@ -245,6 +245,8 @@
   S.oraNotte={sel:"#rep .repnot",pad:6,title:"Da che ora partono",text:"Le ore notturne contano dalle 22 alle 6. Se il tuo contratto dice altro, tocca «Cambia»."};
   S.vistaMese={sel:'#abody [data-wview="mese"]',tap:1,pad:6,title:"Tocca Mese",text:"Vedi tutto il mese e scegli tanti giorni insieme.",wait:function(){return !!q("#wcalbox .wgrid.mese")},after:620};
   S.lunVen={sel:'#wqk [data-wq="fer"]',tap:1,pad:6,title:"Tocca Lun – Ven",text:"Sceglie tutti i giorni feriali. Puoi anche toccare i giorni uno per uno, o la lettera in alto per averli tutti.",wait:function(){return !!q("#wcalbox .wd.on")},after:700};
+  S.pref={sel:"#abody .fvs",pad:6,title:"Turni preferiti",text:"Tocca un turno, per esempio Mattina: riempie il giorno scelto e passa da solo al giorno dopo. Con «Modifica» crei i tuoi."};
+  S.rota={sel:'#abody [data-wview="rot"]',pad:6,title:"La rotazione",text:"Se i tuoi turni si ripetono, qui li metti in ordine una volta sola e l’app riempie i mesi per te."};
   S.uguale={sel:"#abody .wsame",when:function(){return !!q("#abody .wsame")},nc:1,pad:6,title:"Uguale per tutti",text:"Scegli l’orario una volta sola, per esempio 11 – 18, e vale per tutti i giorni. Se sono diversi, scegli «Giorno per giorno»."};
   S.impAdd={sel:IK("add"),tap:1,pad:6,title:dove("Tocca Aggiungi","Tocca Nuovo impegno"),text:"Vediamo come si aggiunge un impegno.",wait:sheetOn,after:620};
   S.minuti={sel:"#ish .iwt",free:1,pad:6,title:"L’orario al minuto",text:"Per gli impegni scegli i minuti precisi, per esempio 9:37. Scorri le rotelle per provare.",nt:"Avanti"};
@@ -263,7 +265,7 @@
       cp(S.repApri,{title:"Apri il resoconto"}),
       S.notte,S.riquadri,S.oraNotte,S.repChiudi,
       cp(S.add,{text:"Ora puoi inserire i turni di un mese intero."}),
-      S.vistaMese,S.lunVen,
+      S.vistaMese,S.lunVen,S.pref,S.rota,
       {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Tranquillo: non salvo niente, è solo una prova.",wait:function(){return !!q("#abody #wmbody")},after:520},
       S.uguale,
       S.sett,
@@ -283,6 +285,7 @@
       {sel:"#wcalbox",tap:1,tapSel:"[data-wd],[data-wcol]",pad:6,title:"Scegli il giorno",text:"Oggi è già scelto. Tocca il giorno del tuo turno: puoi sceglierne anche più di uno.",hint:"Tocca un giorno",after:450},
       S.swipe,
       {sel:"#abody .wview",pad:6,title:"Settimana o mese",text:"Con «Mese» vedi tutto il mese e inserisci tanti turni in una volta, fino a un mese intero."},
+      S.pref,S.rota,
       {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Ora scegli che giorno è e l’orario.",wait:function(){return !!q("#abody #wmbody")},after:480},
       S.uguale,
       {sel:"#abody .wmode.m4",pad:6,title:"Che giorno è?",text:"Lavoro, Libero, Ferie o Malattia. Per un turno lascia Lavoro."},
