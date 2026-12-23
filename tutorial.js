@@ -304,7 +304,7 @@
       cp(S.repApri,{title:"Il resoconto",text:"Tocca «Giorno per giorno»: trovi tutto il mese con le ore a fianco."}),
       S.notte,S.riquadri,S.oraNotte,S.repChiudi,
       cp(S.imp,{title:"Gli impegni",text:"Oltre ai turni puoi segnare cene, visite e appuntamenti. Tocca Impegni."}),
-      {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Ogni impegno ha una categoria con il suo colore."},
+      {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Scegli la categoria e «Cosa» si scrive da solo."},
       S.impAdd,S.minuti,S.chiVede,
       cp(S.vaiCoppia,{}),S.delPartner,
       cp(S.turni,{before:function(){return sheetOn()?sheetOff():0}}),
