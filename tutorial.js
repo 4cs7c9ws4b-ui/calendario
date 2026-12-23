@@ -1,11 +1,13 @@
 /* Guida interattiva: illumina un punto dell'app e ti fa toccare le cose davvero.
    - Chi entra per la prima volta: tutorial completo, passo passo (anche come collegare il partner).
-   - Chi usava gia' l'app: tour delle novita', con finale a coriandoli.
+   - Chi usava gia' l'app: tour delle novita', con finale a coriandoli. Ognuno vede solo quelle uscite dopo l'ultima volta.
+   OGNI NOVITA' VUOLE IL SUO PASSO: aggiungilo in novita() con v = la versione in cui esce, porta VER allo stesso numero,
+   e aggiungilo anche in guida(), che e' per chi entra per la prima volta.
    Si riapre dal profilo: "Come funziona" (apriTutorial) e "Novità" (apriNovita).
    Nella pagina Account, con #guida, ti accompagna a collegare il partner. */
 (function(){
   "use strict";
-  var VER="v69",RELEASE=Date.UTC(2026,11,22,18,45);
+  var VER=83,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
   var RED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -13,8 +15,10 @@
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   function kOld(){return "turni-tutorial-"+uid()}
-  function kNew(){return "turni-guida-"+VER+"-"+uid()}
-  function seen(){lsSet(kOld(),"1");lsSet(kNew(),"1")}
+  function kNew(){return "turni-novita-"+uid()}
+  /* fino a che versione hai gia' visto le novita' (0 = mai; prima della 83 si segnava solo la v69) */
+  function visto(){return parseInt(lsGet(kNew()),10)||(lsGet("turni-guida-v69-"+uid())?69:0)}
+  function seen(){lsSet(kOld(),"1");lsSet(kNew(),String(VER))}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
   var IC={
@@ -102,7 +106,7 @@
     var el=q(s.sel);
     if(!el){if(tries<(s.tries||14)){setTimeout(function(){if(T&&tok===T.tok)find(s,tok,tries+1)},120);return}go(T.i+1);return}
     var r=el.getBoundingClientRect(),vh=innerHeight,fx=fixedEl(el),top=76,bot=vh-(fx?8:112);
-    var inView=fx||(r.top>=top&&r.bottom<=bot)||(r.height>bot-top&&r.top>=0&&r.top<=top+60);
+    var inView=(fx&&r.top>=0&&r.bottom<=vh)||(r.top>=top&&r.bottom<=bot)||(r.height>bot-top&&r.top>=0&&r.top<=top+60);
     if(!inView){try{el.scrollIntoView({block:r.height>bot-top?"start":"center",behavior:RED?"auto":"smooth"})}catch(e){el.scrollIntoView()}}
     setTimeout(function(){if(T&&tok===T.tok)show(s,el)},inView?0:(RED?80:560));
   }
@@ -245,34 +249,52 @@
   S.oraNotte={sel:"#rep .repnot",pad:6,title:"Da che ora partono",text:"Le ore notturne contano dalle 22 alle 6. Se il tuo contratto dice altro, tocca «Cambia»."};
   S.vistaMese={sel:'#abody [data-wview="mese"]',tap:1,pad:6,title:"Tocca Mese",text:"Vedi tutto il mese e scegli tanti giorni insieme.",wait:function(){return !!q("#wcalbox .wgrid.mese")},after:620};
   S.lunVen={sel:'#wqk [data-wq="fer"]',tap:1,pad:6,title:"Tocca Lun – Ven",text:"Sceglie tutti i giorni feriali. Puoi anche toccare i giorni uno per uno, o la lettera in alto per averli tutti.",wait:function(){return !!q("#wcalbox .wd.on")},after:700};
-  S.pref={sel:"#abody .fvs",pad:6,title:"Turni preferiti",text:"Tocca un turno, per esempio Mattina: riempie il giorno scelto e passa da solo al giorno dopo. Con «Modifica» crei i tuoi."};
+  S.pref={sel:"#abody .fvs",pad:6,r:20,title:"Turni preferiti",text:"Tocca un turno, per esempio Mattina: riempie il giorno scelto e passa da solo al giorno dopo. Con «Modifica» crei i tuoi."};
   S.rota={sel:'#abody [data-wview="rot"]',pad:6,title:"La rotazione",text:"Se i tuoi turni si ripetono, qui li metti in ordine una volta sola e l’app riempie i mesi per te."};
+  S.rotaApri=cp(S.rota,{tap:1,title:"Tocca Rotazione",text:"Se i tuoi turni si ripetono, li metti in ordine una volta sola e l’app riempie i mesi per te.",wait:function(){return !!q("#w0 .rsq")},after:640});
+  S.rotaOrd={sel:"#w0 .fvs",pad:6,r:20,title:"Metti i turni in ordine",text:"Toccali nell’ordine in cui li fai, per esempio 2 mattine, 2 pomeriggi e 2 liberi. Poi scegli da che giorno si parte e quanto dura."};
   S.uguale={sel:"#abody .wsame",when:function(){return !!q("#abody .wsame")},nc:1,pad:6,title:"Uguale per tutti",text:"Scegli l’orario una volta sola, per esempio 11 – 18, e vale per tutti i giorni. Se sono diversi, scegli «Giorno per giorno»."};
   S.impAdd={sel:IK("add"),tap:1,pad:6,title:dove("Tocca Aggiungi","Tocca Nuovo impegno"),text:"Vediamo come si aggiunge un impegno.",wait:sheetOn,after:620};
+  S.cosa={sel:"#ish .icbox",tap:1,tapSel:"[data-cat]",pad:6,title:"La categoria scrive per te",text:"Toccane una e guarda il campo «Cosa» qui sopra: si compila da solo.",hint:"Tocca una categoria",after:700};
+  function cosaPiena(){var e=q("#ift");return !!(e&&e.value)}
+  S.cosaTua={sel:function(){var e=q("#ift");return e&&e.closest(".ifl")},pad:6,r:20,title:function(){return cosaPiena()?"Ecco, già scritto":"Con «Altro» scrivi tu"},text:function(){return cosaPiena()?"Se vuoi essere più preciso, tocca il campo e scrivi: il tuo testo resta.":"«Altro» non dice cosa fai, quindi il campo resta vuoto. Con le altre categorie si scrive da solo."}};
   S.minuti={sel:"#ish .iwt",free:1,pad:6,title:"L’orario al minuto",text:"Per gli impegni scegli i minuti precisi, per esempio 9:37. Scorri le rotelle per provare.",nt:"Avanti"};
-  S.chiVede={sel:"#ish .ifcon",when:hasPt,free:1,pad:6,title:"Chi lo vede",text:function(){return "Decidi tu, impegno per impegno: «Solo io», «Condiviso» se vuoi che "+ptn()+" lo veda, o «Di coppia» se lo fate insieme."},nt:"Avanti"};
+  S.chiVede={sel:"#ish .ifcon",when:hasPt,free:1,pad:6,r:20,title:"Chi lo vede",text:function(){return "Decidi tu, impegno per impegno: «Solo io» e "+ptn()+" non può leggerlo, «Condiviso» se vuoi che lo veda, «Di coppia» se lo fate insieme."},nt:"Avanti"};
   S.vaiCoppia={sel:IK("coppia"),when:hasPt,before:sheetOff,tap:1,pad:6,title:"Tocca Di coppia",text:"Qui trovate gli impegni in comune.",wait:function(){return !!q("#ipart")},after:520};
   S.delPartner={sel:"#ipart",when:hasPt,pad:4,title:function(){return "Gli impegni di "+ptn()},text:"Qui compaiono gli impegni che ha scelto di condividere con te."};
+  S.menu={sel:"#side",when:LAT,pad:0,title:"Il menu ora è a sinistra",text:"In alto scegli Turni o Impegni, sotto trovi le pagine. Più giù ci sono i tuoi luoghi di lavoro con le ore, o le categorie degli impegni."};
+  S.periodo={sel:"#phd .pnv",when:LAT,pad:6,r:24,title:"Cambia settimana o mese",text:"Con le frecce vai avanti e indietro. Quando ti sposti compare «Oggi», che ti riporta qui."};
   function cp(o,x){var r={},k;for(k in o)r[k]=o[k];for(k in x)r[k]=x[k];return r}
+  function V(v,s){return cp(s,{v:v})}
 
-  /* chi usava gia' l'app: solo le cose nuove */
-  function novita(){
-    run([
+  /* chi usava gia' l'app: solo le cose nuove.
+     Ogni passo ha la versione in cui e' uscito: si vedono quelli dopo l'ultima volta. Un passo che serve solo ad arrivare
+     in una schermata porta la versione piu' recente fra i passi di quella schermata.
+     Dal profilo ("Novita' dell'app") si rivedono quelle uscite dopo RECENTI. */
+  function novita(da){
+    var gia=da>=69,P=[
       {card:1,k:"Novità",ic:"spark",title:"Ci sono un po’ di novità!",text:"Te le faccio vedere una per una: tocca tu dove si illumina. Ci vuole un minuto.",
         btns:[{t:"Fammi vedere",main:1,next:1},{t:"Non ora",skip:1}],before:toWeek},
-      S.mese,
-      {sel:"#stats",pad:4,title:"Il riepilogo è in alto",text:"Lo vedi subito, sopra il calendario. E ora ci sono anche le ore notturne."},
-      cp(S.repApri,{title:"Apri il resoconto"}),
-      S.notte,S.riquadri,S.oraNotte,S.repChiudi,
-      cp(S.add,{text:"Ora puoi inserire i turni di un mese intero."}),
-      S.vistaMese,S.lunVen,S.pref,S.rota,
-      {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Tranquillo: non salvo niente, è solo una prova.",wait:function(){return !!q("#abody #wmbody")},after:520},
-      S.uguale,
-      S.sett,
-      cp(S.imp,{text:"Ci sono novità anche qui."}),
-      S.impAdd,S.minuti,S.chiVede,S.vaiCoppia,S.delPartner,
+      V(76,S.menu),V(76,S.periodo),
+      V(69,S.mese),
+      V(69,{sel:"#stats",pad:4,title:"Il riepilogo è in alto",text:"Lo vedi subito, sopra il calendario. E ora ci sono anche le ore notturne."}),
+      V(69,cp(S.repApri,{title:"Apri il resoconto"})),
+      V(69,S.notte),V(69,S.riquadri),V(69,S.oraNotte),V(69,S.repChiudi),
+      V(81,cp(S.add,{text:"Ora inserire i turni è molto più veloce."})),
+      V(81,S.pref),V(81,S.rotaApri),V(81,S.rotaOrd),
+      V(69,S.vistaMese),V(69,S.lunVen),
+      V(69,{sel:"#anext",tap:1,title:"Tocca Avanti",text:"Non salvo niente, è solo una prova.",wait:function(){return !!q("#abody #wmbody")},after:520}),
+      V(69,S.uguale),
+      V(82,cp(S.sett,{when:function(){return page()!=="miei"||tv()!=="week"},nc:1})),
+      V(82,cp(S.imp,{text:"Ci sono novità anche qui."})),
+      V(82,S.impAdd),V(79,S.cosa),V(79,S.cosaTua),V(69,S.minuti),
+      V(82,gia?cp(S.chiVede,{title:"«Solo io» è davvero privato",text:function(){return "Ora "+ptn()+" non può più leggere i tuoi impegni «Solo io», nemmeno fuori dall’app. Se vuoi che ne veda uno, scegli «Condiviso» o «Di coppia»."}}):S.chiVede),
+      V(69,S.vaiCoppia),V(69,S.delPartner),
       {card:1,final:1,ic:"party",before:function(){closeAll();return 420},title:"Spero vi piaccia!",text:function(){return "Queste erano tutte le novità. Buon lavoro"+(nm()?", "+nm():"")+"!"},btns:[{t:"Grazie!",main:1,next:1}]}
-    ],{onEnd:toWeek,onSkip:function(){}});
+    ].filter(function(s){return !s.v||s.v>da});
+    /* niente da mostrare qui (per esempio una novita' solo per il computer): si segna come vista */
+    if(!P.some(function(s){return !s.card&&(!s.when||s.when())})){seen();return}
+    run(P,{onEnd:toWeek,onSkip:function(){}});
   }
 
   function guida(){
@@ -307,8 +329,8 @@
       cp(S.repApri,{title:"Il resoconto",text:"Tocca «Giorno per giorno»: trovi tutto il mese con le ore a fianco."}),
       S.notte,S.riquadri,S.oraNotte,S.repChiudi,
       cp(S.imp,{title:"Gli impegni",text:"Oltre ai turni puoi segnare cene, visite e appuntamenti. Tocca Impegni."}),
-      {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Scegli la categoria e «Cosa» si scrive da solo."},
-      S.impAdd,S.minuti,S.chiVede,
+      {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Ogni impegno ha una categoria con il suo colore."},
+      S.impAdd,S.cosa,S.cosaTua,S.minuti,S.chiVede,
       cp(S.vaiCoppia,{}),S.delPartner,
       cp(S.turni,{before:function(){return sheetOn()?sheetOff():0}}),
       {when:hasPt,sel:DK("insieme"),tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
@@ -345,7 +367,7 @@
   }
 
   window.apriTutorial=function(){setTimeout(guida,60)};
-  window.apriNovita=function(){setTimeout(novita,60)};
+  window.apriNovita=function(){setTimeout(function(){novita(RECENTI)},60)};
 
   /* parte da sola: la prima volta guida completa, a chi c'era gia' le novita' */
   if(ACC){
@@ -353,9 +375,9 @@
     return;
   }
   function decide(){
-    if(!window.__fbUid||lsGet(kNew())||T||document.getElementById("co"))return;
+    if(!window.__fbUid||visto()>=VER||T||document.getElementById("co"))return;
     var me=window.__fbMe||{},cr=me.creato,ms=cr?(cr.toMillis?cr.toMillis():cr.seconds?cr.seconds*1000:0):0;
-    if(lsGet(kOld())||(ms&&ms<RELEASE))novita();else guida();
+    if(lsGet(kOld())||visto()||(ms&&ms<RELEASE))novita(visto());else guida();
   }
   var t0=Date.now();(function wait(){
     if(window.__fbUid&&window.__appPronto&&q("#dock,#side")){setTimeout(decide,900);return}
