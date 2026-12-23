@@ -6,10 +6,10 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=73">
-<link rel="stylesheet" href="pillole.css?v=73">
-<link rel="stylesheet" href="tutorial.css?v=73">
-<link rel="stylesheet" href="desktop.css?v=73">
+<link rel="stylesheet" href="v20.css?v=74">
+<link rel="stylesheet" href="pillole.css?v=74">
+<link rel="stylesheet" href="tutorial.css?v=74">
+<link rel="stylesheet" href="desktop.css?v=74">
 
 <div class="wrap">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgPress" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03 .045" numOctaves="1" seed="9" result="n"/><feDisplacementMap id="lgPressD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lgWarp" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018 .07" numOctaves="1" seed="4" result="n"/><feDisplacementMap id="lgDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -25,6 +25,7 @@
     <section class="card" aria-label="Calendario">
       <div class="cal-nav">
         <h2 id="calTitle"></h2><span class="todaytag" data-nav="0" role="button" tabindex="0"></span>
+        <span class="pnv"><button type="button" class="wnb pnb" data-per="mese" data-n="-1" aria-label="Mese prima" title="Mese prima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="wnb pnb" data-per="mese" data-n="1" aria-label="Mese dopo" title="Mese dopo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span>
       </div>
       <div class="dow" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
       <div class="grid" id="grid"></div>
@@ -62,6 +63,7 @@
     <section class="card" aria-label="Calendario insieme">
       <div class="cal-nav">
         <h2 id="calTitle2"></h2><span class="todaytag" data-nav="0" role="button" tabindex="0"></span>
+        <span class="pnv"><button type="button" class="wnb pnb" data-per="mese2" data-n="-1" aria-label="Mese prima" title="Mese prima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="wnb pnb" data-per="mese2" data-n="1" aria-label="Mese dopo" title="Mese dopo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span>
       </div>
       <div class="dow" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
       <div class="grid" id="grid2"></div>
@@ -80,7 +82,7 @@
   </div>
   <div class="page" data-page="liberi" id="freepage" hidden><div class="hday" data-nav="0" role="button" tabindex="0"></div>
     <section class="card" aria-label="Ore libere insieme">
-      <div class="fhead"><div class="fttl"><span class="gtag">Ore libere insieme</span><h2 id="ftitle"></h2></div></div>
+      <div class="fhead"><div class="fttl"><span class="gtag">Ore libere insieme</span><h2 id="ftitle"></h2></div><span class="pnv"><button type="button" class="wnb pnb" data-per="lib" data-n="-1" aria-label="Settimana prima" title="Settimana prima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="wnb pnb" data-per="lib" data-n="1" aria-label="Settimana dopo" title="Settimana dopo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
       <div class="fwrap"><div id="fbody"></div></div>
       <div class="fleg"><span class="all"><i></i>Liberi tutto il giorno</span><span><i></i>Ore libere</span></div>
     </section>
@@ -92,9 +94,9 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=73"></script>
-<script defer src="fb.js?v=73"></script>
-<script defer src="app-shim.js?v=73"></script>
+<script defer src="config.js?v=74"></script>
+<script defer src="fb.js?v=74"></script>
+<script defer src="app-shim.js?v=74"></script>
 
 <script>
 (function(){
@@ -296,6 +298,9 @@
     $("#next").innerHTML='<p class="when">'+esc(cap(longDate(tm)))+'</p><p class="big">'+head+'</p><div class="nft">'+(sub?'<span class="sub">'+sub+'</span>':'')+(wait?'':'<span class="more">Oggi: '+(st?range(st):offLbl(offMe[kT]))+'</span>')+'</div>';
   }
 
+  /* frecce per cambiare settimana o mese con il mouse: si vedono solo dove c'e' un mouse o uno schermo largo */
+  function perB(k,w){function b(n,l,p){return '<button type="button" class="wnb pnb" data-per="'+k+'" data-n="'+n+'" aria-label="'+l+'" title="'+l+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg></button>'}
+    return '<span class="pnv">'+b(-1,w+" prima","M15 5l-7 7 7 7")+b(1,w+" dopo","M9 5l7 7-7 7")+'</span>'}
   function renderWeek(){if(!need("miei"))return;
     var sel=fromIso(selected),mon=addDays(sel,-((sel.getDay()+6)%7)),tot=0,rows="";
     for(var i=0;i<7;i++){
@@ -306,7 +311,7 @@
         +(a?'<span class="chip '+kind(k,a)+'">'+range(a)+' · '+fmtH(hours(a))+(q?'<span class="wplb" style="--pc:'+q.c+'">'+esc(q.n)+'</span>':'')+'</span>':'<span class="chip none'+(offMe[k]?' free off'+offC(offMe[k]):(wm[weekKey(k)]?' free':''))+'">'+offLbl(offMe[k])+'</span>')+'</button>';
     }
     var end=addDays(mon,6);
-    $("#week").innerHTML='<div class="head-row"><h2><span class="wt">Settimana '+mon.getDate()+' – '+end.getDate()+' '+MESI[end.getMonth()].slice(0,3)+'</span></h2><span class="total" aria-label="Ore della settimana"><span class="wt">'+fmtH(tot)+'</span></span></div><div class="weekrows"><span class="selbar"></span>'+rows+'</div>';
+    $("#week").innerHTML='<div class="head-row"><h2><span class="wt">Settimana '+mon.getDate()+' – '+end.getDate()+' '+MESI[end.getMonth()].slice(0,3)+'</span></h2><span class="total" aria-label="Ore della settimana"><span class="wt">'+fmtH(tot)+'</span></span>'+perB("sett","Settimana")+'</div><div class="weekrows"><span class="selbar"></span>'+rows+'</div>';
   }
 
   function buildCal(gridSel,titleSel,both){
@@ -485,7 +490,7 @@
       var cls="tl"+(k===iso(today)?" today":"")+(HOL[k]?" fest":"")+(k===selected?" sel":"");
       rows+='<button class="'+cls+'" data-date="'+k+'"><span class="d">'+GB[d.getDay()]+'<b>'+d.getDate()+'</b>'+(HOL[k]?'<i>festa</i>':'')+(freeBoth(k)?'<i class="ft">liberi</i>':'')+'</span><span class="lanes">'+lane(k,me[k],true)+lane(k,other[k],false)+'</span></button>';
     }
-    $("#weekBoth").innerHTML='<h2>Settimana '+mon.getDate()+' – '+end.getDate()+' '+MESI[end.getMonth()].slice(0,3)+'</h2>'
+    $("#weekBoth").innerHTML='<div class="head-row"><h2>Settimana '+mon.getDate()+' – '+end.getDate()+' '+MESI[end.getMonth()].slice(0,3)+'</h2>'+perB("sett2","Settimana")+'</div>'
       +'<div class="axis"><span></span><span class="ticks"><span style="left:0">05</span><span style="left:36.8%">12</span><span style="left:68.4%">18</span><span style="right:0">24</span></span></div>'
       +'<div class="tlrows"><span class="selbar"></span>'+rows+'</div>'
       +'<div class="legend lg2"><span><i class="lg-me"></i>'+esc(fn1(myName())||"Tu")+'</span><span><i class="lg-pt"></i>'+esc(fn1(hisName()))+'</span></div>'+plLegend(me,other);
@@ -816,9 +821,9 @@
       t.animate([{opacity:0,transform:"translateX("+(dir*18)+"px)"},{opacity:1,transform:"none"}],{duration:480,easing:"cubic-bezier(.22,1,.36,1)"});
     }
   }
-  function fgo(dv){
+  function fgo(dv,k){
     var n=Date.now();if(n-flast<380||!fw)return;flast=n;
-    fw=addDays(fw,7*dv);fbuild(true,dv);
+    fw=addDays(fw,7*dv*(k||1));fbuild(true,dv);
   }
   /* pagina "Liberi": la settimana corrente, si cambia con lo swipe */
   function freeEnter(){
@@ -1596,8 +1601,10 @@
     cur={y:x.getFullYear(),m:x.getMonth()};flash="";navAnimate(ps,pm,n);
   }
   /* mese dei turni: si cambia scorrendo col dito, la griglia segue il dito e il titolo la accompagna (come negli impegni) */
+  var MS=null;
   (function(){
     var D=null,BUSY=false;
+    MS={busy:function(){return BUSY||!!(D&&D.lock)},go:function(el,dir,n){leave(el,dir,0,0,n)}};
     function ttl(g){return $(g.id==="grid2"?"#calTitle2":"#calTitle")}
     document.addEventListener("pointerdown",function(e){if(BUSY||e.button>0)return;var g=e.target.closest&&e.target.closest("#grid,#grid2");if(!g)return;
       D={el:g,x0:e.clientX,y0:e.clientY,dx:0,lock:0,last:[[performance.now(),e.clientX]]}},true);
@@ -1614,12 +1621,15 @@
       var go=Math.abs(S.dx)>W*.22||(Math.abs(v)>.55&&Math.abs(S.dx)>40);if(go&&(S.dx*v<0)&&Math.abs(v)>.3)go=false;
       if(!go){el.style.transition="transform .45s cubic-bezier(.2,1.3,.35,1),opacity .3s";el.style.transform="";el.style.opacity="";if(h){h.style.transition="transform .45s cubic-bezier(.2,1.3,.35,1),opacity .3s";h.style.transform="";h.style.opacity=""}
         setTimeout(function(){el.style.transition="";if(h)h.style.transition=""},480);return}
-      var dir=S.dx<0?1:-1,rest=Math.max(90,Math.min(200,(W-Math.abs(S.dx))/Math.max(.8,Math.abs(v))));BUSY=true;
+      leave(el,S.dx<0?1:-1,S.dx,v,1);
+    }
+    function leave(el,dir,dx,v,n){
+      var h=ttl(el),W=el.offsetWidth||320,rest=REDUCED?0:Math.max(90,Math.min(200,(W-Math.abs(dx))/Math.max(.8,Math.abs(v))));BUSY=true;
       el.style.transition="transform "+rest+"ms cubic-bezier(.3,.6,.5,1),opacity "+rest+"ms";el.style.transform="translate3d("+(-dir*W)+"px,0,0)";el.style.opacity="0";
       if(h){h.style.transition="opacity "+rest+"ms";h.style.opacity="0"}
       setTimeout(function(){
         el.style.transition="";el.style.transform="";el.style.opacity="";if(h){h.style.transition="";h.style.transform="";h.style.opacity=""}
-        var x=new Date(cur.y,cur.m+dir,1),now=x.getFullYear()===today.getFullYear()&&x.getMonth()===today.getMonth();
+        var x=new Date(cur.y,cur.m+dir*n,1),now=x.getFullYear()===today.getFullYear()&&x.getMonth()===today.getMonth();
         anchor(function(){cur={y:x.getFullYear(),m:x.getMonth()};selected=now?iso(today):iso(x);flash="";renderAll(true)});
         if(el.animate&&!REDUCED)el.animate([{transform:"translate3d("+(dir*W*.55)+"px,0,0)",opacity:0},{transform:"none",opacity:1}],{duration:520,easing:"cubic-bezier(.2,1.2,.35,1)"});
         var nh=ttl(el);if(nh&&nh.animate&&!REDUCED)nh.animate([{transform:"translate3d("+(dir*24)+"px,0,0)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.2,1.2,.35,1)"});
@@ -1643,8 +1653,8 @@
       if(Math.abs(w2-T0.w)>.5)t.animate([{width:T0.w+"px"},{width:w2+"px"}],{duration:380,easing:E});
       var ts=t.querySelector(".wt")||t;ts.animate([{opacity:0,transform:"translateX("+(dir*10)+"px)"},{opacity:1,transform:"none"}],{duration:380,delay:40,easing:E,fill:"backwards"})}
   }
-  function weekSwipe(rs,dir,dx,v){
-    var r=rs[0];if(!r||!r.animate||REDUCED||WSB){rs.forEach(function(x){x.style.transform="";x.style.opacity="";x.style.willChange="";x.__dx=0});weekGo(dir,v);return}
+  function weekSwipe(rs,dir,dx,v,n){n=n||1;
+    var r=rs[0];if(!r||!r.animate||REDUCED||WSB){rs.forEach(function(x){x.style.transform="";x.style.opacity="";x.style.willChange="";x.__dx=0});weekGo(dir*n,v);return}
     WSB=true;var card=r.parentNode,w=r.offsetWidth||320,sp=Math.abs(v||0),rem=Math.max(30,w-Math.abs(dx)),
         du=Math.round(Math.max(150,Math.min(260,sp>.2?rem/sp:240))),op0=parseFloat(r.style.opacity)||1;
     card.classList.add("panclip");r.style.transition="none";r.style.willChange="transform,opacity";
@@ -1653,7 +1663,7 @@
     var out=r.animate([{transform:"translateX("+dx+"px)",opacity:op0},{transform:"translateX("+(-dir*w*.9)+"px)",opacity:0}],{duration:du,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
     var done=false,next=function(){if(done)return;done=true;
       requestAnimationFrame(function(){
-        WDRAG.quiet=true;try{weekGo(dir,v)}finally{WDRAG.quiet=false}
+        WDRAG.quiet=true;try{weekGo(dir*n,v)}finally{WDRAG.quiet=false}
         var nr=card.querySelector(".weekrows,.tlrows");
         out.cancel();r.style.transform="";r.style.opacity="";r.style.willChange="";r.__dx=0;
         headMorph(card,H0,T0,dir);
@@ -1928,7 +1938,7 @@
       var items=L.map(function(o){var x=o.x,c=x.coppia?"#FF2D55":catOf(x.cat,o.mine).col;return '<button type="button" class="iwit" data-imp="'+esc(o.id)+'" data-mine="'+o.mine+'"><i style="background:'+c+'"></i>'+(x.start?'<b>'+esc(x.start)+'</b>':'<b class="allday">Giornata</b>')+'<span>'+esc(x.titolo)+'</span>'+(!o.mine&&!x.coppia?'<em class="imav" title="Impegno di '+esc(hisName())+'">'+avHtml(fotoOther,hisName())+'</em>':'')+'</button>'}).join("");
       var sh=w.w?'<span class="iwsh">'+esc(w.sh)+'</span>':((w.off||(!HOL[k]&&wm[weekKey(k)]))?'<span class="iwsh off'+offC(offMe[k])+'">'+offLbl(offMe[k])+'</span>':'');
       rows+='<div class="iwr'+(k===t?" today":"")+'"><button type="button" class="iwd'+(HOL[k]||d.getDay()===0?" hol":"")+'" data-iaddday="'+k+'" aria-label="Aggiungi un impegno, '+esc(longDate(d))+'"><small>'+GB[d.getDay()]+'</small><b>'+d.getDate()+'</b></button><div class="iwits">'+(items||'<button type="button" class="iwnone" data-iaddday="'+k+'">Nessun impegno</button>')+'</div>'+sh+'</div>'}
-    return '<div class="head-row"><h2>'+ttl+'</h2>'+(impWk?'<button type="button" class="itoday" data-itoday="wk">Oggi</button>':'<span class="total">'+n+(n===1?" impegno":" impegni")+'</span>')+'</div><div class="iwlist">'+rows+'</div>'}
+    return '<div class="head-row"><h2>'+ttl+'</h2>'+(impWk?'<button type="button" class="itoday" data-itoday="wk">Oggi</button>':'<span class="total">'+n+(n===1?" impegno":" impegni")+'</span>')+perB("wk","Settimana")+'</div><div class="iwlist">'+rows+'</div>'}
 
   /* vetro che scivola tra i giorni: il bordo davanti scatta, quello dietro lo segue */
   function iwGlass(row,snap){var g=row.querySelector(".iwglass"),b=row.querySelector(".sel");if(!g)return;
@@ -2188,7 +2198,7 @@
       if(me[k])mk+='<i class="wb" style="background:'+workCol(me[k])+'"></i>';
       L.forEach(function(o){var cl=o.x.coppia?"#FF2D55":catOf(o.x.cat,o.mine).col,sk=cl+(o.mine||o.x.coppia?"":"p");if(!seen[sk]&&c<3){seen[sk]=1;c++;mk+=!o.mine&&!o.x.coppia?'<i class="pt" style="--c:'+cl+'"></i>':'<i style="background:'+cl+'"></i>'}});
       h+='<button type="button" class="imc'+(k===t?" today":"")+(k===impSel?" sel":"")+(HOL[k]||dt.getDay()===0?" hol":"")+(offMe[k]?" off"+offC(offMe[k]):"")+'" data-iday="'+k+'"><b>'+d+'</b><span class="imk">'+mk+'</span></button>'}
-    return '<div class="head-row"><h2>'+cap(MESI[m])+' '+y+'</h2>'+((impMon.y!==today.getFullYear()||impMon.m!==today.getMonth())?'<button type="button" class="itoday" data-itoday="mon">Oggi</button>':'')+'</div>'
+    return '<div class="head-row"><h2>'+cap(MESI[m])+' '+y+'</h2>'+((impMon.y!==today.getFullYear()||impMon.m!==today.getMonth())?'<button type="button" class="itoday" data-itoday="mon">Oggi</button>':'')+perB("mon","Mese")+'</div>'
       +'<div class="imdow"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div><div class="imgrid"><i class="iwglass" aria-hidden="true"></i>'+h+'</div>'
       +'<div class="imleg"><span><i class="wb" style="background:var(--cyan)"></i>Mattina</span><span><i class="wb" style="background:var(--vio)"></i>Pomeriggio</span><span><i style="background:var(--mint)"></i>Impegni</span><span class="lcp"><i style="background:#FF2D55"></i>Di coppia</span><span class="lcp"><i class="pt" style="--c:var(--mut)"></i>Di '+esc(fn1(hisName()))+'</span></div>'}
 
@@ -2239,7 +2249,7 @@
       impAll().forEach(function(o){if(o.x.data===k2&&o.x.start)bar+=seg(o.x.start,o.x.end,o.x.coppia?"icpp":"imi",o.x.coppia?"":"background:"+catOf(o.x.cat,o.mine).col)});
       var fl=freeLabel(k2);
       rows+='<div class="insr'+(k2===iso(today)?" today":"")+'"><span class="insd"><small>'+GB[d2.getDay()].toUpperCase()+'</small><b'+(HOL[k2]||d2.getDay()===0?' class="hol"':'')+'>'+d2.getDate()+'</b></span><span class="inst">'+bar+'</span><span class="insf'+(fl==="—"?" no":"")+'">'+fl+'</span></div>'}
-    return H+'<section class="card"><div class="head-row"><h2>'+ttl+'</h2>'+(insWk?'<button type="button" class="itoday" data-itoday="ins">Oggi</button>':'')+'</div><div class="insbody">'
+    return H+'<section class="card"><div class="head-row"><h2>'+ttl+'</h2>'+(insWk?'<button type="button" class="itoday" data-itoday="ins">Oggi</button>':'')+perB("ins","Settimana")+'</div><div class="insbody">'
       +'<div class="insleg"><span><i class="ime"></i>'+esc(myName())+'</span><span><i class="ipt"></i>'+esc(hisName())+'</span><span><i class="ifree"></i>Liberi insieme</span></div>'
       +'<div class="insr insh"><span class="insd"></span><span class="inst sc"><em style="left:0">6</em><em style="left:33.3%">12</em><em style="left:66.6%">18</em><em style="left:100%">24</em></span><span class="insf"></span></div>'+rows+'</div></section>'}
 
@@ -2281,14 +2291,17 @@
     var go=Math.abs(D.dx)>W*.22||(Math.abs(v)>.55&&Math.abs(D.dx)>40);if(go&&(D.dx*v<0)&&Math.abs(v)>.3)go=false;
     if(!go){el.style.transition="transform .45s cubic-bezier(.2,1.3,.35,1),opacity .3s";el.style.transform="";el.style.opacity="";if(h){h.style.transition="transform .45s cubic-bezier(.2,1.3,.35,1),opacity .3s";h.style.transform="";h.style.opacity=""}
       setTimeout(function(){el.style.transition="";if(h)h.style.transition=""},480);return}
-    var dir=D.dx<0?1:-1,rest=Math.max(90,Math.min(200,(W-Math.abs(D.dx))/Math.max(.8,Math.abs(v))));IPBUSY=true;
+    ipLeave(kind,el,D.dx<0?1:-1,D.dx,v,1);
+  }
+  function ipLeave(kind,el,dir,dx,v,n){
+    var h=ipTitle(kind),W=el.offsetWidth||320,rest=REDUCED?0:Math.max(90,Math.min(200,(W-Math.abs(dx))/Math.max(.8,Math.abs(v))));IPBUSY=true;
     el.style.transition="transform "+rest+"ms cubic-bezier(.3,.6,.5,1),opacity "+rest+"ms";el.style.transform="translate3d("+(-dir*W)+"px,0,0)";el.style.opacity="0";
     if(h){h.style.transition="opacity "+rest+"ms";h.style.opacity="0"}
     setTimeout(function(){
-      ipShift(kind,dir);
+      ipShift(kind,dir*n);
       var ne=document.querySelector(IPSEL[kind]),nh=ipTitle(kind);
-      if(ne&&ne.animate)ne.animate([{transform:"translate3d("+(dir*W*.55)+"px,0,0)",opacity:0},{transform:"none",opacity:1}],{duration:520,easing:"cubic-bezier(.2,1.2,.35,1)"});
-      if(nh&&nh.animate)nh.animate([{transform:"translate3d("+(dir*24)+"px,0,0)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.2,1.2,.35,1)"});
+      if(ne&&ne.animate&&!REDUCED)ne.animate([{transform:"translate3d("+(dir*W*.55)+"px,0,0)",opacity:0},{transform:"none",opacity:1}],{duration:520,easing:"cubic-bezier(.2,1.2,.35,1)"});
+      if(nh&&nh.animate&&!REDUCED)nh.animate([{transform:"translate3d("+(dir*24)+"px,0,0)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.2,1.2,.35,1)"});
       if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}
       setTimeout(function(){IPBUSY=false},200);
     },rest);
@@ -2300,6 +2313,44 @@
     var ne=document.querySelector(IPSEL[k]),d=n>0?1:-1;if(ne&&ne.animate&&!REDUCED)ne.animate([{transform:"translate3d("+(d*120)+"px,0,0)",opacity:0},{transform:"none",opacity:1}],{duration:520,easing:"cubic-bezier(.2,1.2,.35,1)"})});
 
   var db=null;
+
+  /* computer: frecce, tasti freccia e due dita sul trackpad cambiano settimana o mese con le stesse animazioni del dito.
+     I tocchi veloci si sommano: cinque clic di fila fanno cinque mesi */
+  (function(){
+    var WAIT={},PT=0,K={
+      sett:{b:function(){return WSB},f:function(d,n){wk("#week .weekrows",d,n)}},
+      sett2:{b:function(){return WSB},f:function(d,n){wk("#weekBoth .tlrows",d,n)}},
+      mese:{b:function(){return MS.busy()},f:function(d,n){MS.go($("#grid"),d,n)}},
+      mese2:{b:function(){return MS.busy()},f:function(d,n){MS.go($("#grid2"),d,n)}},
+      lib:{b:function(){return Date.now()-flast<380},f:fgo}
+    };
+    ["wk","mon","ins"].forEach(function(k){K[k]={b:function(){return IPBUSY||!!(IPD&&IPD.lock)},f:function(d,n){var e=document.querySelector(IPSEL[k]);if(e)ipLeave(k,e,d,0,0,n)}}});
+    function wk(s,d,n){var r=document.querySelector(s);if(r)weekSwipe([r],d,0,0,n)}
+    function go(k,d){WAIT[k]=(WAIT[k]||0)+d;flush()}
+    function flush(){clearTimeout(PT);var again=false;
+      Object.keys(WAIT).forEach(function(k){var n=WAIT[k];if(!n){delete WAIT[k];return}if(K[k].b()){again=true;return}delete WAIT[k];K[k].f(n>0?1:-1,Math.abs(n))});
+      if(again)PT=setTimeout(flush,40)}
+    document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-per]");if(!b)return;
+      var k=b.dataset.per,n=b.dataset.n,kb=e.detail===0;go(k,Number(n));
+      /* da tastiera la freccia resta selezionata anche se l'intestazione e' stata ridisegnata */
+      if(kb)setTimeout(function(){var a=document.activeElement;if(a&&a!==document.body)return;var x=document.querySelector('[data-per="'+k+'"][data-n="'+n+'"]');if(x)x.focus({preventScroll:true})},420)});
+    function here(){return tab==="miei"?(TV==="month"?"mese":"sett"):tab==="insieme"?"sett2":tab==="liberi"?"lib":tab==="impegni"?({agenda:"wk",mese:"mon",insieme:"ins"})[impView]:""}
+    document.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
+      if(!d||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+      if(e.target.closest&&e.target.closest("input,textarea,select,[contenteditable],.wcol,[role=dialog]"))return;
+      if(document.querySelector("#ish,#ush,#lpm,#co,.rep.on"))return;
+      var k=here();if(!k||e.repeat&&K[k].b())return;e.preventDefault();go(k,d)});
+    /* trackpad: un gesto, un cambio; l'inerzia che segue non conta */
+    var acc=0,done=false,end=0;
+    function wheel(k){return function(e){
+      if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||e.ctrlKey)return;
+      e.preventDefault();clearTimeout(end);end=setTimeout(function(){acc=0;done=false},140);
+      if(done)return;acc+=e.deltaX;if(Math.abs(acc)>56){done=true;go(k,acc>0?1:-1)}}}
+    function on(el,k){if(el)el.addEventListener("wheel",wheel(k),{passive:false})}
+    on($("#week"),"sett");on($("#weekBoth"),"sett2");on($("#dayBoth"),"sett2");
+    on($("#grid").closest(".card"),"mese");on($("#grid2").closest(".card"),"mese2");
+    on(document.getElementById("iweek"),"wk");on(document.getElementById("imese"),"mon");on(document.getElementById("iins"),"ins");
+  })();
 
   /* subito i dati dell'ultima volta */
   function snapState(){return {uid:window.__fbUid||(CACHE&&CACHE.uid)||"",nome:realName(window.__fbMe),ptn:(window.__fbPartner||{}).nome||"",me:me,offMe:offMe,other:other,offOther:offOther,fotoMe:fotoMe,fotoOther:fotoOther,impMe:impMe,impOther:impVis(),catsMe:catsMe,catsOther:catsOther,LGme:LGme,LGot:LGot,NOT:NOT}}
@@ -2344,9 +2395,9 @@
   })();
 })();
 </script>
-<script src="glass.js?v=73"></script>
-<script src="tema.js?v=73"></script>
-<script src="tabbar.js?v=73"></script>
-<script src="tutorial.js?v=73"></script>
+<script src="glass.js?v=74"></script>
+<script src="tema.js?v=74"></script>
+<script src="tabbar.js?v=74"></script>
+<script src="tutorial.js?v=74"></script>
 
 </body></html>

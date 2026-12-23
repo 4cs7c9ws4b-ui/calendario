@@ -76,7 +76,8 @@
       var rr=[].filter.call(box.children,function(c){return c!==bar&&(c.classList.contains("wrow")||c.classList.contains("tl"))});
       C=box.__rc={n:box.children.length,rows:rr,pos:rr.map(function(r){return [r.offsetTop,r.offsetHeight]})};
     }
-    var rows=C.rows,rh=rows.length?C.pos[0][1]:h||1,st=Math.max(0,h/rh-1);
+    /* a riposo la barra e' alta come la sua riga: i giorni di festa hanno righe piu' alte */
+    var rows=C.rows,mid=t+h/2,q=C.pos.filter(function(p){return mid>=p[0]&&mid<=p[0]+p[1]})[0]||C.pos[0],rh=q?q[1]:h||1,st=Math.max(0,h/rh-1);
     box.style.setProperty("--sq",(1-Math.min(.05,st*.06)).toFixed(3));
     rows.forEach(function(r,i){
       var a=C.pos[i][0],b=a+C.pos[i][1],ov=Math.max(0,Math.min(b,t+h)-Math.max(a,t))/(C.pos[i][1]||1);

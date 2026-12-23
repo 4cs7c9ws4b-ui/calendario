@@ -1440,3 +1440,18 @@ button.upr:active .uavw,a.upr:active .uavw{transform:scale(.95)}
 #next.card.next .big{margin:2px 0 5px!important;font-size:21px;line-height:26px}
 #next .nft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px;line-height:18px}
 #next.card.next .nft>span{margin:0!important;padding:0;border:0;font-size:inherit;font-weight:500;opacity:1}
+
+/* ===== v74 ===== */
+/* frecce per cambiare settimana o mese: solo con il mouse o su schermi larghi, col dito si scorre */
+.pnv{display:none;flex:none;gap:6px}
+.head-row>.total,.head-row>.itoday,.cal-nav>.todaytag{margin-left:auto}
+.pnb{width:30px;height:30px;margin:-1px 0;background:var(--tp-bg);color:var(--fg)}
+.pnb svg{width:16px;height:16px}
+.fhead .pnv{position:absolute;right:0;top:0}
+.fhead{position:relative}
+@media (min-width:1000px),(hover:hover) and (pointer:fine){
+  .pnv{display:flex}
+  .wnb{display:grid}
+  .wnav{justify-content:space-between}
+}
+@media (hover:hover) and (pointer:fine){.pnb:hover{filter:brightness(.9)}:root[data-theme="dark"] .pnb:hover{filter:brightness(1.25)}}
