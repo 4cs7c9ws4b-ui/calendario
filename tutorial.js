@@ -9,7 +9,7 @@
    Nella pagina Account, con #guida, ti accompagna a collegare il partner. */
 (function(){
   "use strict";
-  var VER=85,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
+  var VER=86,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
   var RED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -302,6 +302,7 @@
     return [
       {card:1,sc:"colora",before:function(){prova("inizio");return 60},title:"Colora i tuoi turni",text:"Pensa ai pennarelli: scegli un turno in alto, poi colori i giorni in cui lo fai."},
       {sel:"#cpens .pns",tap:1,tapSel:"[data-pn]",at:function(e){return e.querySelector("[data-pn]:not(.on)")||e.querySelector("[data-pn]")},only:1,pad:6,r:26,title:"Prima scegli un turno",text:"Tocca quello che ti serve: il bordo ti dice qual è scelto. È solo una prova, non salvo niente.",hint:"Tocca un turno",after:620},
+      {v:86,sel:"#cpens .clu",before:function(){prova("resta");return 0},pad:6,r:24,title:"E dove lavori",text:function(){return q("#cpens [data-lu]")?"Tocca il luogo: vale per il turno scelto, e il pallino colorato te lo ricorda. La prossima volta lo trovi già pronto.":"Se lavori in più posti, aggiungili qui: poi scegli il luogo mentre colori."}},
       {sel:"#wcalbox",tap:1,tapSel:"[data-wd],[data-wcol]",pad:6,inb:14,title:"Poi tocca un giorno",text:"Prende il colore del turno e la sua lettera, per esempio M di Mattina. Se lo tocchi ancora, torna com’era.",hint:"Tocca un giorno",wait:function(){return fv()>0},after:760},
       {sel:"#wcalbox",free:1,swipe:1,pad:6,inb:14,title:"Tanti giorni in un colpo",text:function(){return pc()?"Tieni premuto il mouse e trascinalo su una riga: si colorano tutti insieme.":"Passa il dito su una riga, senza alzarlo: i giorni si colorano tutti insieme."},hint:function(){return pc()?"Trascina il mouse su più giorni":"Passa il dito su più giorni"},base:fv,done:function(b){return !document.querySelector(".wgrid.dip")&&Math.abs(fv()-b)>1},late:4500,after:800},
       {sel:"#cundo",when:function(){return !!q("#cundo")},cc:1,tap:1,pad:6,r:18,title:"Hai sbagliato? Annulla",text:"Torna indietro di un passo alla volta. Provalo adesso.",after:700},
@@ -344,8 +345,8 @@
       V(69,{sel:"#stats",pad:4,title:"Il riepilogo è in alto",text:"Lo vedi subito, sopra il calendario. E ora ci sono anche le ore notturne."}),
       V(69,cp(S.repApri,{title:"Apri il resoconto"})),
       V(69,S.notte),V(69,S.riquadri),V(69,S.oraNotte),V(69,S.repChiudi),
-      V(85,cp(S.add,{text:"Inserire i turni è cambiato: ora è tutto in una schermata, più semplice."})),
-    ].concat(colora().map(function(s){return V(85,s)}),[
+      V(86,cp(S.add,{text:da>=85?"Ora il luogo di lavoro si sceglie subito, mentre colori i turni.":"Inserire i turni è cambiato: ora è tutto in una schermata, più semplice."})),
+    ].concat(colora().map(function(s){return s.v?s:V(85,s)}),[
       V(84,cp(S.sett,{when:function(){return page()!=="miei"||tv()!=="week"},nc:1})),
       V(84,cp(S.imp,{text:"Ci sono novità anche qui."})),
       V(84,S.impAdd),V(79,S.cosa),V(79,S.cosaTua),V(69,S.minuti),V(84,S.ripImp),V(84,S.ripImpPoi),
