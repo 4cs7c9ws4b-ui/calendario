@@ -7,7 +7,7 @@
    Nella pagina Account, con #guida, ti accompagna a collegare il partner. */
 (function(){
   "use strict";
-  var VER=83,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
+  var VER=84,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
   var RED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -162,7 +162,9 @@
     var a=Math.max(0,r.left),b=Math.max(0,r.top),c=Math.min(vw,r.right),d=Math.min(vh,r.bottom);
     setBox(bl.t,0,0,vw,b);setBox(bl.d,0,d,vw,vh-d);setBox(bl.l,0,b,a,d-b);setBox(bl.r,c,b,vw-c,d-b);setBox(cv,a,b,c-a,d-b);
     var cx=(Math.max(r.left,0)+Math.min(r.right,vw))/2,cy=(Math.max(r.top,0)+Math.min(r.bottom,vh))/2;
-    tapr.style.left=cx+"px";tapr.style.top=cy+"px";swp.style.left=cx+"px";swp.style.top=cy+"px";
+    /* at: il cerchio che pulsa va su quel punto, non al centro */
+    var pt=s.at&&T.el.querySelector(s.at),pr=pt&&pt.getBoundingClientRect();
+    tapr.style.left=(pr?pr.left+pr.width/2:cx)+"px";tapr.style.top=(pr?pr.top+pr.height/2:cy)+"px";swp.style.left=cx+"px";swp.style.top=cy+"px";
     placeTip({x:x,y:y,w:x2-x,h:y2-y},cx);
   }
   function placeTip(R,cx){
@@ -251,7 +253,15 @@
   S.lunVen={sel:'#wqk [data-wq="fer"]',tap:1,pad:6,title:"Tocca Lun – Ven",text:"Sceglie tutti i giorni feriali. Puoi anche toccare i giorni uno per uno, o la lettera in alto per averli tutti.",wait:function(){return !!q("#wcalbox .wd.on")},after:700};
   S.pref={sel:"#abody .fvs",pad:6,r:20,title:"Turni preferiti",text:"Tocca un turno, per esempio Mattina: riempie il giorno scelto e passa da solo al giorno dopo. Con «Modifica» crei i tuoi."};
   S.rota={sel:'#abody [data-wview="rot"]',pad:6,title:"La rotazione",text:"Se i tuoi turni si ripetono, qui li metti in ordine una volta sola e l’app riempie i mesi per te."};
-  S.rotaApri=cp(S.rota,{tap:1,title:"Tocca Rotazione",text:"Se i tuoi turni si ripetono, li metti in ordine una volta sola e l’app riempie i mesi per te.",wait:function(){return !!q("#w0 .rsq")},after:640});
+  /* ripetizione settimanale: si prova con un turno preferito, senza salvare */
+  S.ripPref={sel:"#fvg [data-fv]",tap:1,pad:6,title:"Tocca un turno",text:"Non salvo niente, è solo una prova.",wait:function(){return !!q("#wrip [data-rpon]")},after:900};
+  S.ripOn={sel:"#wrip .rip",tap:1,tapSel:"[data-rpon]",at:".lsw",pad:6,title:"Accendi «Ripeti ogni settimana»",text:"Fai lo stesso turno ogni settimana? Lo inserisci una volta sola e l’app riempie le altre.",hint:"Tocca l’interruttore",wait:function(){return !!q("#wrip .rip.on")},after:700};
+  S.ripDura={sel:"#wrip .rip.on",pad:6,title:"Per quanto tempo",text:"Un mese, tre mesi o sempre. Ferie e giorni già compilati restano come sono. Per fermarla torni qui e spegni l’interruttore."};
+  S.ripTurno={sel:"#abody .rip",pad:6,title:"È uguale ogni settimana?",text:"Accendi «Ripeti ogni settimana» e l’app riempie anche le prossime. Per fermarla torni in Aggiungi e spegni l’interruttore."};
+  S.ripImp={sel:"#ifrip",tap:1,tapSel:"[data-rpi]",at:".lsw",pad:6,title:"Un impegno fisso?",text:"Palestra ogni martedì? Accendi «Ripeti ogni settimana» e lo scrivi una volta sola.",hint:"Tocca l’interruttore",wait:function(){return !!q("#ifrip.on")},after:700};
+  S.ripImpPoi={sel:"#ifrip",pad:6,title:"Una volta o tutte",text:"Scegli quanto dura. Poi, se ne tocchi uno che si ripete, decidi se cambiare solo quello o anche i prossimi."};
+  function viaProva(){return tap('#wqk [data-wq="no"]')?420:0}
+  S.rotaApri=cp(S.rota,{before:viaProva,tap:1,title:"Tocca Rotazione",text:"Se i tuoi turni si ripetono, li metti in ordine una volta sola e l’app riempie i mesi per te.",wait:function(){return !!q("#w0 .rsq")},after:640});
   S.rotaOrd={sel:"#w0 .fvs",pad:6,r:20,title:"Metti i turni in ordine",text:"Toccali nell’ordine in cui li fai, per esempio 2 mattine, 2 pomeriggi e 2 liberi. Poi scegli da che giorno si parte e quanto dura."};
   S.uguale={sel:"#abody .wsame",when:function(){return !!q("#abody .wsame")},nc:1,pad:6,title:"Uguale per tutti",text:"Scegli l’orario una volta sola, per esempio 11 – 18, e vale per tutti i giorni. Se sono diversi, scegli «Giorno per giorno»."};
   S.impAdd={sel:IK("add"),tap:1,pad:6,title:dove("Tocca Aggiungi","Tocca Nuovo impegno"),text:"Vediamo come si aggiunge un impegno.",wait:sheetOn,after:620};
@@ -280,14 +290,14 @@
       V(69,{sel:"#stats",pad:4,title:"Il riepilogo è in alto",text:"Lo vedi subito, sopra il calendario. E ora ci sono anche le ore notturne."}),
       V(69,cp(S.repApri,{title:"Apri il resoconto"})),
       V(69,S.notte),V(69,S.riquadri),V(69,S.oraNotte),V(69,S.repChiudi),
-      V(81,cp(S.add,{text:"Ora inserire i turni è molto più veloce."})),
-      V(81,S.pref),V(81,S.rotaApri),V(81,S.rotaOrd),
+      V(84,cp(S.add,{text:da>=81?"Ora un turno può ripetersi da solo ogni settimana.":"Ora inserire i turni è molto più veloce."})),
+      V(81,S.pref),V(84,S.ripPref),V(84,S.ripOn),V(84,S.ripDura),V(81,S.rotaApri),V(81,S.rotaOrd),
       V(69,S.vistaMese),V(69,S.lunVen),
       V(69,{sel:"#anext",tap:1,title:"Tocca Avanti",text:"Non salvo niente, è solo una prova.",wait:function(){return !!q("#abody #wmbody")},after:520}),
       V(69,S.uguale),
-      V(82,cp(S.sett,{when:function(){return page()!=="miei"||tv()!=="week"},nc:1})),
-      V(82,cp(S.imp,{text:"Ci sono novità anche qui."})),
-      V(82,S.impAdd),V(79,S.cosa),V(79,S.cosaTua),V(69,S.minuti),
+      V(84,cp(S.sett,{when:function(){return page()!=="miei"||tv()!=="week"},nc:1})),
+      V(84,cp(S.imp,{text:"Ci sono novità anche qui."})),
+      V(84,S.impAdd),V(79,S.cosa),V(79,S.cosaTua),V(69,S.minuti),V(84,S.ripImp),V(84,S.ripImpPoi),
       V(82,gia?cp(S.chiVede,{title:"«Solo io» è davvero privato",text:function(){return "Ora "+ptn()+" non può più leggere i tuoi impegni «Solo io», nemmeno fuori dall’app. Se vuoi che ne veda uno, scegli «Condiviso» o «Di coppia»."}}):S.chiVede),
       V(69,S.vaiCoppia),V(69,S.delPartner),
       {card:1,final:1,ic:"party",before:function(){closeAll();return 420},title:"Spero vi piaccia!",text:function(){return "Queste erano tutte le novità. Buon lavoro"+(nm()?", "+nm():"")+"!"},btns:[{t:"Grazie!",main:1,next:1}]}
@@ -316,6 +326,7 @@
       {sel:"#abody .wchips",free:1,pad:6,title:"La pausa",text:"Se hai una pausa, sceglila: non conta nelle ore lavorate."},
       {sel:"#abody .wprow",when:function(){return !!q("#abody .wprow")},nc:1,pad:6,title:"Dove lavori",text:"Scegli la sede del turno, o creane una nuova. Puoi averne quante vuoi."},
       {sel:"#anext",tap:1,title:"Tocca Avanti",text:"Vediamo il riepilogo.",wait:function(){return !!q("#abody .wsum,#abody .wsumm")},after:480},
+      S.ripTurno,
       {sel:"#afoot #anext",tap:1,title:"Salva il turno",text:"Tocca il tasto arancione per salvarlo davvero. Se era solo una prova, tocca «Salta questo».",hint:"Tocca Salva",
         btns:[{t:"Salta questo",next:1}],wait:function(){return page()==="miei"},maxWait:4500,after:500},
       cp(S.sett,{nc:1,when:function(){return page()!=="miei"||tv()!=="week"},title:"Tocca Settimana",text:"Andiamo a vedere la tua settimana."}),
@@ -330,7 +341,7 @@
       S.notte,S.riquadri,S.oraNotte,S.repChiudi,
       cp(S.imp,{title:"Gli impegni",text:"Oltre ai turni puoi segnare cene, visite e appuntamenti. Tocca Impegni."}),
       {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Ogni impegno ha una categoria con il suo colore."},
-      S.impAdd,S.cosa,S.cosaTua,S.minuti,S.chiVede,
+      S.impAdd,S.cosa,S.cosaTua,S.minuti,S.ripImp,S.ripImpPoi,S.chiVede,
       cp(S.vaiCoppia,{}),S.delPartner,
       cp(S.turni,{before:function(){return sheetOn()?sheetOff():0}}),
       {when:hasPt,sel:DK("insieme"),tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
