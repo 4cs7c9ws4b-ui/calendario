@@ -59,7 +59,7 @@
     });
   };
   FB.entra = function(email, pw){ return auth.signInWithEmailAndPassword(email, pw); };
-  FB.esci = function(){ try{ localStorage.removeItem("turni-solo");localStorage.removeItem("turni-cache");localStorage.removeItem("turni-chi"); }catch(e){} return auth.signOut(); };
+  FB.esci = function(){ try{ localStorage.removeItem("turni-solo");localStorage.removeItem("turni-cache");localStorage.removeItem("turni-chi");localStorage.removeItem("turni-privati"); }catch(e){} return auth.signOut(); };
   FB.recupera = function(email){ return auth.sendPasswordResetEmail(email); };
 
   /* legge il profilo. Se manca, lo crea solo per l'amministratore:

@@ -69,9 +69,15 @@ service cloud.firestore {
 
       allow delete: if signed() && me() == uid;
 
-      // turni, impegni, foto e categorie: li scrivi solo tu, li legge anche il partner
+      // turni, impegni condivisi o di coppia, foto e categorie: li scrivi solo tu, li legge anche il partner
       match /dati/{doc} {
         allow read: if signed() && (me() == uid || inCoppiaCon(uid));
+        allow write: if signed() && me() == uid && haProfilo();
+      }
+
+      // impegni "Solo io": li leggi e li scrivi solo tu, il partner no
+      match /privati/{doc} {
+        allow read: if signed() && me() == uid;
         allow write: if signed() && me() == uid && haProfilo();
       }
     }

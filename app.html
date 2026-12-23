@@ -6,10 +6,10 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=81">
-<link rel="stylesheet" href="pillole.css?v=81">
-<link rel="stylesheet" href="tutorial.css?v=81">
-<link rel="stylesheet" href="desktop.css?v=81">
+<link rel="stylesheet" href="v20.css?v=82">
+<link rel="stylesheet" href="pillole.css?v=82">
+<link rel="stylesheet" href="tutorial.css?v=82">
+<link rel="stylesheet" href="desktop.css?v=82">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
 <div class="wrap">
@@ -99,9 +99,9 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=81"></script>
-<script defer src="fb.js?v=81"></script>
-<script defer src="app-shim.js?v=81"></script>
+<script defer src="config.js?v=82"></script>
+<script defer src="fb.js?v=82"></script>
+<script defer src="app-shim.js?v=82"></script>
 
 <script>
 (function(){
@@ -270,19 +270,19 @@
      Se la memoria del telefono non e' disponibile si aspetta la risposta di Firebase, come prima. */
   var WAITL=[],PEND=0,LENTO="Salvato sul telefono. Lo invio appena la connessione lo permette.";
   function syncMsg(t,ko){var el=document.getElementById("sync");if(!el||(el.textContent===t&&el.classList.contains("ko")===!!ko))return;el.textContent=t;el.classList.toggle("ko",!!ko)}
-  function dbSave(ids,del,run,ok,ko,what){
+  function dbSave(ids,del,run,ok,ko,what,priv){
     var fin=false,w=null,tm=0;syncMsg("");PEND++;
     function fatto(){if(fin)return;fin=true;tm=setTimeout(function(){syncMsg(LENTO)},4000);ok()}
     function chiudi(){PEND--;clearTimeout(tm);var i=WAITL.indexOf(w);if(i>=0)WAITL.splice(i,1)}
-    if(window.FB&&FB.durevole){w={ids:ids,del:del,fn:fatto};WAITL.push(w)}
+    if(window.FB&&FB.durevole){w={ids:ids,del:del,fn:fatto,priv:!!priv};WAITL.push(w)}
     var p;try{p=Promise.resolve(run())}catch(e){p=Promise.reject(e)}
     p.then(function(){fatto();chiudi();if(!PEND){var el=document.getElementById("sync");if(el&&!el.classList.contains("ko"))syncMsg("")}},
       function(e){var era=fin;fin=true;chiudi();if(era)syncMsg(what?what+" non è stato salvato. Riprova.":"L’ultima modifica non è stata salvata. Riprova.",true);else ko(e)});
   }
   /* la copia sul telefono ha gia' la modifica? */
-  function dbEcho(sn){
+  function dbEcho(sn,priv){
     if(!WAITL.length)return;var D={};sn.docs.forEach(function(d){D[d.id]=d});
-    WAITL.slice().forEach(function(w){if(w.ids.every(function(k){return w.del?!D[k]:!!(D[k]&&D[k].metadata&&D[k].metadata.hasPendingWrites)})){WAITL.splice(WAITL.indexOf(w),1);w.fn()}})}
+    WAITL.slice().forEach(function(w){if(w.priv===!!priv&&w.ids.every(function(k){return w.del?!D[k]:!!(D[k]&&D[k].metadata&&D[k].metadata.hasPendingWrites)})){WAITL.splice(WAITL.indexOf(w),1);w.fn()}})}
   function saveFoto(data){
     if(!db||!mineCol||!canWrite){uMsg("Da qui non puoi cambiare la foto.");return}
     uMsg(data?"Salvo…":"Tolgo la foto…");
@@ -2037,6 +2037,26 @@
   var CATDEF=[{id:"palestra",nome:"Palestra",col:"#34C759"},{id:"famiglia",nome:"Famiglia",col:"#AF52DE"},{id:"coppia",nome:"Coppia",col:"#FF2D55"},{id:"amici",nome:"Amici",col:"#FF9F0A"},{id:"salute",nome:"Salute",col:"#007AFF"},{id:"altro",nome:"Altro",col:"#8E8E93"}];
   var IMPID=/^imp_[a-z0-9]{4,24}$/;
   function toImp(snap){var m={};snap.docs.forEach(function(d){var x=d.data();if(x&&IMPID.test(d.id)&&DAYID.test(x.data||"")&&typeof x.titolo==="string")m[d.id]=x});return m}
+  /* gli impegni «Solo io» stanno in una raccolta a parte ("privati") che le regole di Firebase fanno leggere solo a te.
+     PRIV: true se le regole la permettono, false se non ci sono ancora (allora restano insieme agli altri, come prima), null se non si sa */
+  var impPub={},impPriv={},PRIV=null,privT=0,privBusy=false;
+  function impSolo(x){return !x.coppia&&!x.condiviso}
+  function impMerge(){impMe=Object.assign({},impPriv,impPub)}
+  function privOk(){if(PRIV!==null)return PRIV;try{return !!window.__fbUid&&localStorage.getItem("turni-privati")===window.__fbUid}catch(e){return false}}
+  function privSet(v){PRIV=v;try{if(v)localStorage.setItem("turni-privati",window.__fbUid||"");else localStorage.removeItem("turni-privati")}catch(e){}}
+  /* salva (o elimina, se o è null) un impegno nella raccolta giusta, togliendolo dall'altra se era lì */
+  function impWrite(id,o){var A=db.collection(mineCol),ok=privOk();if(!ok)return o?A.doc(id).set(o):A.doc(id).delete();
+    var B=db.collection("privati"),b=A.firestore.batch(),pr=o&&impSolo(o);
+    if(o)b.set((pr?B:A).doc(id),o);
+    if((!o||pr)&&impPub[id])b.delete(A.doc(id));
+    if((!o||!pr)&&impPriv[id])b.delete(B.doc(id));
+    return b.commit()}
+  /* quelli salvati prima, ancora leggibili dal partner: si spostano da soli */
+  function privMove(){if(PRIV!==true||privBusy||!loaded.me)return;var ids=Object.keys(impPub).filter(function(k){return impSolo(impPub[k])}).slice(0,100);if(!ids.length)return;
+    var A=db.collection(mineCol),B=db.collection("privati");privBusy=true;
+    A.firestore.runTransaction(function(t){return Promise.all(ids.map(function(k){return t.get(A.doc(k))})).then(function(L){
+      L.forEach(function(s){if(s.exists&&impSolo(s.data())){t.set(B.doc(s.id),s.data());t.delete(A.doc(s.id))}})})
+    }).then(function(){privBusy=false;if(ids.length===100)setTimeout(privMove,1500)},function(){privBusy=false})}
   function toCats(snap){var c=null;snap.docs.forEach(function(d){if(d.id==="categorie"){var x=d.data();if(x&&Array.isArray(x.list))c=x.list.filter(function(k){return k&&typeof k.id==="string"&&typeof k.nome==="string"&&/^#[0-9A-Fa-f]{6}$/.test(k.col||"")})}});return c}
   function cats(){return catsMe&&catsMe.length?catsMe:CATDEF}
   function catOf(id,mine){var l=mine===false?(catsOther&&catsOther.length?catsOther:CATDEF):cats();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return {id:"altro",nome:"Altro",col:"#8E8E93"}}
@@ -2338,9 +2358,9 @@
       if(!DAYID.test(F.data||"")){m.textContent="Scegli il giorno.";return}
       var o={titolo:F.titolo.slice(0,60),data:F.data,cat:F.cat,coppia:!!F.coppia};if(F.condiviso&&!F.coppia)o.condiviso=true;if(!F.allday&&TIME.test(F.start)){o.start=F.start;if(TIME.test(F.end)&&F.end!==F.start)o.end=F.end}if(F.nota.trim())o.nota=F.nota.trim().slice(0,80);
       var id=F.id||("imp_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-      m.textContent="Salvo…";catsSaveIf();dbSave([id],false,function(){return db.collection(mineCol).doc(id).set(o)},function(){impSel=F.data;var d0=addDays(today,-((today.getDay()+6)%7)),df=Math.floor((fromIso(F.data)-d0)/864e5);impWk=Math.floor(df/7);sheetClose();renderImp()},function(){m.textContent="Non sono riuscito a salvare. Riprova tra poco."});return}
+      m.textContent="Salvo…";catsSaveIf();dbSave([id],false,function(){return impWrite(id,o)},function(){impSel=F.data;var d0=addDays(today,-((today.getDay()+6)%7)),df=Math.floor((fromIso(F.data)-d0)/864e5);impWk=Math.floor(df/7);sheetClose();renderImp()},function(){m.textContent="Non sono riuscito a salvare. Riprova tra poco."},"",privOk()&&impSolo(o));return}
     if(e.target.closest("[data-idel]")){var b=e.target.closest("[data-idel]");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tocca di nuovo per eliminare";return}
-      dbSave([F.id],true,function(){return db.collection(mineCol).doc(F.id).delete()},function(){sheetClose();renderImp()},function(){document.getElementById("imsg").textContent="Non sono riuscito a eliminare."})}
+      dbSave([F.id],true,function(){return impWrite(F.id,null)},function(){sheetClose();renderImp()},function(){document.getElementById("imsg").textContent="Non sono riuscito a eliminare."},"",privOk()&&!impPub[F.id])}
   }
   document.addEventListener("transitionend",function(e){if(e.target.id==="ish"&&e.target.classList.contains("on")){cpPlace(e.target,true);icGlass(true)}});
 
@@ -2709,15 +2729,25 @@
     function sig(){return JSON.stringify(snapState())+loaded.me}
     var drawn=sig(),dT=0;
     function soon(){clearTimeout(dT);dT=setTimeout(function(){var n=sig();cacheSave();if(n===drawn)return;drawn=n;renderAll(false)},0)}
-    listen(mineCol,function(sn){mio(sn);dbEcho(sn)});
-    function mio(sn){if(metaOnly(sn,"me")){lgMigrate(sn);soon();rMore();return}if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.me=true;me=toMap(sn);offMe=toOff(sn);fotoMe=toFoto(sn);impMe=toImp(sn);catsMe=toCats(sn);LGme=toLuoghi(sn);NOT=toNotte(sn);PREF=toPref(sn);ROTD=toRot(sn);plSync();fLoad();lgMigrate(sn);if(!sn.metadata.fromCache)loaded.me=true;done();soon();rMore()}
+    /* dalla copia sul telefono: finché Firebase non risponde, i privati restano quelli dell'ultima volta */
+    Object.keys(impMe).forEach(function(k){(impSolo(impMe[k])?impPriv:impPub)[k]=impMe[k]});
+    listen(mineCol,function(sn){mio(sn);dbEcho(sn);privMove()});
+    var privV=false;
+    function privGo(){privT=Date.now();db.collection("privati").onSnapshot(MD,function(sn){
+        if(sn.metadata.fromCache&&!sn.docs.length&&!privV)return;
+        privV=true;impPriv=toImp(sn);impMerge();if(!sn.metadata.fromCache&&PRIV!==true)privSet(true);dbEcho(sn,true);privMove();soon()},
+      function(e){if(!e||e.code!=="permission-denied")return;privSet(false);impPriv={};impMerge();soon()})}
+    privGo();
+    /* regole appena aggiornate in Firebase: si riprova quando torni sulla pagina */
+    document.addEventListener("visibilitychange",function(){if(!document.hidden&&PRIV===false&&Date.now()-privT>30000)privGo()});
+    function mio(sn){if(metaOnly(sn,"me")){lgMigrate(sn);soon();rMore();return}if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.me=true;me=toMap(sn);offMe=toOff(sn);fotoMe=toFoto(sn);impPub=toImp(sn);impMerge();catsMe=toCats(sn);LGme=toLuoghi(sn);NOT=toNotte(sn);PREF=toPref(sn);ROTD=toRot(sn);plSync();fLoad();lgMigrate(sn);if(!sn.metadata.fromCache)loaded.me=true;done();soon();rMore()}
     listen(otherCol,function(sn){if(metaOnly(sn,"other"))return;if(sn.metadata.fromCache&&!sn.docs.length&&CACHE)return;seen.other=true;other=toMap(sn);offOther=toOff(sn);fotoOther=toFoto(sn);impOther=toImp(sn);catsOther=toCats(sn);LGot=toLuoghi(sn);plSync();if(!sn.metadata.fromCache)loaded.other=true;done();soon()});
   })();
 })();
 </script>
-<script src="glass.js?v=81"></script>
-<script src="tema.js?v=81"></script>
-<script src="tabbar.js?v=81"></script>
-<script src="tutorial.js?v=81"></script>
+<script src="glass.js?v=82"></script>
+<script src="tema.js?v=82"></script>
+<script src="tabbar.js?v=82"></script>
+<script src="tutorial.js?v=82"></script>
 
 </body></html>

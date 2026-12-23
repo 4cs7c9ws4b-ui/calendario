@@ -1,5 +1,6 @@
 /* Fa parlare l'app del calendario con Firebase.
-   L'app chiede "miei" (i tuoi dati) e "suoi" (quelli del partner). */
+   L'app chiede "miei" (i tuoi dati), "suoi" (quelli del partner)
+   e "privati" (gli impegni «Solo io», che le regole fanno leggere solo a te). */
 (function(){
   function vuota(){
     return {
@@ -78,6 +79,7 @@
         if(cosa === "db") return {
           collection: function(n){
             if(n === "miei") return FB.datiRef(ctx.uid);
+            if(n === "privati") return FB.userRef(ctx.uid).collection("privati");
             if(n === "suoi") return ctx.partner ? FB.datiRef(ctx.partner) : vuota();
             return vuota();
           }
