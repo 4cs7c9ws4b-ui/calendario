@@ -558,9 +558,32 @@ body:has(#lpm) .dlens{z-index:29}
 .wgrid.multi>.lgl{opacity:0!important}
 .wgrid.multi>.wd.on{background:var(--rg-bg)!important;box-shadow:var(--rg-sh)!important;color:var(--fg)!important;transform:none!important}
 .whint{display:block;margin-top:6px;font-size:12px;color:var(--mut)}
-.wdayh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 12px;font-size:15px}
-.wdayh b{font-weight:700}
-.wdayh span{font-size:12px;font-weight:700;color:var(--red);background:rgba(255,141,40,.12);padding:3px 9px;border-radius:999px}
+/* giorno che stai compilando: foglietto arancione come nel calendario e data grande */
+.wdayh{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:10px 16px 10px 10px;border-radius:26px;background:var(--card)}
+.wdt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:58px;height:58px;border-radius:18px;background:var(--red);color:#fff}
+.wdt small{font:700 11px/13px var(--font);text-transform:uppercase;letter-spacing:.04em}
+.wdt.n small{font-size:10px;letter-spacing:0}
+.wdt b{font:800 26px/28px var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wdayh p{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:3px}
+.wdayh p b{font:800 21px/25px var(--font);letter-spacing:-.02em;color:var(--fg);text-wrap:balance}
+.wdayh p span{font:600 14px/18px var(--font);color:var(--mut)}
+@media (max-width:374px){.wdayh{gap:11px;padding-right:12px}.wdt{width:52px;height:52px}.wdayh p b{font-size:18px;line-height:22px}.wdayh p span{font-size:13px}}
+@media (min-width:1000px){.wdayh p b{font-size:24px;line-height:28px}}
+/* telefoni bassi: titolo all'altezza del tasto del tema e spazi piu' stretti, cosi' Avanti resta in vista */
+@media (min-width:350px) and (max-width:999px) and (max-height:740px){
+  #addpage .ahead{margin-top:-42px}
+  #addpage .attl{padding:0 50px}
+  #addpage .attl h2{font-size:22px;line-height:31px}
+}
+@media (max-width:999px) and (max-height:740px){
+  #addpage .adots{margin:6px 0 4px}
+  .wdayh{margin-bottom:12px;padding:7px 14px 7px 7px;border-radius:22px}
+  .wdt{width:48px;height:48px;border-radius:15px}
+  .wdt b{font-size:22px;line-height:23px}
+  .wdayh p{gap:1px}
+  #abody .wmode{margin-bottom:12px}
+  #abody .wdur{margin-top:10px;margin-bottom:0}
+}
 .wsumm{padding:6px 16px!important}
 .wsrh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 8px;font-size:13px;color:var(--mut);font-weight:600}
 .wsrh b{font-size:20px;color:var(--fg);font-weight:800}

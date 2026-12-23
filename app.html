@@ -6,10 +6,10 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=76">
-<link rel="stylesheet" href="pillole.css?v=76">
-<link rel="stylesheet" href="tutorial.css?v=76">
-<link rel="stylesheet" href="desktop.css?v=76">
+<link rel="stylesheet" href="v20.css?v=77">
+<link rel="stylesheet" href="pillole.css?v=77">
+<link rel="stylesheet" href="tutorial.css?v=77">
+<link rel="stylesheet" href="desktop.css?v=77">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
 <div class="wrap">
@@ -99,9 +99,9 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=76"></script>
-<script defer src="fb.js?v=76"></script>
-<script defer src="app-shim.js?v=76"></script>
+<script defer src="config.js?v=77"></script>
+<script defer src="fb.js?v=77"></script>
+<script defer src="app-shim.js?v=77"></script>
 
 <script>
 (function(){
@@ -945,14 +945,17 @@
   }
   /* piu' giorni: stesso orario per tutti, oppure uno per uno */
   function wSameHtml(){return '<div class="wmode wsame" role="group" aria-label="Stesso orario?">'+[["1","Uguale per tutti"],["0","Giorno per giorno"]].map(function(o){var on=(o[0]==="1")===!!W.same;return '<button type="button" class="wmb'+(on?' on':'')+'" data-wsame="'+o[0]+'" aria-pressed="'+on+'">'+o[1]+'</button>'}).join("")+'</div>'}
-  function wDayHead(){return W.same&&!W.one?'<p class="wdayh"><b>'+W.days.length+' giorni</b><span>'+esc(W.days.length>7?wDaysTxt():"stesso orario")+'</span></p>'
-    :'<p class="wdayh"><b>'+esc(cap(longDate(fromIso(W.date))))+'</b><span>'+(W.one?'solo questo giorno':(W.i+1)+' di '+W.days.length)+'</span></p>'}
+  /* il giorno che stai compilando, ben in vista: foglietto arancione, data grande e a che punto sei */
+  function wDayHead(){var m=wMulti(),k=W.date,d=fromIso(k),same=m&&W.same&&!W.one,n=dayName(k),sub=[],t;
+    if(same){t=W.days.length+" giorni, tutti uguali";sub.push(cap(wDaysTxt()))}
+    else{t=cap(longDate(d));if(W.one)sub.push("Solo questo giorno");else if(m)sub.push("Giorno "+(W.i+1)+" di "+W.days.length);if(n==="Oggi"||n==="Domani")sub.push(n);if(HOL[k])sub.push(HOL[k])}
+    return '<div class="wdayh"><span class="wdt'+(same?" n":"")+'" aria-hidden="true"><small>'+(same?"giorni":GB[d.getDay()])+'</small><b>'+(same?W.days.length:d.getDate())+'</b></span><p><b>'+esc(t)+'</b>'+(sub.length?'<span>'+esc(sub.join(" · "))+'</span>':'')+'</p></div>'}
   function wStepHtml(){
     if(!dbOk&&!wOk())return '<div class="wcard"><p class="wnote">Sto collegando i turni… riprova tra un attimo.</p></div>';
     if(dbOk&&!canWrite)return '<div class="wcard"><p class="wnote">Puoi guardare i turni ma non modificarli. Chiedi a chi ti ha invitato di darti il ruolo di collaboratore.</p></div>';
     var s=W.step;
     if(s===0)return '<div class="wmode wview" role="group" aria-label="Settimana o mese">'+[["week","Settimana"],["mese","Mese"]].map(function(o){return '<button type="button" class="wmb'+(W.view===o[0]?' on':'')+'" data-wview="'+o[0]+'" aria-pressed="'+(W.view===o[0])+'">'+o[1]+'</button>'}).join("")+'</div><div class="wcard" id="wcalbox">'+wCalInner()+'</div><div class="wqk" id="wqk" role="group" aria-label="Scelta veloce">'+wQuick()+'</div><p class="winfo" id="winfo">'+wInfo()+'</p>';
-    var dh=(wMulti()&&(s===1||s===2))?(s===1&&!W.one&&(W.i===0||W.same)?wSameHtml():'')+'<div id="wdh">'+wDayHead()+'</div>':'';
+    var dh=(s===1||s===2)?(s===1&&wMulti()&&!W.one&&(W.i===0||W.same)?wSameHtml():'')+'<div id="wdh">'+wDayHead()+'</div>':'';
     if(s===1){if(!TIME.test(W.start))W.start="09:00";if(!TIME.test(W.end))W.end="17:00"}
     var cm=W.off?offK(W.off):"work",mode='<div class="wmode m4" role="group" aria-label="Lavori o sei libero?">'+[["work","Lavoro"],["libero","Libero"],["ferie","Ferie"],["malattia","Malattia"]].map(function(o){var on=o[0]===cm;return '<button type="button" class="wmb'+(o[0]!=="work"?' free '+o[0]:'')+(on?' on':'')+'" data-wmode="'+o[0]+'" aria-pressed="'+on+'">'+o[1]+'</button>'}).join("")+'</div>';
     if(s===1)return dh+mode+'<div id="wmbody">'+wModeBody()+'</div>';
@@ -2533,9 +2536,9 @@
   })();
 })();
 </script>
-<script src="glass.js?v=76"></script>
-<script src="tema.js?v=76"></script>
-<script src="tabbar.js?v=76"></script>
-<script src="tutorial.js?v=76"></script>
+<script src="glass.js?v=77"></script>
+<script src="tema.js?v=77"></script>
+<script src="tabbar.js?v=77"></script>
+<script src="tutorial.js?v=77"></script>
 
 </body></html>
