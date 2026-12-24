@@ -6,10 +6,10 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=88">
-<link rel="stylesheet" href="pillole.css?v=88">
-<link rel="stylesheet" href="tutorial.css?v=88">
-<link rel="stylesheet" href="desktop.css?v=88">
+<link rel="stylesheet" href="v20.css?v=89">
+<link rel="stylesheet" href="pillole.css?v=89">
+<link rel="stylesheet" href="tutorial.css?v=89">
+<link rel="stylesheet" href="desktop.css?v=89">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
 <div class="wrap">
@@ -31,8 +31,8 @@
       <div class="dow" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
       <div class="grid" id="grid"></div>
       <div class="imleg mleg">
-        <span><i class="wb" style="background:var(--cyan)"></i>Mattina</span>
-        <span><i class="wb" style="background:var(--vio)"></i>Pomeriggio</span>
+        <span class="lgm"><i class="wb" style="background:var(--cyan)"></i>Mattina</span>
+        <span class="lgm"><i class="wb" style="background:var(--vio)"></i>Pomeriggio</span>
         <span><i class="wb" style="background:var(--mint)"></i>Libero</span>
         <span class="lgx" data-k="ferie" hidden><i class="wb" style="background:var(--fer)"></i>Ferie</span>
         <span class="lgx" data-k="malattia" hidden><i class="wb" style="background:var(--mal)"></i>Malattia</span>
@@ -94,9 +94,9 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=88"></script>
-<script defer src="fb.js?v=88"></script>
-<script defer src="app-shim.js?v=88"></script>
+<script defer src="config.js?v=89"></script>
+<script defer src="fb.js?v=89"></script>
+<script defer src="app-shim.js?v=89"></script>
 
 <script>
 (function(){
@@ -386,7 +386,7 @@
       if(a&&!hid(a))tot+=hours(a);
       var cls="wrow"+(k===iso(today)?" today":"")+(HOL[k]?" fest":"")+(k===selected?" sel":"")+(hid(a)?" hid":"");
       rows+='<button class="'+cls+'" data-date="'+k+'"><span class="d">'+GB[d.getDay()]+'<b>'+d.getDate()+'</b>'+(HOL[k]?'<i>festa</i>':'')+'</span>'
-        +(a?'<span class="chip '+kind(k,a)+'">'+range(a)+' · '+fmtH(hours(a))+(q?'<span class="wplb" style="--pc:'+q.c+'">'+esc(q.n)+'</span>':'')+'</span>':'<span class="chip none'+(offMe[k]?' free off'+offC(offMe[k]):(wm[weekKey(k)]?' free':''))+'">'+offLbl(offMe[k])+'</span>')+'</button>';
+        +(a?'<span class="chip '+kind(k,a)+'"'+(TINTE?' style="--k:'+tCol(a)+'"':'')+'>'+range(a)+' · '+fmtH(hours(a))+(q?'<span class="wplb" style="--pc:'+q.c+'">'+esc(q.n)+'</span>':'')+'</span>':'<span class="chip none'+(offMe[k]?' free off'+offC(offMe[k]):(wm[weekKey(k)]?' free':''))+'">'+offLbl(offMe[k])+'</span>')+'</button>';
     }
     var end=addDays(mon,6);
     $("#week").innerHTML='<div class="head-row"><h2><span class="wt">Settimana '+mon.getDate()+' – '+end.getDate()+' '+MESI[end.getMonth()].slice(0,3)+'</span></h2><span class="total" aria-label="Ore della settimana"><span class="wt">'+fmtH(tot)+'</span></span>'+perB("sett","Settimana")+'</div><div class="weekrows"><span class="selbar"></span>'+rows+'</div>';
@@ -396,13 +396,13 @@
   function buildCal(gridSel,titleSel,both){
     var title=cap(MESI[cur.m])+" "+cur.y;
     $(titleSel).textContent=title;
-    var first=new Date(cur.y,cur.m,1),lead=(first.getDay()+6)%7,days=new Date(cur.y,cur.m+1,0).getDate(),h="",t=iso(today),lgx={};
+    var first=new Date(cur.y,cur.m,1),lead=(first.getDay()+6)%7,days=new Date(cur.y,cur.m+1,0).getDate(),h="",t=iso(today),lgx={},U={};
     for(var i=0;i<lead;i++)h+='<span class="cell blank"></span>';
     /* come nel mese degli impegni: numero pieno, domeniche e festivi arancioni, trattini colorati sotto */
     for(var n=1;n<=days;n++){
       var d=new Date(cur.y,cur.m,n),k=iso(d),a=me[k],b=other[k],mk="",fb=both&&freeBoth(k);
       if(both){if(a)mk+='<i class="me"></i>';if(b)mk+='<i class="pt"></i>'}
-      else if(a){if(!hid(a))mk+='<i class="'+(TIME.test(a.start)&&mins(a.start)>=720?"p":"m")+'"></i>'}
+      else if(a){if(!hid(a)){var z=TINTE&&tDi(a);if(TINTE)U[z?z.id:"~"]=1;mk+='<i class="'+(TIME.test(a.start)&&mins(a.start)>=720?"p":"m")+(TINTE&&!z?" x":"")+'"'+(TINTE?' style="'+(z?"background":"--c")+':'+tCol(a)+'"':'')+'></i>'}}
       else if(offMe[k]&&offK(offMe[k])!=="libero")mk+='<i class="'+(offK(offMe[k])==="ferie"?"fe":"ma")+'"></i>';
       else if(offMe[k]||(!HOL[k]&&wm[weekKey(k)]))mk+='<i class="f"></i>';
       if(!both&&offMe[k]&&offK(offMe[k])!=="libero")lgx[offK(offMe[k])]=1;
@@ -411,9 +411,14 @@
     }
     var G=$(gridSel),gl=G.querySelector(".iwglass");G.innerHTML=h;G.insertBefore(gl||document.createElement("i"),G.firstChild).className="iwglass";G.firstChild.setAttribute("aria-hidden","true");
     var tt=G.parentNode&&G.parentNode.querySelector(".todaytag");if(tt)tt.hidden=(cur.y===today.getFullYear()&&cur.m===today.getMonth());
+    if(!both)mLeg(G.parentNode.querySelector(".mleg"),U);
     if(!both&&G.parentNode)G.parentNode.querySelectorAll(".lgx").forEach(function(x){x.hidden=!lgx[x.dataset.k]});
     focusGrid(G);sideSoon();
   }
+  /* la legenda del mese: con i tuoi colori, al posto di Mattina e Pomeriggio ci sono i turni di quel mese */
+  function mLeg(el,U){var h=!TINTE?"":FAV.filter(function(f){return U[f.id]}).map(function(f){return '<span class="lgt"><i class="wb" style="background:'+fCol(f)+'"></i>'+esc(f.nome)+'</span>'}).join("")+(U["~"]?'<span class="lgt"><i class="wb x" style="--c:var(--mut)"></i>Altro orario</span>':'');
+    el.querySelectorAll(".lgm").forEach(function(x){x.hidden=TINTE});if((el.__t||"")===h)return;el.__t=h;
+    el.querySelectorAll(".lgt").forEach(function(x){x.remove()});el.insertAdjacentHTML("afterbegin",h)}
 
 
   function renderStats(){
@@ -444,7 +449,7 @@
   function repRows(R){var f=REP.f,t0=iso(today);
     return R.L.filter(function(r){return f==="tutti"||(f==="dom"?r.t==="lav"&&r.dom&&!r.hol:f==="fest"?r.t==="lav"&&!!r.hol:f==="not"?r.t==="lav"&&r.n>0:r.t===f)}).map(function(r){
       var c,ti,sub=[],h;
-      if(r.t==="lav"){var a=r.a,q=pc(a);c=workCol(a);ti=range(a);if(f==="not")sub.push("su "+fmtH(r.h)+" di turno");else sub.push(Number(a.pausa)?"pausa "+fmtH(Number(a.pausa)):"senza pausa");if(q)sub.push(esc(q.n));h=fmtH(f==="not"?r.n:r.h)}
+      if(r.t==="lav"){var a=r.a,q=pc(a);c=tCol(a);ti=range(a);if(f==="not")sub.push("su "+fmtH(r.h)+" di turno");else sub.push(Number(a.pausa)?"pausa "+fmtH(Number(a.pausa)):"senza pausa");if(q)sub.push(esc(q.n));h=fmtH(f==="not"?r.n:r.h)}
       else if(r.t==="lib"){c="var(--mint)";ti="Libero";h="0 h"}
       else if(r.t==="fer"){c="var(--fer)";ti="Ferie";h="0 h"}
       else if(r.t==="mal"){c="var(--mal)";ti="Malattia";h="0 h"}
@@ -579,7 +584,7 @@
   }
   function renderTday(){var el=$("#tday");if(!el)return;var k=selected,d=fromIso(k),n=dayName(k),t=n==="Oggi"||n==="Domani"?n+", "+GIORNI[d.getDay()]+" "+d.getDate():cap(GIORNI[d.getDay()])+" "+d.getDate()+" "+MESI[d.getMonth()];
     var s=me[k],q=pc(s),row;
-    if(s&&TIME.test(s.start))row='<div class="irow iwrk'+(hid(s)?" hid":"")+'"><span class="itime"><b>'+esc(s.start)+'</b><small>'+esc(s.end)+'</small></span><i class="ibar" style="background:'+(mins(s.start)>=720?"var(--vio)":"var(--cyan)")+'"></i><span class="itxt"><b>Turno</b><small>'+fmtH(hours(s))+(HOL[k]?' · '+esc(HOL[k]):'')+'</small></span>'+(q?'<span class="itag" style="color:'+q.c+';'+glassOf(q.c)+'">'+esc(q.n)+'</span>':'')+'</div>';
+    if(s&&TIME.test(s.start))row='<div class="irow iwrk'+(hid(s)?" hid":"")+'"><span class="itime"><b>'+esc(s.start)+'</b><small>'+esc(s.end)+'</small></span><i class="ibar" style="background:'+tCol(s)+'"></i><span class="itxt"><b>'+esc((TINTE&&tDi(s)||{nome:"Turno"}).nome)+'</b><small>'+fmtH(hours(s))+(HOL[k]?' · '+esc(HOL[k]):'')+'</small></span>'+(q?'<span class="itag" style="color:'+q.c+';'+glassOf(q.c)+'">'+esc(q.n)+'</span>':'')+'</div>';
     else row=workRow(k);
     el.innerHTML='<div class="head-row"><h2>'+esc(t)+'</h2></div><div class="irows">'+row+'</div>'}
   /* ogni pagina si disegna solo quando si vede; le altre si aggiornano appena le apri */
@@ -805,7 +810,7 @@
   var PLOLD={cavana:{n:"Cavana",c:"#FF8A3D"},viale:{n:"Viale",c:"#4C7DFF"},torri:{n:"Torri",c:"#E64CD8"}},PL={},LGme=null,LGot=null,SPENTI={},lgMig=false;
   function toLuoghi(M){var x=M.luoghi;return x?{list:(Array.isArray(x.list)?x.list:[]).filter(function(k){return k&&typeof k.id==="string"&&typeof k.nome==="string"&&k.nome&&/^#[0-9A-Fa-f]{6}$/.test(k.col||"")}).slice(0,30),spenti:Array.isArray(x.spenti)?x.spenti.filter(function(v){return typeof v==="string"}):[]}:null}
   function plSync(){var m={};[other,me].forEach(function(src){Object.keys(src).forEach(function(k){var l=src[k]&&src[k].luogo;if(l&&PLOLD[l])m[l]=PLOLD[l]})});
-    [LGot,LGme].forEach(function(g){if(g)g.list.forEach(function(k){m[k.id]={n:k.nome,c:k.col}})});PL=m;SPENTI={};if(LGme)LGme.spenti.forEach(function(v){if(PL[v])SPENTI[v]=1})}
+    [LGot,LGme].forEach(function(g){if(g)g.list.forEach(function(k){m[k.id]={n:k.nome,c:k.col}})});PL=m;TD={};SPENTI={};if(LGme)LGme.spenti.forEach(function(v){if(PL[v])SPENTI[v]=1})}
   function myPl(){if(LGme)return LGme.list;var u={};Object.keys(me).forEach(function(k){var l=me[k]&&me[k].luogo;if(l&&PLOLD[l])u[l]=1});return Object.keys(PLOLD).filter(function(k){return u[k]}).map(function(k){return {id:k,nome:PLOLD[k].n,col:PLOLD[k].c}})}
   function hid(x){return !!(x&&x.luogo&&SPENTI[x.luogo])}
   function lgDoc(l,sp){return {list:l.map(function(k){return {id:k.id,nome:k.nome,col:k.col}}),spenti:sp}}
@@ -915,8 +920,20 @@
      se ne cambi uno a mano il segno sparisce e la rotazione non lo tocca piu' */
   var FAV=[],EZ="cubic-bezier(.22,1,.36,1)",PREF=null,ROTD={},RS=null,rExt=false,
     FSP=[{id:"libero",nome:"Libero",off:"libero",let:"L"},{id:"ferie",nome:"Ferie",off:"ferie",let:"Fe"},{id:"malattia",nome:"Malattia",off:"malattia",let:"Ma"},{id:"togli",nome:"Togli",let:"×"}];
+  /* il colore di un turno (c) si sceglie nella sua scheda. Finche' non ne scegli nessuno e' tutto come sempre: giallo la mattina, blu dal pomeriggio.
+     Le tinte sono in v20.css: --t-… il colore, --u-… la lettera che ci sta sopra */
+  var TC={limone:"Limone",ambra:"Ambra",marrone:"Marrone",rosa:"Rosa",viola:"Viola",notte:"Notte",blu:"Blu",celeste:"Celeste",petrolio:"Petrolio",grafite:"Grafite"},TINTE=false,TD={};
+  function tK(f){return f.c||(mins(f.s)>=720?"blu":"ambra")}
+  function tSt(k){return "var(--t-"+k+");--ft:var(--u-"+k+")"}
+  /* di quale turno e' un giorno salvato: stesso orario, anche quello di prima se poi l'hai cambiato (v). Se ce n'e' piu' di uno, conta anche dove lavori e la pausa */
+  function tDi(x){var q=x.start+"-"+x.end,l=PL[x.luogo]?x.luogo:"",p=Number(x.pausa)||0,k=q+"|"+l+"|"+p,F;if(k in TD)return TD[k];
+    F=FAV.filter(function(f){return f.s+"-"+f.e===q});if(!F.length)F=FAV.filter(function(f){return f.v&&f.v.indexOf(q)>=0});
+    [function(f){return (PL[f.l]?f.l:"")===l},function(f){return (Number(f.p)||0)===p}].forEach(function(t){var G=F.filter(t);if(G.length)F=G});
+    return TD[k]=F[0]||null}
+  function tCol(x){var f=TINTE&&tDi(x);return f&&f.c?"var(--t-"+f.c+")":workCol(x)}
   function toPref(M){var x=M.preferiti,o=x&&x.rot;if(!x)return null;
-    return {list:(Array.isArray(x.list)?x.list:[]).filter(function(f){return f&&typeof f.id==="string"&&/^[\w-]{1,40}$/.test(f.id)&&!FSP.some(function(z){return z.id===f.id})&&typeof f.nome==="string"&&f.nome&&TIME.test(f.s||"")&&TIME.test(f.e||"")}).slice(0,20).map(function(f){return {id:f.id,nome:f.nome.slice(0,16),s:f.s,e:f.e,p:String(Number(f.p)||0),l:typeof f.l==="string"?f.l:""}}),
+    return {list:(Array.isArray(x.list)?x.list:[]).filter(function(f){return f&&typeof f.id==="string"&&/^[\w-]{1,40}$/.test(f.id)&&!FSP.some(function(z){return z.id===f.id})&&typeof f.nome==="string"&&f.nome&&TIME.test(f.s||"")&&TIME.test(f.e||"")}).slice(0,20).map(function(f){return {id:f.id,nome:f.nome.slice(0,16),s:f.s,e:f.e,p:String(Number(f.p)||0),l:typeof f.l==="string"?f.l:"",
+        c:typeof f.c==="string"&&Object.prototype.hasOwnProperty.call(TC,f.c)?f.c:"",v:(Array.isArray(f.v)?f.v:[]).filter(function(q){return typeof q==="string"&&/^\d\d:\d\d-\d\d:\d\d$/.test(q)}).slice(0,6)}}),
       rot:o&&Array.isArray(o.seq)&&DAYID.test(o.from||"")&&DAYID.test(o.fino||"")?{seq:o.seq.filter(function(v){return typeof v==="string"}).slice(0,28),from:o.from,dur:o.dur==="3"||o.dur==="x"?o.dur:"1",fino:o.fino}:null}}
   /* la prima volta propone i turni che fai piu' spesso; a chi e' nuovo, due esempi da cambiare */
   function fGuess(){var lo=iso(addDays(today,-90)),N={},T={},o=[],ids,tot=0,
@@ -930,10 +947,10 @@
     /* chi ha appena iniziato ha usato un turno solo: l'altro esempio resta */
     if(o.length===1&&tot<15)ES.forEach(function(f){if(f.nome!==o[0].nome&&o.length<2)o.push(f)});
     return o.sort(function(a,b){return mins(a.s)-mins(b.s)})}
-  function fLoad(){var v=FAV,r=PREF&&PREF.rot,u={};FAV=PREF?PREF.list:fGuess();RS=r&&(r.dur==="x"||r.fino>=iso(today))?r:null;
+  function fLoad(){var v=FAV,r=PREF&&PREF.rot,u={};FAV=PREF?PREF.list:fGuess();TD={};TINTE=FAV.some(function(f){return f.c});document.documentElement.classList.toggle("tinte",TINTE);RS=r&&(r.dur==="x"||r.fino>=iso(today))?r:null;
     /* mentre colori, un turno gia' usato resta anche se nel frattempo l'elenco e' cambiato */
     if(W&&!W.saved){[W.b].concat(Object.keys(W.fav).map(function(k){return W.fav[k]})).forEach(function(id){u[id.split("~")[0]]=1});v.forEach(function(f){if(u[f.id]&&!fGet(f.id))W.tmp.push(f)})}}
-  function fDoc(l,r){return {list:l.map(function(f){return {id:f.id,nome:f.nome,s:f.s,e:f.e,p:f.p,l:f.l||""}}),rot:r||null}}
+  function fDoc(l,r){return {list:l.map(function(f){var o={id:f.id,nome:f.nome,s:f.s,e:f.e,p:f.p,l:f.l||""};if(f.c)o.c=f.c;if(f.v&&f.v.length)o.v=f.v;return o}),rot:r||null}}
   /* salva l'elenco; la rotazione attiva resta com'e' */
   function fStore(l){dbSave([["miei","preferiti",fDoc(l,RS)]],"L’elenco dei turni non è stato salvato")}
   /* i turni da colorare: i tuoi, quelli usati solo adesso (tmp) e i giorni senza lavoro */
@@ -949,9 +966,11 @@
   function cId(id){var f=fGet(id);if(!f||f.off||id==="togli")return id;var l=fDove(f);return l===(PL[f.l]?f.l:"")?id:id+"~"+l}
   /* i luoghi scelti restano su questo telefono: la prossima volta ogni turno riparte dal suo */
   function dove(v){var k="turni-dove-"+chi();try{if(v)localStorage.setItem(k,JSON.stringify(v));else{var o=JSON.parse(localStorage.getItem(k)||"{}");return o&&typeof o==="object"?o:{}}}catch(e){}return {}}
-  function fCol(f){return f.id==="libero"?"var(--mint)":f.id==="ferie"?"var(--fer)":f.id==="malattia"?"var(--mal)":f.id==="togli"?"var(--mut)":mins(f.s)>=720?"var(--vio)":"var(--cyan)"}
+  function fCol(f){return f.id==="libero"?"var(--mint)":f.id==="ferie"?"var(--fer)":f.id==="malattia"?"var(--mal)":f.id==="togli"?"var(--mut)":f.c?"var(--t-"+f.c+")":mins(f.s)>=720?"var(--vio)":"var(--cyan)"}
   /* la sigla sul giorno: una lettera; se c'e' gia', con il numero o la seconda lettera ("Mattina 2" = M2) */
-  function fLets(){var u={L:1,Fe:1,Ma:1},m={};fWork().forEach(function(f){var a=f.nome.charAt(0).toUpperCase(),n=/(\d)\s*$/.exec(f.nome),c=[a,n?a+n[1]:"",a+f.nome.charAt(1).toLowerCase(),a+"2",a+"3",a+"4",a+"5"].filter(function(x){return x&&!u[x]})[0]||a;u[c]=1;m[f.id]=c});
+  /* le lettere di un nome: anche una faccina vale per una */
+  function fLett(s){return Array.from(s.trim())}
+  function fLets(){var u={L:1,Fe:1,Ma:1},m={};fWork().forEach(function(f){var q=fLett(f.nome),a=(q[0]||"").toUpperCase(),n=/(\d)\s*$/.exec(f.nome),c=[a,n?a+n[1]:"",a+(q[1]||"").toLowerCase(),a+"2",a+"3",a+"4",a+"5"].filter(function(x){return x&&!u[x]})[0]||a;u[c]=1;m[f.id]=c});
     FSP.forEach(function(f){m[f.id]=f.let});return function(f){return m[f.base||f.id]}}
   function hShort(t){var x=t.split(":");return Number(x[0])+(x[1]==="00"?"":":"+x[1])}
   function fSub(f){return f.s+" – "+f.e+(PL[f.l]?'<s style="background:'+PL[f.l].c+'"></s>':"")}
@@ -1069,7 +1088,11 @@
     s.setProperty("--fc",on.style.getPropertyValue("--fc"));s.width=on.offsetWidth+"px";s.height=on.offsetHeight+"px";s.transform="translate("+on.offsetLeft+"px,"+on.offsetTop+"px)";s.opacity="1";
     if(s.transition){r.offsetWidth;s.transition=""}})}
   function cPen(id,quiet){var f=fGet(id);if(!f)return;if(f.base){W.lo[f.base]=f.l;id=f.base}W.b=id;wMsg("");cTocco();if(!quiet)buzz()}
-  function cDrawPens(){var b=document.getElementById("cpens");if(!b)return;var h=cPens();if(b.__h===h)return;var o=b.querySelector(".pns"),x=o?o.scrollLeft:0;b.__h=h;b.innerHTML=h;b.querySelector(".pns").scrollLeft=x;cRing(true)}
+  function cDrawPens(){var b=document.getElementById("cpens");if(!b)return;var h=cPens();if(b.__h===h)return;var o=b.querySelector(".pns"),x=o?o.scrollLeft:0,C={},N=[];
+    b.querySelectorAll("[data-pn]").forEach(function(t){C[t.dataset.pn]=t.style.getPropertyValue("--fc")});b.__h=h;b.innerHTML=h;
+    /* il tasto che ha cambiato colore riparte da quello di prima e ci arriva sfumando */
+    b.querySelectorAll("[data-pn]").forEach(function(t){var v=C[t.dataset.pn],n=t.style.getPropertyValue("--fc");if(v&&v!==n){N.push([t,n]);t.style.setProperty("--fc",v)}});
+    b.querySelector(".pns").scrollLeft=x;cRing(true);if(N.length){N.forEach(function(q){q[0].style.setProperty("--fc",q[1])});cRing(false)}}
   /* un giorno: numero, sigla del turno e, se e' gia' salvato, il puntino */
   function cCell(d){var k=iso(d);return '<button type="button" class="wd'+(HOL[k]?" fest":d.getDay()===0?" dom":"")+(k===iso(today)?" today":"")+'" data-wd="'+k+'"><i>'+d.getDate()+'</i><b></b></button>'}
   function cInner(){var f=new Date(W.vy,W.vm,1),i,h,n=new Date(W.vy,W.vm+1,0).getDate();
@@ -1079,12 +1102,12 @@
     for(i=(f.getDay()+6)%7;i>0;i--)h+='<span></span>';for(i=1;i<=n;i++)h+=cCell(new Date(W.vy,W.vm,i));return h+'</div>'}
   /* solo il calendario vero: ai lati ci sono i mesi vicini e il vetro della barra ne tiene delle copie */
   function wGrid(){var b=document.getElementById("wcalbox");return b&&b.querySelector(":scope>.wgrid:not(.wghost)")}
-  function cSalvo(k){var o=offMe[k];return me[k]?(mins(me[k].start||"00:00")>=720?"var(--vio)":"var(--cyan)"):o?{libero:"var(--mint)",ferie:"var(--fer)",malattia:"var(--mal)"}[offK(o)]:""}
+  function cSalvo(k){var o=offMe[k];return me[k]?tCol(me[k]):o?{libero:"var(--mint)",ferie:"var(--fer)",malattia:"var(--mal)"}[offK(o)]:""}
   /* colora le caselle secondo la bozza; le lettere chiare sono i giorni che lo schema aggiunge */
   function cPaintAll(g,onda){if(!g)return;var L=fLets(),P=W.pl,n=0,piu=myPl().length>1;[].forEach.call(g.querySelectorAll(".wd"),function(b){
       var k=b.dataset.wd,id=W.fav[k],pv=!id&&P?P.next[k]:"",f=(id||pv)&&fGet(id||pv),s=cSalvo(k),c=b.classList,via=id==="togli",x=b.lastChild,t=f?L(f):"",lu=piu&&f&&!f.off&&!via?PL[f.l]:null;
       if(onda&&pv&&!c.contains("pv"))b.style.setProperty("--i",Math.min(n++,30));else if(!pv)b.style.removeProperty("--i");
-      c.toggle("fv",!!id&&!via);c.toggle("pv",!!pv);c.toggle("via",via);c.toggle("has",!!s&&!id&&!pv);
+      c.toggle("fv",!!id&&!via);c.toggle("pv",!!pv);c.toggle("via",via);c.toggle("has",!!s&&!id&&!pv);c.toggle("tu",!!f&&!f.off&&!via);
       if(f)b.style.setProperty("--fc",fCol(f));if(s)b.style.setProperty("--sc",s);else b.style.removeProperty("--sc");
       /* con piu' luoghi, il pallino nell'angolo dice dove */
       c.toggle("lu1",!!lu);if(lu)b.style.setProperty("--lc",lu.c);
@@ -1176,7 +1199,7 @@
     if(RS&&RS.seq.length&&RS.seq.every(fGet))o.push({k:"rot",n:RS.seq.length,S:RS.seq,fino:RS.dur==="x"?null:RS.fino,nome:""});return o}
   function cAtt(){if(!puoi()||W.cam||fDraft().length)return "";var L=fLets(),piu=myPl().length>1;
     return cAttivi().map(function(a){var q="",i,j,oggi=a.k==="rip"?wdOf(iso(today)):RS.from<=iso(today)?gg(RS.from,iso(today))%a.n:-1;
-      for(i=0;i<a.n;i++){var g=a.S[i],c="",l="",u=null;if(a.k==="rip"){if(g){c=g.off?"var(--mint)":mins(g.s)>=720?"var(--vio)":"var(--cyan)";var f=g.off?null:fWork().filter(function(x){return x.s===g.s&&x.e===g.e})[0];l=g.off?"L":f?L(f):hShort(g.s);u=g.off?null:PL[g.l]}}else{var r=fGet(g);c=fCol(r);l=L(r);u=PL[r.l]}if(!piu)u=null;
+      for(i=0;i<a.n;i++){var g=a.S[i],c="",l="",u=null;if(a.k==="rip"){if(g){c=g.off?"var(--mint)":tCol({start:g.s,end:g.e,pausa:g.p,luogo:g.l});var f=g.off?null:fWork().filter(function(x){return x.s===g.s&&x.e===g.e})[0];l=g.off?"L":f?L(f):hShort(g.s);u=g.off?null:PL[g.l]}}else{var r=fGet(g);c=fCol(r);l=L(r);u=PL[r.l]}if(!piu)u=null;
         q+='<span class="'+(c?"f":"")+(i===oggi?" ora":"")+(u?" lu1":"")+'"'+(c?' style="--fc:'+c+(u?";--lc:"+u.c:"")+'"':'')+'><small>'+(a.n%7===0&&a.k==="rip"?["L","M","M","G","V","S","D"][i]:i+1)+'</small><b>'+esc(l||"")+'</b></span>'}
       var via=W.ferma===a.k,n=via?cFuturi(a.k).length:0;
       return '<div class="wcard catt" data-att="'+a.k+'"><div class="cah"><i>'+GIRO+'</i><p><b>Si ripete '+ogniTxt(a.n)+'</b><span>'+(via?(n>1?"Tolgo i prossimi "+n+" giorni. Oggi e il passato restano.":"Oggi e il passato restano come sono."):(a.nome?a.nome+", ":"")+(a.fino?"fino al "+shortDay(a.fino):a.nome?"finché non la fermi":"Finché non la fermi"))+'</span></p></div><div class="cas">'+q+'</div><div class="cab">'
@@ -1194,35 +1217,76 @@
 
   /* ---------- foglio per creare e cambiare i turni ---------- */
   var FE=null;
-  function fList(){return '<p class="ut">I tuoi turni</p><p class="isub">'+(FAV.length?'Tocca un turno per cambiare nome e orario.':'Crea i turni che fai più spesso: poi li colori con un tocco.')+'</p><div class="iclist">'+FAV.map(function(f){return '<button type="button" class="fvr" data-fe="'+f.id+'" style="--fc:'+fCol(f)+'"><i></i><span><b>'+esc(f.nome)+'</b><small>'+fSub(f)+(PL[f.l]?esc(PL[f.l].n):'')+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>'}).join("")+'</div><button type="button" class="ichip add wide" data-fe="new">+ Nuovo turno</button>'}
+  /* i colori gia' presi dagli altri turni: colore -> i loro id */
+  function fPresi(no){var u={};FAV.forEach(function(f){if(f.id!==no)(u[tK(f)]=u[tK(f)]||[]).push(f.id)});return u}
+  /* un colore ancora libero, adatto all'ora in cui cominci: rosa all'alba, giallo la mattina, blu il pomeriggio, viola la sera, blu scuro la notte */
+  function fTinta(s,u){var h=mins(s)/60,P=((h<4?"notte grafite viola":h<6.5?"rosa limone marrone":h<8.5?"ambra limone rosa":h<10?"celeste limone ambra":h<12?"petrolio celeste limone":h<15.5?"blu petrolio celeste":h<20?"viola blu rosa":"notte grafite viola")
+      +" ambra blu rosa petrolio viola limone notte celeste marrone grafite").split(" "),N=function(k){return (u[k]||[]).length},m=Math.min.apply(null,P.map(N));return P.filter(function(k){return N(k)===m})[0]}
+  /* un colore a ognuno: chi ne ha gia' uno scelto e solo suo lo tiene, gli altri prendono il primo libero */
+  function fOgnuno(){var u={},r={};FAV.forEach(function(f){if(f.c&&!u[f.c]){u[f.c]=[f.id];r[f.id]=f.c}});
+    return FAV.map(function(f){var c=r[f.id]||fTinta(f.s,u);if(!r[f.id])(u[c]=u[c]||[]).push(f.id);return Object.assign({},f,{c:c})})}
+  function fDoppi(){var n=Object.keys(fPresi()).length;return n<Math.min(FAV.length,10)}
+  function fTasti(){return '<button type="button" class="ichip add wide" data-fe="new">+ Nuovo turno</button>'
+    +(fDoppi()?'<button type="button" class="ichip add wide" data-fogn="1"><span class="f3" aria-hidden="true"><i style="background:var(--t-rosa)"></i><i style="background:var(--t-blu)"></i><i style="background:var(--t-ambra)"></i></span>Un colore a ognuno</button>':'')
+    +(TINTE?'<button type="button" class="fvno" data-fogn="0">Togli i colori</button>':'')}
+  /* le barrette cambiano una dopo l'altra, senza ridisegnare l'elenco */
+  function fSfuma(sh){var B=sh.querySelector(".fvb"),h=B.offsetHeight;
+    sh.querySelectorAll(".fvr").forEach(function(r,i){var f=fGet(r.dataset.fe),b=r.firstChild,c=f&&fCol(f);if(!f||r.style.getPropertyValue("--fc")===c)return;
+      b.style.transitionDelay=i*50+"ms";r.style.setProperty("--fc",c);if(b.animate&&!REDUCED)b.animate([{scale:"1"},{scale:"1.8 1.1",offset:.4},{scale:"1"}],{duration:560,delay:i*50,easing:EZ})});
+    B.innerHTML=fTasti();if(REDUCED||!B.animate)return;if(h!==B.offsetHeight)B.animate([{height:h+"px"},{height:B.offsetHeight+"px"}],{duration:460,easing:EZ});
+    [].forEach.call(B.children,function(b,i){b.animate([{opacity:0,transform:"translateY(7px)"},{opacity:1,transform:"none"}],{duration:460,delay:i*60,easing:EZ,fill:"backwards"})})}
+  /* la riga dei colori: il bordo scivola su quello scelto, la lettera dice quale turno ha gia' quel colore */
+  function fTinte(){var K=Object.keys(TC),on=tK(FE),u=TINTE?fPresi(FE.id):{},L=fLets();
+    return '<p class="fvl fvlc"><span>Colore</span><span id="fcn">'+TC[on]+'</span></p><div class="fcol" id="fcol" role="group" aria-label="Colore del turno" style="'+fBordo(on)+'"><i class="fcr" aria-hidden="true"></i>'
+      +K.map(function(k){var n=(u[k]||[]).length,l=(u[k]||[]).map(function(i){return L({id:i})}).join("");if(fLett(l).length>2)l=fLett(l)[0]+"+"+(n-1);
+        return '<button type="button" data-fc="'+k+'"'+(k===on?' class="on"':'')+' aria-label="'+TC[k]+(n?", già usato":"")+'" aria-pressed="'+(k===on)+'" style="--fc:'+tSt(k)+'"><i>'+esc(l)+'</i></button>'}).join("")+'</div><p class="fcs" id="fcs" role="status">'+esc(fNota())+'</p>'}
+  function fBordo(k){var i=Object.keys(TC).indexOf(k);return "--fc:var(--t-"+k+");--i:"+i+";--c:"+i%5+";--r:"+(i>4?1:0)}
+  function fNota(){var N=TINTE?FAV.filter(function(f){return f.id!==FE.id}):[],S=N.filter(function(f){return tK(f)===tK(FE)}).map(function(f){return f.nome});
+    return S.length===1?"Questo ce l’ha già "+S[0]+".":S.length===2?"Questo ce l’hanno già "+S[0]+" e "+S[1]+".":S.length?"Questo ce l’hanno già altri "+S.length+" turni.":N.length?"La lettera dice chi ha già quel colore.":"Lo ritrovi sul tasto e nel calendario."}
+  /* cambia solo quello che serve. Se il colore non l'hai scelto tu, segue l'ora di inizio */
+  function fTocca(){var b=document.getElementById("fcol"),q=document.getElementById("fvq"),k=tK(FE);if(!b||b.querySelector(".on").dataset.fc===k)return;b.style.cssText=fBordo(k);
+    b.querySelectorAll("button").forEach(function(x){var on=x.dataset.fc===k;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
+    putTxt(document.getElementById("fcn"),TC[k]);putTxt(document.getElementById("fcs"),fNota());
+    q.style.cssText="--fc:"+tSt(k);if(q.animate&&!REDUCED)q.animate([{scale:"1"},{scale:"1.14",offset:.35},{scale:"1"}],{duration:480,easing:EZ})}
+  /* la lettera nel cerchio accanto al nome: la sua sigla o, mentre scrivi, l'iniziale */
+  function fSigla(){var o=FE.id&&fGet(FE.id);return o&&o.nome===FE.nome?fLets()(o):(fLett(FE.nome)[0]||"").toUpperCase()}
+  function fList(){return '<p class="ut">I tuoi turni</p><p class="isub">'+(FAV.length?'Tocca un turno per cambiare nome, colore e orario.':'Crea i turni che fai più spesso: poi li colori con un tocco.')+'</p><div class="iclist">'+FAV.map(function(f){return '<button type="button" class="fvr" data-fe="'+f.id+'" style="--fc:'+fCol(f)+'"><i></i><span><b>'+esc(f.nome)+'</b><small>'+fSub(f)+(PL[f.l]?esc(PL[f.l].n):'')+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>'}).join("")+'</div><div class="fvb">'+fTasti()+'</div>'}
   function fForm(){var nome='<input class="fvn" id="fvn" type="text" maxlength="16" value="'+esc(FE.nome)+'" placeholder="Nome, per esempio Mattina" aria-label="Nome del turno">';
-    return (FE.alt?'<p class="ut">Altro orario</p>':'<button type="button" class="fvbk" data-fback="1">‹ I tuoi turni</button>'+nome)+'<div class="wtime"><div class="wtc"><small>Inizio</small>'+wheelHtml("S",FE.s)+'</div><div class="wtc"><small>Fine</small>'+wheelHtml("E",FE.e)+'</div></div><p class="fvl">Pausa</p><div class="wchips">'+[["0","Nessuna"],["0.5","30 min"],["1","1 ora"]].map(function(c){return '<button type="button" class="wchip'+(FE.p===c[0]?" on":"")+'" data-fp="'+c[0]+'">'+c[1]+'</button>'}).join("")+'</div>'
+    return (FE.alt?'<p class="ut">Altro orario</p>':'<button type="button" class="fvbk" data-fback="1">‹ I tuoi turni</button><div class="fvnm"><i class="fvq" id="fvq" aria-hidden="true" style="--fc:'+tSt(tK(FE))+'">'+esc(fSigla())+'</i>'+nome+'</div>'+fTinte())+'<div class="wtime"><div class="wtc"><small>Inizio</small>'+wheelHtml("S",FE.s)+'</div><div class="wtc"><small>Fine</small>'+wheelHtml("E",FE.e)+'</div></div><p class="fvl">Pausa</p><div class="wchips">'+[["0","Nessuna"],["0.5","30 min"],["1","1 ora"]].map(function(c){return '<button type="button" class="wchip'+(FE.p===c[0]?" on":"")+'" data-fp="'+c[0]+'">'+c[1]+'</button>'}).join("")+'</div>'
     +(myPl().length?'<p class="fvl">Dove lavori</p><div class="wprow">'+myPl().map(function(k){return '<button type="button" class="wpb'+(FE.l===k.id?" on":"")+'" data-fl="'+esc(k.id)+'" style="--pc:'+k.col+'"><i></i>'+esc(k.nome)+'</button>'}).join("")+'</div>':'')
     +(FE.alt?'<p class="fvl">Lo fai spesso? Dagli un nome e resta qui</p>'+nome:'')
     +'<button type="button" class="ibig" data-fok="1">'+(FE.alt?"Usa questo orario":"Salva turno")+'</button>'+(FE.id?'<button type="button" class="fvdel" data-fdel="1">Elimina</button>':'')+'<p class="umsg" id="fmsg" role="status"></p>'}
   function fSheet(h,dir){var sh=document.getElementById("ish");sh._fermo=Date.now()+300;sh.innerHTML='<span class="ugrab"></span>'+h;sh.scrollTop=0;fWheels(sh);
-    if(!REDUCED)[].forEach.call(sh.children,function(c,i){if(i&&c.animate)c.animate([{opacity:0,transform:"translateX("+dir*24+"px)"},{opacity:1,transform:"none"}],{duration:380,delay:i*20,easing:EZ,fill:"backwards"})})}
+    if(!REDUCED)[].forEach.call(sh.children,function(c,i){if(i&&c.animate)c.animate([{opacity:0,transform:"translateX("+dir*24+"px)"},{opacity:1,transform:"none"}],{duration:380,delay:i*20,easing:EZ,fill:"backwards"})});
+    /* i colori arrivano uno dopo l'altro */
+    if(!REDUCED)sh.querySelectorAll(".fcol i").forEach(function(c,i){if(c.animate)c.animate([{opacity:0,scale:".5"},{opacity:1,scale:"1"}],{duration:460,delay:i?70+i*24:330,easing:EZ,fill:"backwards"})})}
   function fWheels(sh){sh.querySelectorAll(".wheel").forEach(function(w){w.classList.add("lens")});sh.querySelectorAll(".wcol").forEach(function(c){var on=c.querySelector(".on");c._i=on?[].indexOf.call(c.children,on):0;c.scrollTop=c._i*36})}
   /* alt: un orario da usare adesso; diventa uno dei tuoi turni solo se gli dai un nome */
   function fOpen(alt){if(alt)FE={alt:true,id:"",nome:"",s:"09:00",e:"17:00",p:"0",l:myPl().length===1?myPl()[0].id:""};
     var sh=sheetOpen("icats fvsh",alt?fForm():fList(),alt?"Altro orario":"I tuoi turni",function(e){var b=e.target.closest("button,.wi");if(!b)return;var d=b.dataset;
       if(b.classList.contains("wi")){b.parentNode.scrollTo({top:[].indexOf.call(b.parentNode.children,b)*36,behavior:"smooth"});return}
-      if(d.fe){var o=FAV.filter(function(f){return f.id===d.fe})[0];FE=o?{id:o.id,nome:o.nome,s:o.s,e:o.e,p:o.p,l:o.l}:{id:"",nome:"",s:"09:00",e:"17:00",p:"0",l:""};fSheet(fForm(),1);return}
+      if(d.fe){var o=FAV.filter(function(f){return f.id===d.fe})[0];FE=o?{id:o.id,nome:o.nome,s:o.s,e:o.e,p:o.p,l:o.l,c:o.c}:{id:"",nome:"",s:"09:00",e:"17:00",p:"0",l:"",c:TINTE?fTinta("09:00",fPresi()):"",segue:TINTE};fSheet(fForm(),1);return}
       if(d.fback){fSheet(fList(),-1);return}
+      if(d.fc){FE.c=d.fc;FE.segue=false;buzz();fTocca();return}
+      if(d.fogn){buzz();fStore(d.fogn==="1"?fOgnuno():FAV.map(function(f){return Object.assign({},f,{c:""})}));fRefresh();fSfuma(sh);return}
       if(d.fp){FE.p=d.fp;b.parentNode.querySelectorAll(".wchip").forEach(function(x){x.classList.toggle("on",x===b)});return}
       if(d.fl){FE.l=FE.l===d.fl?"":d.fl;b.parentNode.querySelectorAll(".wpb").forEach(function(x){x.classList.toggle("on",x.dataset.fl===FE.l)});return}
       if(d.fdel||d.fok){var m=document.getElementById("fmsg"),l,id=FE.id,X=FE,alt=FE.alt;
         if(d.fdel){if(RS&&RS.seq.indexOf(id)>=0){m.textContent="È nei turni che si ripetono: prima cambia o ferma quelli.";return}l=FAV.filter(function(f){return f.id!==id});
           if(W){Object.keys(W.fav).forEach(function(q){if(W.fav[q].split("~")[0]===id)delete W.fav[q]});if(W.b.split("~")[0]===id)W.b=""}}
-        else{X={id:id||"f"+Date.now().toString(36),nome:document.getElementById("fvn").value.trim().slice(0,16),s:FE.s,e:FE.e,p:FE.p,l:FE.l};
+        else{X={id:id||"f"+Date.now().toString(36),nome:document.getElementById("fvn").value.trim().slice(0,16),s:FE.s,e:FE.e,p:FE.p,l:FE.l,c:FE.c||""};
+          /* cambi l'orario? I giorni gia' salvati con quello di prima restano suoi, con il suo colore */
+          var o0=id&&fGet(id),q0=o0?o0.s+"-"+o0.e:"";X.v=[q0].concat(o0&&o0.v||[]).filter(function(q){return q&&q!==X.s+"-"+X.e}).slice(0,6);
           if(!X.nome&&!alt){m.textContent="Dai un nome al turno.";return}if(X.s===X.e){m.textContent="Inizio e fine sono uguali: controlla gli orari.";return}
           if(alt&&!X.nome){if(!W)return;id=fSame(X.s,X.e,X.p,X.l).split("~")[0];W.lo[id]=X.l||"";sheetClose();cDrawPens();cPen(id);cVedi(id);return}
           if(!id&&FAV.length>=20){m.textContent="Puoi avere al massimo 20 turni.";return}
+          if(alt&&TINTE)X.c=fTinta(X.s,fPresi());
           l=id?FAV.map(function(f){return f.id===id?X:f}):FAV.concat([X])}
-        buzz();fStore(l);if(W){if(X.l)delete W.lo[X.id];else W.lo[X.id]="";dove(W.lo);if(!fGet(W.b))W.b=FAV.length?FAV[0].id:""}fRefresh();
-        if(alt){sheetClose();cPen(X.id);cVedi(X.id)}else fSheet(fList(),-1)}});
+        buzz();fStore(l);if(W){if(X.l)delete W.lo[X.id];else W.lo[X.id]="";dove(W.lo);if(inProva())PROVA.s.lo=W.lo;if(!fGet(W.b))W.b=FAV.length?FAV[0].id:""}fRefresh();
+        if(alt){sheetClose();cPen(X.id);cVedi(X.id)}else{fSheet(fList(),-1);var r=sh.querySelector('.fvr[data-fe="'+X.id+'"]>i');if(r&&r.animate&&!REDUCED&&!d.fdel)r.animate([{scale:"1"},{scale:"1.8 1.1",offset:.4},{scale:"1"}],{duration:560,delay:300,easing:EZ})}}});
     if(alt)fWheels(sh);
-    sh.addEventListener("scroll",function(e){var r=wheelRead(e.target);if(!r||!FE)return;if(r.id==="S")FE.s=r.v;else FE.e=r.v},true)}
+    sh.addEventListener("scroll",function(e){var r=wheelRead(e.target);if(!r||!FE)return;if(r.id!=="S"){FE.e=r.v;return}FE.s=r.v;if(FE.segue)FE.c=fTinta(FE.s,fPresi());if(!FE.alt)fTocca()},true);
+    sh.addEventListener("input",function(e){var q=document.getElementById("fvq");if(e.target.id!=="fvn"||!q)return;FE.nome=e.target.value;q.textContent=fSigla()})}
   function fRefresh(){if(W&&!W.saved)cSync()}
   /* il turno appena creato si fa vedere */
   function cVedi(id){var b=document.getElementById("cpens").querySelector('[data-pn="'+id+'"]');if(!b)return;var g=b.parentNode;if(g.scrollWidth>g.clientWidth)g.scrollTo({left:b.offsetLeft-20,behavior:REDUCED?"auto":"smooth"});if(b.animate&&!REDUCED)b.animate([{opacity:0,scale:".8"},{opacity:1,scale:"1.05",offset:.6},{opacity:1,scale:"1"}],{duration:560,delay:160,easing:EZ,fill:"backwards"})}
@@ -1269,6 +1333,7 @@
   var PROVA=null;
   function inProva(){return !!PROVA&&PROVA.w===W}
   window.__cProva=function(x){
+    if(x==="doppi")return fDoppi()?1:0;
     if(x==="fine"){var p=PROVA;PROVA=null;if(p&&p.w===W&&!W.saved){Object.assign(W,p.s);wMsg("");cRedraw();cSync()}return 0}
     if(!W||W.saved||!document.getElementById("cpens"))return 0;
     if(!inProva()){PROVA={w:W,n:0,s:{fav:W.fav,un:W.un,b:W.b,vy:W.vy,vm:W.vm,cam:W.cam,lo:W.lo}};W.cam=null;W.fav={};W.un=[];W.lo=Object.assign({},W.lo);cSync()}
@@ -2174,12 +2239,12 @@
     var y=impMon.y,m=impMon.m,first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),t=iso(today),h="";
     for(var i=0;i<off;i++)h+='<span class="imc blank"></span>';
     for(var d=1;d<=n;d++){var dt=new Date(y,m,d),k=iso(dt),L=impOn(k),mk="",seen={},c=0;
-      if(me[k])mk+='<i class="wb" style="background:'+workCol(me[k])+'"></i>';
+      if(me[k])mk+='<i class="wb" style="background:'+tCol(me[k])+'"></i>';
       L.forEach(function(o){var cl=o.x.coppia?"#FF2D55":catOf(o.x.cat,o.mine).col,sk=cl+(o.mine||o.x.coppia?"":"p");if(!seen[sk]&&c<3){seen[sk]=1;c++;mk+=!o.mine&&!o.x.coppia?'<i class="pt" style="--c:'+cl+'"></i>':'<i style="background:'+cl+'"></i>'}});
       h+='<button type="button" class="imc'+(k===t?" today":"")+(k===impSel?" sel":"")+(HOL[k]||dt.getDay()===0?" hol":"")+(offMe[k]?" off"+offC(offMe[k]):"")+'" data-iday="'+k+'"><b>'+d+'</b><span class="imk">'+mk+'</span></button>'}
     return '<div class="head-row"><h2>'+cap(MESI[m])+' '+y+'</h2>'+((impMon.y!==today.getFullYear()||impMon.m!==today.getMonth())?'<button type="button" class="itoday" data-itoday="mon">Oggi</button>':'')+perB("mon","Mese")+'</div>'
       +'<div class="imdow"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div><div class="imgrid"><i class="iwglass" aria-hidden="true"></i>'+h+'</div>'
-      +'<div class="imleg"><span><i class="wb" style="background:var(--cyan)"></i>Mattina</span><span><i class="wb" style="background:var(--vio)"></i>Pomeriggio</span><span><i style="background:var(--mint)"></i>Impegni</span><span class="lcp"><i style="background:#FF2D55"></i>Di coppia</span><span class="lcp"><i class="pt" style="--c:var(--mut)"></i>Di '+esc(fn1(hisName()))+'</span></div>'}
+      +'<div class="imleg">'+(TINTE?'<span><i class="wb tt"></i>Turni</span>':'<span><i class="wb" style="background:var(--cyan)"></i>Mattina</span><span><i class="wb" style="background:var(--vio)"></i>Pomeriggio</span>')+'<span><i style="background:var(--mint)"></i>Impegni</span><span class="lcp"><i style="background:#FF2D55"></i>Di coppia</span><span class="lcp"><i class="pt" style="--c:var(--mut)"></i>Di '+esc(fn1(hisName()))+'</span></div>'}
 
   /* Di coppia */
   function durH(x){if(!x.start)return 0;var e=x.end&&TIME.test(x.end)?mins(x.end):mins(x.start)+60,d=e-mins(x.start);if(d<=0)d+=1440;return d/60}
@@ -2489,9 +2554,9 @@
   })();
 })();
 </script>
-<script src="glass.js?v=88"></script>
-<script src="tema.js?v=88"></script>
-<script src="tabbar.js?v=88"></script>
-<script src="tutorial.js?v=88"></script>
+<script src="glass.js?v=89"></script>
+<script src="tema.js?v=89"></script>
+<script src="tabbar.js?v=89"></script>
+<script src="tutorial.js?v=89"></script>
 
 </body></html>

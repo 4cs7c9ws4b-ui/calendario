@@ -1412,3 +1412,54 @@ button.upr:active .uavw,a.upr:active .uavw{transform:scale(.95)}
 .cas .lu1{position:relative}
 .cas .lu1::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--lc)}
 @media (max-width:374px){.wd.lu1::after{right:3px;top:4px;width:6px;height:6px}}
+
+/* ===== v89: il colore di ogni turno, scelto nella sua scheda =====
+   --t-… il colore, --u-… la lettera che ci sta sopra. "tinte" c'e' solo quando almeno un turno ha un colore scelto */
+:root{--t-limone:#F0CC0F;--u-limone:#3B3200;--t-ambra:#FF9F0A;--u-ambra:#3D2300;--t-marrone:#94643F;--u-marrone:#fff;--t-rosa:#EC4590;--u-rosa:#fff;--t-viola:#A24BE8;--u-viola:#fff;--t-notte:#3A3A9F;--u-notte:#fff;--t-blu:#007AFF;--u-blu:#fff;--t-celeste:#4FC0F0;--u-celeste:#00324A;--t-petrolio:#008A84;--u-petrolio:#fff;--t-grafite:#68717F;--u-grafite:#fff}
+:root[data-theme="dark"]{--t-limone:#FFDE3D;--t-marrone:#AD7850;--t-rosa:#F25C9F;--t-viola:#B863F0;--t-notte:#6363E0;--t-blu:#0A84FF;--t-celeste:#70D2FA;--t-petrolio:#13958F;--t-grafite:#7A8595}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t-limone:#FFDE3D;--t-marrone:#AD7850;--t-rosa:#F25C9F;--t-viola:#B863F0;--t-notte:#6363E0;--t-blu:#0A84FF;--t-celeste:#70D2FA;--t-petrolio:#13958F;--t-grafite:#7A8595}}
+/* con i tuoi colori barrette e trattini sono un po' piu' grandi e i tasti un po' piu' colorati: si riconoscono al volo */
+.tinte #week .wrow .chip{position:relative;padding-left:17px;border-left:0}
+.tinte #week .wrow .chip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:3px;background:var(--k,var(--sep))}
+.tinte #tday .ibar,.tinte .rb,.tinte .fvr>i{width:6px;border-radius:3px}
+.tinte #grid .cell .mk i{width:18px;height:5px;border-radius:3px}
+.tinte .mleg i{width:18px;height:5px;border-radius:3px}
+/* trattino spezzato: quell'orario non e' fra i tuoi turni */
+.tinte #grid .cell .mk i.x,.tinte .mleg i.x{background:linear-gradient(90deg,var(--c) 7px,transparent 7px 11px,var(--c) 11px)}
+.mleg .lgm[hidden]{display:none!important}
+.imleg i.wb.tt{width:18px;background:linear-gradient(90deg,var(--t-rosa) 6px,var(--t-ambra) 6px 12px,var(--t-blu) 12px)}
+.pn{transition:background-color .3s,color .3s,transform .4s cubic-bezier(.22,1,.36,1),opacity .3s}
+.tinte .pns .pn:not(.piu){background:color-mix(in srgb,var(--fc) 20%,var(--card));color:color-mix(in srgb,var(--fc) 50%,var(--fg))}
+.tinte .pns .pn.on{background:color-mix(in srgb,var(--fc) 29%,var(--card))}
+.tinte .wd.fv.tu{background:color-mix(in srgb,var(--fc) 30%,var(--tile))!important}
+.tinte .wd.fv.tu b,.tinte .cas .f b{color:color-mix(in srgb,var(--fc) 54%,var(--fg))}
+.tinte .cas .f{background:color-mix(in srgb,var(--fc) 26%,var(--tile))}
+/* la scheda del turno: il cerchio accanto al nome e la riga dei colori */
+.fvsh{gap:12px}
+.fvsh>*{flex:none}
+.fvsh .isub{text-wrap:balance}
+.fvnm{position:relative}
+.fvsh .fvnm .fvn{padding-left:54px}
+.fvq{position:absolute;left:8px;top:8px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fc);color:var(--ft);font:800 16px/1 var(--font);letter-spacing:-.02em;pointer-events:none;transition:background-color .3s,color .3s}
+.fvlc{display:flex;justify-content:space-between}
+#fcn{font-weight:500}
+.fcol{--d:min(29px,calc(10vw - 9.6px));position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));padding:4px 8px;border-radius:26px;background:var(--card)}
+.fcol button{position:relative;display:grid;place-items:center;height:46px;padding:0;border:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fcol button i{display:grid;place-items:center;width:var(--d);height:var(--d);border-radius:50%;background:var(--fc);color:var(--ft);font:800 12px/1 var(--font);letter-spacing:-.04em;transition:transform .46s cubic-bezier(.22,1,.36,1),color .2s}
+.fcol .on i{transform:scale(.8);color:transparent}
+.fcol button:active i{transform:scale(.72)}
+.fcr{position:absolute;left:8px;top:4px;display:grid;place-content:center;width:calc((100% - 16px)/10);height:46px;z-index:1;pointer-events:none;translate:calc(var(--i)*100%) 0;transition:translate .46s cubic-bezier(.22,1,.36,1)}
+.fcr::before{content:"";width:calc(var(--d) + 6px);height:calc(var(--d) + 6px);border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--fc);transition:box-shadow .3s}
+.fcs{margin:-5px 4px 0;font:500 12.5px/1.35 var(--font);color:var(--mut)}
+/* sotto l'elenco dei turni */
+.fvb{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:center;gap:8px}
+.fvb .ichip.wide{padding:0 16px}
+.f3{display:inline-flex;margin-left:-2px}
+.f3 i{width:12px;height:12px;box-shadow:0 0 0 1.5px var(--surf2)}
+.f3 i+i{margin-left:-4px}
+.fvno{flex-basis:100%;margin:-4px 0 -12px;padding:12px;border:0;background:none;color:var(--mut);font:600 14px/1 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fvr>i{transition:background-color .4s}
+@media (min-width:1000px){.fcol button,.fvno{cursor:pointer}}
+/* sui telefoni piu' stretti i colori stanno su due righe */
+@media (max-width:359px){.fcol{--d:29px;grid-template-columns:repeat(5,minmax(0,1fr))}.fcr{width:calc((100% - 16px)/5);translate:calc(var(--c)*100%) calc(var(--r)*100%)}}
+@media (prefers-reduced-motion:reduce){.fcol button i,.fcr,.fcr::before,.fvq,.fvr>i{transition:none}}

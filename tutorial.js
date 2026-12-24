@@ -9,7 +9,7 @@
    Nella pagina Account, con #guida, ti accompagna a collegare il partner. */
 (function(){
   "use strict";
-  var VER=88,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
+  var VER=89,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
   var RED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -114,10 +114,13 @@
     if(!inView){try{el.scrollIntoView({block:su||r.height>bot-top?"start":"center",behavior:RED?"auto":"smooth"})}catch(e){el.scrollIntoView()}}
     setTimeout(function(){if(T&&tok===T.tok)show(s,el)},inView?0:(RED?80:560));
   }
+  function muovi(){co.classList.add("mv");clearTimeout(T.mt);T.mt=setTimeout(function(){if(co)co.classList.remove("mv")},480)}
+  /* poi: dopo il tocco la luce passa su quello che e' cambiato, e la spiegazione si toglie di mezzo */
+  function mostra(s){var e=s.poi&&q(s.poi);if(!e)return;T.s=cp(s,{sel:s.poi,pad:4,r:26});T.el=e;co.classList.remove("free");muovi();tipOut()}
   function show(s,el){
     T.s=s;T.el=el;T.last=null;
     co.classList.toggle("tap",!!s.tap);co.classList.toggle("free",!!s.free);co.classList.toggle("swipe",!!s.swipe);
-    co.classList.add("mv");clearTimeout(T.mt);T.mt=setTimeout(function(){if(co)co.classList.remove("mv")},480);
+    muovi();
     var c=count(),pr='<span class="co-pr"><i style="width:'+Math.round(c[0]/Math.max(1,c[1])*100)+'%"></i></span>';
     var btn="";
     if(s.btns)btn='<div class="co-btns">'+s.btns.map(function(o,k){return '<button type="button" data-k="'+k+'"'+(o.main?' class="main"':'')+'>'+esc(o.t)+'</button>'}).join("")+'</div>';
@@ -128,7 +131,7 @@
       +'<h3>'+esc(val(s.title))+'</h3><p>'+esc(val(s.text))+'</p>'+hint+btn+'<span class="co-arr"></span>';
     tip.dataset.p="n";T.tipPos=null;
     if(s.done){var tok=T.tok,t0=wTitle(),base=s.base?s.base():t0;T.base=base;
-      T.pi=setInterval(function(){if(!T||tok!==T.tok){return}if(s.done(T.base)){clearInterval(T.pi);ok();setTimeout(function(){if(T&&tok===T.tok)next()},s.after||520)}},140);
+      T.pi=setInterval(function(){if(!T||tok!==T.tok){return}if(s.done(T.base)){clearInterval(T.pi);ok();mostra(s);setTimeout(function(){if(T&&tok===T.tok)next()},s.after||520)}},140);
       T.lt=setTimeout(function(){var l=tip.querySelector(".co-late");if(l)l.classList.add("on")},s.late==null?3500:s.late)}
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(T&&T.s===s)tip.classList.add("in");var m=tip.querySelector(".co-btns .main")||tip.querySelector(".co-btns button");if(m&&!s.tap)try{m.focus({preventScroll:true})}catch(e){}})});
   }
@@ -213,7 +216,7 @@
 
   /* ---------- scenette: un calendario in piccolo e un dito che fa vedere il gesto ----------
      Ogni pezzo ha i suoi momenti (da 0 a 1) dentro lo stesso giro, che ricomincia da capo. Con le animazioni ridotte si vede solo la fine */
-  var FC={M:"var(--cyan)",P:"var(--vio)",L:"var(--mint)"};
+  var FC={M:"var(--cyan)",P:"var(--vio)",S:"var(--vio)",L:"var(--mint)"};
   function griglia(righe){var h='<div class="g">';["L","M","M","G","V","S","D"].forEach(function(x){h+='<em>'+x+'</em>'});
     righe.join("").split("").forEach(function(c,i){h+='<i'+(FC[c]?' style="--fc:'+FC[c]+'"':'')+'><u>'+(i+4)+'</u>'+(FC[c]?'<b>'+c+'</b>':'')+'</i>'});return h+'</div>'}
   function penne(L){return '<div class="p">'+L.map(function(x){return '<span style="--fc:'+FC[x.charAt(0)]+'">'+x+'<s></s></span>'}).join("")+'</div>'}
@@ -226,6 +229,13 @@
     ripete:{ms:7600,h:function(){return griglia(["MMMMM..","MMMMM..","MMMMM.."])+'<div class="q"><span>Vuoi che continui così?</span><strong>Sì, continua</strong></div>'},
       f:[[.04,"C0",0],[.06,"C0",1],[.24,"C4",1],[.27,"C4",0],[.44,"S",0],[.48,"S",1],[.52,"S",0]],
       on:function(a){[0,1,2,3,4].forEach(function(i){a("C"+i,.06+i*.043,.96);a("C"+(7+i),.52+i*.018,.96);a("C"+(14+i),.62+i*.018,.96)});a("Q",.31,.96)}},
+    /* scegli un turno, poi il suo colore: lo prendono il tasto e i giorni */
+    tinte:{ms:6800,h:function(){function n(x){return '<b class="n">'+x+'</b>'}
+        return penne(["Mattina","Pomeriggio","Sera"]).replace("p","p tre").replace("Sera<s></s>","Sera<s></s>"+n("Sera"))
+          +'<div class="o"><u></u>'+["blu","rosa","petrolio","viola","limone"].map(function(k){return '<i style="--fc:var(--t-'+k+')"></i>'}).join("")+'</div>'
+          +griglia(["MMPPSS.","SPP.MMS"]).replace(/<u>\d+<\/u><b>(.)<\/b>/g,function(a,x){return '<b class="si">'+x+'</b>'+(x==="S"?n(x):"")})},
+      f:[[.05,"P2",0],[.1,"P2",1],[.14,"P2",0],[.31,"T3",0],[.36,"T3",1],[.4,"T3",0]],
+      on:function(a){a("P2",.1,.95);a("R3",.36,.95);[0,1,2,3,4].forEach(function(i){a("D"+i,.38+(i?.03+i*.025:0),.95)})}},
     /* la scheda sotto il calendario: Cambia e Ferma */
     ferma:{ms:7600,h:function(){return '<div class="t"><b>Si ripete ogni settimana</b></div>'+griglia(["MMMMM.."])+'<div class="k"><strong>Cambia</strong><strong>Ferma</strong></div>'},pieno:1,
       f:[[.06,"K0",0],[.12,"K0",1],[.16,"K0",0],[.5,"K1",0],[.56,"K1",1],[.6,"K1",0]],
@@ -234,7 +244,9 @@
   function scena(box,sc){
     var N={},g=box.querySelectorAll(".g i"),fin=box.querySelector(".co-fin"),ms=sc.ms;
     [].forEach.call(g,function(e,i){N["C"+i]=e});[].forEach.call(box.querySelectorAll(".p span"),function(e,i){N["P"+i]=e});
-    [].forEach.call(box.querySelectorAll(".k strong"),function(e,i){N["K"+i]=e});N.Q=box.querySelector(".q");N.S=box.querySelector(".q strong");
+    [].forEach.call(box.querySelectorAll(".k strong"),function(e,i){N["K"+i]=e});[].forEach.call(box.querySelectorAll(".n"),function(e,i){N["D"+i]=e});
+    /* i colori: T il cerchio, R il bordo che ci scivola sopra */
+    [].forEach.call(box.querySelectorAll(".o i"),function(e,i){N["T"+i]=e;N["R"+i]=box.querySelector(".o u")});N.Q=box.querySelector(".q");N.S=box.querySelector(".q strong");
     if(RED||!box.animate){box.classList.add("fermo");return}
     function giro(e,K){if(e)e.animate(K,{duration:ms,iterations:Infinity,easing:"linear"})}
     var E="cubic-bezier(.22,1,.36,1)";
@@ -243,6 +255,8 @@
         K.push(Object.assign({offset:b,easing:E},si));K.push(Object.assign({offset:Math.min(.995,b+.035)},no));K.push(Object.assign({offset:1},no));giro(el,K)}
       if(t==="C"){e.classList.add("an");vai(e.querySelector("b"),{opacity:0,transform:"scale(.5)"},{opacity:1,transform:"scale(1)"});vai(e.querySelector("u"),{opacity:1},{opacity:0})}
       else if(t==="P")vai(e.querySelector("s"),{opacity:0},{opacity:1});
+      else if(t==="D")vai(e,{opacity:0},{opacity:1});
+      else if(t==="R"){var bo=function(q){return "inset 0 0 0 2.5px "+getComputedStyle(N[q]).backgroundColor};vai(e,{transform:"translateX(0)",boxShadow:bo("T0")},{transform:"translateX("+(N["T"+k.charAt(1)].offsetLeft-N.T0.offsetLeft)+"px)",boxShadow:bo("T"+k.charAt(1))})}
       else if(t==="Q")vai(e,{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"translateY(0)"})});
     /* il dito: dove passa e quando preme */
     function pos(k){var e=N[k],x=e.offsetWidth/2,y=e.offsetHeight/2;for(var n=e;n&&n!==box;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}return [x,y]}
@@ -282,7 +296,7 @@
   function lgOk(){return !!q("#lgbar,#side .sdlg .sdi")}
   var S={
     mese:{sel:DK("cal"),tap:1,title:"Tocca Mese",text:"Apri la schermata con tutto il mese.",wait:function(){return tv()==="month"&&page()==="miei"},after:520},
-    sett:{sel:DK("miei"),tap:1,title:"Tocca Settimana",text:"Torniamo alla tua settimana.",wait:function(){return tv()==="week"&&page()==="miei"},after:480},
+    sett:{sel:DK("miei"),before:chiudi,tap:1,title:"Tocca Settimana",text:"Torniamo alla tua settimana.",wait:function(){return tv()==="week"&&page()==="miei"},after:480},
     add:{sel:DK("add"),tap:1,title:dove("Tocca Aggiungi","Tocca Nuovo turno"),text:dove("Sta sempre al centro della barra.","Sta sempre in fondo al menu."),wait:function(){return !!q("#wcalbox")},after:520},
     repApri:{sel:"#stats .statmore",tap:1,title:"Giorno per giorno",text:"Tocca «Giorno per giorno».",wait:repOn,after:560},
     repChiudi:{sel:"#rep .repbk",tap:1,title:"Torna indietro",text:"Tocca «Indietro» per chiudere il resoconto.",wait:function(){return !repOn()},after:380},
@@ -292,6 +306,7 @@
   function repEnd(){var r=q("#rep .repf");if(r)r.scrollLeft=9999;return 260}
   function sheetOn(){return !!q("#ish.on")}
   function sheetOff(){var b=document.getElementById("ishbk");if(b)b.click();return 480}
+  function chiudi(){return sheetOn()?sheetOff():0}
   S.notte={sel:'#rep .rf[data-repf="not"]',before:repEnd,tap:1,pad:4,title:"Tocca Notturne",text:"La pillola scivola sulla tua scelta e la lista mostra solo quei giorni.",wait:function(){return !!q("#rep .rs.not")},after:700};
   S.riquadri={sel:"#rep .repsum",title:"I riquadri seguono la scelta",text:"Con Domeniche, Festivi e Notturne qui in alto compaiono i loro totali. Con gli altri filtri tornano ore, liberi, ferie e malattia."};
   S.oraNotte={sel:"#rep .repnot",pad:6,title:"Da che ora partono",text:"Le ore notturne contano dalle 22 alle 6. Se il tuo contratto dice altro, tocca «Cambia»."};
@@ -315,10 +330,16 @@
       {sel:"#wcalbox .wgrid:not(.wghost)",before:function(){return prova("giro")},pad:8,r:24,inb:14,title:"Va bene anche per la rotazione",text:"Per esempio due mattine, due pomeriggi e due liberi. Colora un giro e l’inizio del prossimo: appena ricomincia, l’app te lo chiede."},
       {sel:"#cpens .pps",before:function(){prova("inizio");return 0},pad:6,r:28,title:"Libero, ferie e malattia",text:"Si colorano allo stesso modo. «Togli» invece cancella quello che avevi salvato in un giorno."},
       {sel:"#cpens [data-pnew]",pad:6,title:"Un orario diverso dal solito?",text:"Con «Altro orario» scegli inizio, fine, pausa e luogo. Se gli dai anche un nome, resta qui fra i tuoi turni."},
-      {sel:"#addpage [data-fved]",pad:6,r:18,title:"I tuoi orari",text:function(){return NUOVO?"Mattina e Pomeriggio sono due esempi: tocca «Modifica» quando vuoi e mettici i tuoi orari veri.":"Con «Modifica» cambi nome, orario, pausa e luogo dei tuoi turni."}},
-      {card:1,sc:"ferma",title:"Cambiare idea è facile",text:"Quando i turni si ripetono, sotto il calendario trovi questa scheda. «Cambia» per correggerli, «Ferma» per smettere. Ferie e giorni messi da te restano."}
+      {v:89,card:1,sc:"tinte",title:"Un colore per ogni turno",text:"Hai tanti turni? Dai a ognuno il suo colore: lo riconosci al volo, sui tasti e in tutto il calendario.",btns:[{t:"Fammi vedere",main:1,next:1}]},
+      {v:89,sel:"#addpage [data-fved]",tap:1,pad:6,r:18,title:"Tocca Modifica",text:function(){return NUOVO?"Mattina e Pomeriggio sono due esempi: qui metti i tuoi turni veri, con orario, luogo e colore.":"Qui cambi nome, colore, orario, pausa e luogo dei tuoi turni."},wait:sheetOn,after:620},
+      {v:89,sel:'#ish [data-fogn="1"]',when:function(){return !!prova("doppi")},free:1,pad:6,title:"Vuoi fare prima?",text:"Tocca «Un colore a ognuno»: ogni turno prende il suo, tutti diversi. Poi cambi quelli che non ti piacciono.",done:function(){return !q('#ish [data-fogn="1"]')},late:500,poi:"#ish .iclist",after:1300},
+      {v:89,sel:function(){var l=q("#ish .iclist");return l&&innerHeight-l.offsetHeight>330?l:q("#ish .fvr")},tap:1,tapSel:".fvr",at:function(e){return e.querySelector(".fvr")||e},pad:4,r:26,title:"Tocca un turno",text:"Si apre la sua scheda: il colore si sceglie lì.",hint:"Tocca un turno",wait:function(){return !!q("#fcol")},after:760},
+      {v:89,sel:"#fcol",tap:1,tapSel:"[data-fc]",at:function(e){return [].filter.call(e.querySelectorAll("[data-fc]:not(.on)"),function(b){return !b.textContent})[4]||e.querySelector("[data-fc]:not(.on)")},only:1,pad:6,title:"Scegli il colore",text:function(){return tinte()?"La lettera dentro un cerchio dice chi usa già quel colore. Tocca quello che vuoi.":"Toccane uno e guarda il cerchio accanto al nome: cambia subito."},hint:"Tocca un colore",after:1000},
+      {v:89,sel:"#ish [data-fok]",free:1,pad:6,title:"Ti piace? Salvalo",text:"Lo ritrovi sul tasto, nei giorni che colori, in Settimana e in Mese. Se invece vai avanti, non cambia niente.",done:function(){return !q("#ish [data-fok]")},late:500,poi:"#ish .iclist",after:1300},
+      {card:1,sc:"ferma",before:chiudi,title:"Cambiare idea è facile",text:"Quando i turni si ripetono, sotto il calendario trovi questa scheda. «Cambia» per correggerli, «Ferma» per smettere. Ferie e giorni messi da te restano."}
     ]}
   var NUOVO=false;
+  function tinte(){return document.documentElement.classList.contains("tinte")}
   S.ripImp={sel:"#ifrip",tap:1,tapSel:'[data-rpi="1"]',at:'[data-rpi="1"]',pad:6,title:"Un impegno fisso?",text:"Palestra ogni martedì? Scegli «Ogni settimana» e lo scrivi una volta sola.",hint:"Tocca «Ogni settimana»",wait:function(){return !!q("#ifrip.on")},after:700};
   S.ripImpPoi={sel:"#ifrip",pad:6,title:"Una volta o tutte",text:"Se poi ne tocchi uno che si ripete, decidi se cambiare solo quello o anche i prossimi."};
   S.impAdd={sel:IK("add"),tap:1,pad:6,title:dove("Tocca Aggiungi","Tocca Nuovo impegno"),text:"Vediamo come si aggiunge un impegno.",wait:sheetOn,after:620};
@@ -341,17 +362,17 @@
      Dal profilo ("Novita' dell'app") si rivedono quelle uscite dopo RECENTI. */
   function novita(da){
     var gia=da>=69,P=[
-      {card:1,k:"Novità",ic:"spark",title:"Ci sono un po’ di novità!",text:"Te le faccio vedere una per una: tocca tu dove si illumina. Ci vuole un minuto.",
+      {card:1,k:"Novità",ic:"spark",title:da>=88?"C’è una novità!":"Ci sono un po’ di novità!",text:da>=88?"Ora ogni turno può avere il suo colore. Te lo faccio vedere: tocca tu dove si illumina.":"Te le faccio vedere una per una: tocca tu dove si illumina. Ci vuole un minuto.",
         btns:[{t:"Fammi vedere",main:1,next:1},{t:"Non ora",skip:1}],before:toWeek},
       V(76,S.menu),V(76,S.periodo),
       V(69,S.mese),
       V(69,{sel:"#stats",pad:4,title:"Il riepilogo è in alto",text:"Lo vedi subito, sopra il calendario. E ora ci sono anche le ore notturne."}),
       V(69,cp(S.repApri,{title:"Apri il resoconto"})),
       V(69,S.notte),V(69,S.riquadri),V(69,S.oraNotte),V(69,S.repChiudi),
-      V(87,cp(S.add,{text:da>=86?"I tasti dei turni, dei giorni liberi e dei luoghi ora sono tutti uguali e in fila.":da>=85?"Ora il luogo di lavoro si sceglie subito, mentre colori i turni.":"Inserire i turni è cambiato: ora è tutto in una schermata, più semplice."})),
+      V(89,cp(S.add,{text:da>=87?"I colori dei turni si scelgono da qui.":da>=86?"I tasti ora sono tutti uguali e in fila, e ogni turno può avere il suo colore.":da>=85?"Ora il luogo di lavoro si sceglie subito, mentre colori i turni. E ogni turno può avere il suo colore.":"Inserire i turni è cambiato: ora è tutto in una schermata, più semplice."})),
     ].concat(colora().map(function(s){return s.v?s:V(85,s)}),[
       V(88,cp(S.sett,{when:function(){return page()!=="miei"||tv()!=="week"},nc:1})),
-      V(88,cp(S.imp,{text:da>=87?"Le novità si vedono da qui.":"Ci sono novità anche qui."})),
+      V(88,cp(S.imp,{text:"Ci sono novità anche qui."})),
       V(88,S.impAdd),V(79,S.cosa),V(79,S.cosaTua),
       /* sul computer la schermata non si e' mai mossa */
       V(gia&&!TOUCH?69:88,gia?cp(S.minuti,{title:"La schermata non scappa più",text:"Mentre scorri le rotelle ora resta ferma: prova. Per chiuderla, tirala giù dalla barretta in alto."}):S.minuti),
@@ -359,7 +380,7 @@
       V(82,gia?cp(S.chiVede,{title:"«Solo io» è davvero privato",text:function(){return "Ora "+ptn()+" non può più leggere i tuoi impegni «Solo io», nemmeno fuori dall’app. Se vuoi che ne veda uno, scegli «Condiviso» o «Di coppia»."}}):S.chiVede),
       V(88,S.salva),
       V(69,S.vaiCoppia),V(69,S.delPartner),
-      {card:1,final:1,ic:"party",before:function(){closeAll();return 420},title:"Spero vi piaccia!",text:function(){return "Queste erano tutte le novità. Buon lavoro"+(nm()?", "+nm():"")+"!"},btns:[{t:"Grazie!",main:1,next:1}]}
+      {card:1,final:1,ic:"party",before:function(){closeAll();return 420},title:"Spero vi piaccia!",text:function(){return (da>=88?"I colori li cambi quando vuoi, da «Modifica». Buon lavoro":"Queste erano tutte le novità. Buon lavoro")+(nm()?", "+nm():"")+"!"},btns:[{t:"Grazie!",main:1,next:1}]}
     ]).filter(function(s){return !s.v||s.v>da});
     /* niente da mostrare qui (per esempio una novita' solo per il computer): si segna come vista */
     NUOVO=false;
@@ -381,7 +402,7 @@
       {sel:"#week",place:"in",pad:4,title:"La tua settimana",text:"Qui vedi i turni giorno per giorno, con le ore della settimana. "+(TOUCH?"Scorri di lato per vedere le altre.":"Con le frecce in alto passi alle altre.")},
       S.mese,
       {sel:"#stats",pad:4,title:"Il riepilogo del mese",text:"Sempre in alto: ore totali, ore notturne, domeniche e festivi lavorati."},
-      {sel:"#grid",tap:1,tapSel:"[data-date]",pad:6,title:"Tocca un giorno",text:"Il trattino dice che giorno è: arancione per la mattina, blu per il pomeriggio, verde se sei libero. "+(TOUCH?"Scorri di lato per cambiare mese.":"Con le frecce cambi mese."),hint:"Tocca un giorno"},
+      {sel:"#grid",tap:1,tapSel:"[data-date]",pad:6,title:"Tocca un giorno",text:function(){return (tinte()?"Il trattino ha il colore del turno, ed è verde se sei libero. ":"Il trattino dice che giorno è: arancione per la mattina, blu per il pomeriggio, verde se sei libero. ")+(TOUCH?"Scorri di lato per cambiare mese.":"Con le frecce cambi mese.")},hint:"Tocca un giorno"},
       {sel:"#tday",title:"Il giorno scelto",text:"Qui trovi il turno di quel giorno: orario e ore."},
       cp(S.repApri,{title:"Il resoconto",text:"Tocca «Giorno per giorno»: trovi tutto il mese con le ore a fianco."}),
       S.notte,S.riquadri,S.oraNotte,S.repChiudi,
@@ -389,7 +410,7 @@
       {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Ogni impegno ha una categoria con il suo colore."},
       S.impAdd,S.cosa,S.cosaTua,S.minuti,S.ripImp,S.ripImpPoi,S.chiVede,S.salva,
       cp(S.vaiCoppia,{}),S.delPartner,
-      cp(S.turni,{before:function(){return sheetOn()?sheetOff():0}}),
+      cp(S.turni,{before:chiudi}),
       {when:hasPt,sel:DK("insieme"),tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},
       {when:hasPt,sel:"#weekBoth",place:"in",pad:4,title:function(){return "Tu e "+ptn()},text:"I vostri turni uno sotto l’altro, giorno per giorno. Ognuno modifica solo i propri."},
       {when:hasPt,sel:DK("free"),tap:1,title:"Tocca Liberi",text:"Le ore libere di tutti e due.",wait:function(){return page()==="liberi"},after:560},

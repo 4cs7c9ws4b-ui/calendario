@@ -116,6 +116,19 @@
 #co .co-sc .k strong{height:38px;background:var(--bg);color:var(--fg);font-size:13.5px}
 :root[data-theme="dark"] #co .co-sc .k strong{background:#3A3A3C}
 #co .co-sc .k strong+strong{color:var(--red)}
+/* i colori dei turni: tre tasti, i cerchi con il bordo che scivola, i giorni che cambiano */
+#co .co-sc .p.tre{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#co .co-sc .p.tre span{font-size:12px;letter-spacing:-.01em}
+#co .co-sc .p .n{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;box-shadow:inset 0 0 0 2.5px var(--fc);background:color-mix(in srgb,var(--fc) 24%,var(--bg));color:color-mix(in srgb,var(--fc) 54%,var(--fg));font:inherit;opacity:0}
+#co .co-sc .n{--fc:var(--t-viola)}
+#co .co-sc .o{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;align-items:center;height:42px;margin-bottom:12px;padding:0 14px;border-radius:21px;background:var(--bg)}
+:root[data-theme="dark"] #co .co-sc .o{background:#3A3A3C}
+#co .co-sc .o i{width:24px;height:24px;border-radius:50%;background:var(--fc)}
+#co .co-sc .o u{position:absolute;left:calc(14px + (100% - 28px)/10 - 17px);top:4px;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--t-blu)}
+#co .co-sc .g b.si{opacity:1}
+#co .co-card h2{text-wrap:balance}
+#co .co-sc.fermo .n,#co .co-sc.fermo .p .n{opacity:1}
+#co .co-sc.fermo .o u{left:calc(14px + (100% - 28px)*.7 - 17px);box-shadow:inset 0 0 0 2.5px var(--t-viola)}
 #co .co-sc .co-fin{position:absolute;left:-15px;top:-15px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(255,141,40,.32);box-shadow:inset 0 0 0 2px var(--red),0 6px 16px -4px rgba(0,0,0,.35);opacity:0;pointer-events:none}
 #co .co-sc.fermo .g b{opacity:1}
 #co .co-sc.fermo .g i:has(b) u{opacity:0}
