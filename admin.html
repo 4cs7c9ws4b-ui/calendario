@@ -23,7 +23,7 @@
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
-<script src="fb.js?v=70"></script>
+<script src="fb.js?v=88"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)},L=[],Q="";
@@ -70,7 +70,9 @@
       });
       s+='</div>';
     }
+    var at=document.activeElement,su=at&&at.id==="nota"?at.selectionStart:-1;
     $("inv").innerHTML=s;$("inv").hidden=false;$("uth").hidden=false;
+    if(su>=0){var n=$("nota");n.focus();n.setSelectionRange(su,su)} /* chi stava scrivendo continua da dov'era */
   }
   function manda(c){
     var x=A.filter(function(y){return y.id===c})[0]||{};

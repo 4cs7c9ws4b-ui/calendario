@@ -9,7 +9,7 @@
    Nella pagina Account, con #guida, ti accompagna a collegare il partner. */
 (function(){
   "use strict";
-  var VER=87,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
+  var VER=88,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
   var RED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -109,7 +109,9 @@
     if(!el){if(tries<(s.tries||14)){setTimeout(function(){if(T&&tok===T.tok)find(s,tok,tries+1)},120);return}go(T.i+1);return}
     var r=el.getBoundingClientRect(),vh=innerHeight,fx=fixedEl(el),top=76,bot=vh-(fx?8:112);
     var inView=(fx&&r.top>=0&&r.bottom<=vh)||(r.top>=top&&r.bottom<=bot)||(r.height>bot-top&&r.top>=0&&r.top<=top+60);
-    if(!inView){try{el.scrollIntoView({block:r.height>bot-top?"start":"center",behavior:RED?"auto":"smooth"})}catch(e){el.scrollIntoView()}}
+    /* le cose da provare non devono restare sotto la spiegazione: sui telefoni bassi vanno in cima, e sotto c'e' posto */
+    var su=s.free&&!s.swipe&&(inView?Math.max(r.top,vh-r.bottom):(vh-r.height)/2)<240&&vh-r.height>330;if(su)inView=false;
+    if(!inView){try{el.scrollIntoView({block:su||r.height>bot-top?"start":"center",behavior:RED?"auto":"smooth"})}catch(e){el.scrollIntoView()}}
     setTimeout(function(){if(T&&tok===T.tok)show(s,el)},inView?0:(RED?80:560));
   }
   function show(s,el){
@@ -323,7 +325,8 @@
   S.cosa={sel:"#ish .icbox",tap:1,tapSel:"[data-cat]",pad:6,title:"La categoria scrive per te",text:"Toccane una e guarda il campo «Cosa» qui sopra: si compila da solo.",hint:"Tocca una categoria",after:700};
   function cosaPiena(){var e=q("#ift");return !!(e&&e.value)}
   S.cosaTua={sel:function(){var e=q("#ift");return e&&e.closest(".ifl")},pad:6,r:20,title:function(){return cosaPiena()?"Ecco, già scritto":"Con «Altro» scrivi tu"},text:function(){return cosaPiena()?"Se vuoi essere più preciso, tocca il campo e scrivi: il tuo testo resta.":"«Altro» non dice cosa fai, quindi il campo resta vuoto. Con le altre categorie si scrive da solo."}};
-  S.minuti={sel:"#ish .iwt",free:1,pad:6,title:"L’orario al minuto",text:"Per gli impegni scegli i minuti precisi, per esempio 9:37. Scorri le rotelle per provare.",nt:"Avanti"};
+  S.minuti={sel:"#ish .iwt",free:1,pad:6,title:"L’orario al minuto",text:"Per gli impegni scegli i minuti precisi, per esempio 9:37. Scorri le rotelle per provare"+(TOUCH?": la schermata resta ferma. Per chiuderla, tirala giù dalla barretta in alto.":"."),nt:"Avanti"};
+  S.salva={sel:"#ish [data-isave]",pad:6,title:"Salvi e si vede subito",text:"Appena tocchi il tasto, l’impegno è già nel calendario. Vale anche per i turni. Se manca la rete lo tengo io, e lo invio appena torna."};
   S.chiVede={sel:"#ish .ifcon",when:hasPt,free:1,pad:6,r:20,title:"Chi lo vede",text:function(){return "Decidi tu, impegno per impegno: «Solo io» e "+ptn()+" non può leggerlo, «Condiviso» se vuoi che lo veda, «Di coppia» se lo fate insieme."},nt:"Avanti"};
   S.vaiCoppia={sel:IK("coppia"),when:hasPt,before:sheetOff,tap:1,pad:6,title:"Tocca Di coppia",text:"Qui trovate gli impegni in comune.",wait:function(){return !!q("#ipart")},after:520};
   S.delPartner={sel:"#ipart",when:hasPt,pad:4,title:function(){return "Gli impegni di "+ptn()},text:"Qui compaiono gli impegni che ha scelto di condividere con te."};
@@ -347,10 +350,14 @@
       V(69,S.notte),V(69,S.riquadri),V(69,S.oraNotte),V(69,S.repChiudi),
       V(87,cp(S.add,{text:da>=86?"I tasti dei turni, dei giorni liberi e dei luoghi ora sono tutti uguali e in fila.":da>=85?"Ora il luogo di lavoro si sceglie subito, mentre colori i turni.":"Inserire i turni è cambiato: ora è tutto in una schermata, più semplice."})),
     ].concat(colora().map(function(s){return s.v?s:V(85,s)}),[
-      V(84,cp(S.sett,{when:function(){return page()!=="miei"||tv()!=="week"},nc:1})),
-      V(84,cp(S.imp,{text:"Ci sono novità anche qui."})),
-      V(84,S.impAdd),V(79,S.cosa),V(79,S.cosaTua),V(69,S.minuti),V(84,S.ripImp),V(84,S.ripImpPoi),
+      V(88,cp(S.sett,{when:function(){return page()!=="miei"||tv()!=="week"},nc:1})),
+      V(88,cp(S.imp,{text:da>=87?"Le novità si vedono da qui.":"Ci sono novità anche qui."})),
+      V(88,S.impAdd),V(79,S.cosa),V(79,S.cosaTua),
+      /* sul computer la schermata non si e' mai mossa */
+      V(gia&&!TOUCH?69:88,gia?cp(S.minuti,{title:"La schermata non scappa più",text:"Mentre scorri le rotelle ora resta ferma: prova. Per chiuderla, tirala giù dalla barretta in alto."}):S.minuti),
+      V(84,S.ripImp),V(84,S.ripImpPoi),
       V(82,gia?cp(S.chiVede,{title:"«Solo io» è davvero privato",text:function(){return "Ora "+ptn()+" non può più leggere i tuoi impegni «Solo io», nemmeno fuori dall’app. Se vuoi che ne veda uno, scegli «Condiviso» o «Di coppia»."}}):S.chiVede),
+      V(88,S.salva),
       V(69,S.vaiCoppia),V(69,S.delPartner),
       {card:1,final:1,ic:"party",before:function(){closeAll();return 420},title:"Spero vi piaccia!",text:function(){return "Queste erano tutte le novità. Buon lavoro"+(nm()?", "+nm():"")+"!"},btns:[{t:"Grazie!",main:1,next:1}]}
     ]).filter(function(s){return !s.v||s.v>da});
@@ -380,7 +387,7 @@
       S.notte,S.riquadri,S.oraNotte,S.repChiudi,
       cp(S.imp,{title:"Gli impegni",text:"Oltre ai turni puoi segnare cene, visite e appuntamenti. Tocca Impegni."}),
       {sel:"#iweek,#imese",place:"in",pad:4,title:"I tuoi impegni",text:"Tocca un giorno per aggiungere un impegno proprio lì. Ogni impegno ha una categoria con il suo colore."},
-      S.impAdd,S.cosa,S.cosaTua,S.minuti,S.ripImp,S.ripImpPoi,S.chiVede,
+      S.impAdd,S.cosa,S.cosaTua,S.minuti,S.ripImp,S.ripImpPoi,S.chiVede,S.salva,
       cp(S.vaiCoppia,{}),S.delPartner,
       cp(S.turni,{before:function(){return sheetOn()?sheetOff():0}}),
       {when:hasPt,sel:DK("insieme"),tap:1,title:"Tocca Insieme",text:"I turni di tutti e due.",wait:function(){return page()==="insieme"},after:560},

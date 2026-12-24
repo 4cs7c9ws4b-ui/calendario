@@ -1,13 +1,7 @@
 /* Fa parlare l'app del calendario con Firebase.
-   L'app chiede "miei" (i tuoi dati), "suoi" (quelli del partner)
+   window.__dati si risolve con le raccolte: "miei" (i tuoi dati), "suoi" (quelli del partner, se c'è)
    e "privati" (gli impegni «Solo io», che le regole fanno leggere solo a te). */
 (function(){
-  function vuota(){
-    return {
-      doc: function(){ var no = function(){ return Promise.reject(new Error("sola lettura")); }; return {set: no, delete: no, update: no}; },
-      onSnapshot: function(cb){ setTimeout(function(){ cb({docs: [], metadata: {fromCache: false}}); }, 0); return function(){}; }
-    };
-  }
   function soloCache(v){ try{ localStorage.setItem("turni-solo", v ? "1" : "0"); }catch(e){} }
 
   if(!window.FB || !FB.pronto){
@@ -72,20 +66,7 @@
     throw e;
   });
 
-  window.claude = {
-    use: function(cosa){
-      return pronto.then(function(ctx){
-        if(cosa === "user") return {isOwner: function(){ return Promise.resolve(true); }, can: function(){ return Promise.resolve(true); }};
-        if(cosa === "db") return {
-          collection: function(n){
-            if(n === "miei") return FB.datiRef(ctx.uid);
-            if(n === "privati") return FB.userRef(ctx.uid).collection("privati");
-            if(n === "suoi") return ctx.partner ? FB.datiRef(ctx.partner) : vuota();
-            return vuota();
-          }
-        };
-        return null;
-      });
-    }
-  };
+  window.__dati = pronto.then(function(ctx){
+    return {miei: FB.datiRef(ctx.uid), privati: FB.userRef(ctx.uid).collection("privati"), suoi: ctx.partner ? FB.datiRef(ctx.partner) : null};
+  });
 })();

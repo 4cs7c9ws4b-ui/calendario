@@ -142,14 +142,14 @@
 }
 @media (min-width:1000px) and (prefers-reduced-motion:reduce){.sdp,.sdi,.sdadd{transition:none}}
 @media (min-width:1000px) and (hover:hover){
-  .wrow:hover,.iwrow:hover,.iwr:hover{filter:brightness(.97)}
+  .wrow:hover,.iwr:hover{filter:brightness(.97)}
   .sdi:not([aria-current="page"]):hover{background:var(--sep)}
   .sdadd:hover{filter:brightness(.96)}
   .wnav{justify-content:space-between}
   .wnb{display:grid}
-  
-  
-  
+
+
+
   .rf:not(.on):hover{color:var(--fg)}
   .rs:hover,.wnb:hover,.repnot button:hover{filter:brightness(.97)}
 }
