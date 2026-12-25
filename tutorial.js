@@ -6,7 +6,9 @@
    Si riapre dal profilo: "Come funziona" (apriTutorial) e "Novità" (apriNovita).
    La schermata per colorare i turni ha la sua spiegazione, che si riapre anche dal "?" in alto (apriColora):
    i suoi passi stanno in colora(), con le scenette animate di scena(). Si prova tutto davvero ma non si salva niente.
-   Nella pagina Account, con #guida, ti accompagna a collegare il partner. */
+   Nella pagina Account, con #guida, ti accompagna a collegare il partner.
+   VERSIONE BREVE (guidaB, novitaB, coloraB, accountB): per ora la vede solo l'amministratore, vedi breve().
+   Quando va bene per tutti: breve() diventa sempre vera e i percorsi lunghi si tolgono. Regola: un passo per ogni cosa da sapere, due frasi al massimo. */
 (function(){
   "use strict";
   var VER=89,RECENTI=69,RELEASE=Date.UTC(2026,11,22,18,45);
@@ -448,19 +450,95 @@
     ],{});
   }
 
-  window.apriTutorial=function(){setTimeout(guida,60)};
-  window.apriColora=function(){if(!T)soloColora()};
-  window.apriNovita=function(){setTimeout(function(){novita(RECENTI)},60)};
+  /* ---------- versione breve ---------- */
+  function breve(){if(window.__fbAdmin)return true;var F=window.FB,u=ACC&&F&&F.auth&&F.auth.currentUser;return !!(u&&F.isAdmin(u.uid))}
+  function apriMese(){closeAll();if(page()!=="miei")return toWeek();if(tv()==="month")return 350;tap(DK("cal"));return 650}
+  function apriImpegno(){if(sheetOn())return 0;tap(IK("add"));return 620}
+  var B={
+    turno:{sel:"#cpens .pns",before:function(){prova("inizio");return 60},tap:1,tapSel:"[data-pn]",at:function(e){return e.querySelector("[data-pn]:not(.on)")||e.querySelector("[data-pn]")},only:1,pad:6,r:26,
+      title:"Scegli un turno",text:"È solo una prova: non salvo niente.",hint:"Tocca un turno",after:620},
+    giorni:{sel:"#wcalbox",before:function(){prova("resta");return 60},free:1,swipe:1,pad:6,inb:14,title:"Colora i giorni in cui lo fai",
+      text:function(){return pc()?"Toccali uno per uno, o trascina il mouse per prenderne tanti insieme.":"Toccali uno per uno, o passa il dito per prenderne tanti insieme."},
+      hint:function(){return pc()?"Trascina il mouse su più giorni":"Passa il dito su più giorni"},base:fv,done:function(b){return !document.querySelector(".wgrid.dip")&&fv()!==b},late:4500,after:1100},
+    salva:{sel:"#anext",when:function(){return !!q("#anext")&&!q(".cq")},cc:1,pad:6,title:"Poi salvi",text:"Finché non tocchi qui non cambia niente. Se sbagli, «Annulla» torna indietro di un passo."},
+    ripete:{sel:".cq",before:function(){return prova("sett")},pad:6,title:"Si ripete? Ci pensa l’app",text:"Colora una settimana, o un giro della tua rotazione: l’app riconosce lo schema e può continuarlo da sola."},
+    altri:{sel:"#cpens .pps",before:function(){prova("inizio");return 0},pad:6,r:28,title:"Libero, ferie e malattia",text:"Si colorano allo stesso modo. Con «Togli» svuoti un giorno già salvato."},
+    tuoi:{sel:"#addpage [data-fved]",pad:6,r:18,title:"Metti i tuoi turni",text:"Con «Modifica» scegli nome, orario, luogo e colore di ogni turno."},
+    insieme:{when:hasPt,sel:DK("insieme"),tap:1,title:"Tocca Insieme",text:function(){return "Per vedere i tuoi turni e quelli di "+ptn()+"."},wait:function(){return page()==="insieme"},after:560},
+    impegno:{sel:"#ish .icbox",before:apriImpegno,free:1,pad:6,title:"Scegli che cos’è",
+      text:function(){return "Tocca una categoria e il nome si scrive da solo. Sotto metti giorno e ora"+(hasPt()?", e scegli se "+ptn()+" può vederlo.":".")},nt:"Avanti"}
+  };
+  function coloraB(){run([B.turno,B.giorni,B.salva,B.ripete,B.altri,cp(B.tuoi,{nt:"Ho capito"})],{parte:1})}
+
+  function guidaB(){
+    var vai=false;
+    run([
+      {card:1,ic:"cal",title:"Ciao"+(nm()?" "+nm():"")+"!",text:"Vediamo l’essenziale in un paio di minuti. Quando un punto si illumina, toccalo.",
+        btns:[{t:"Iniziamo",main:1,next:1},{t:"Salta",skip:1}],before:toWeek},
+      cp(S.add,{title:"Aggiungi i tuoi turni",text:dove("Si parte da qui: tocca Aggiungi.","Si parte da qui: tocca il tasto arancione.")}),
+      B.turno,B.giorni,B.ripete,B.tuoi,
+      {sel:"#week",before:function(){prova("fine");return toWeek()},place:"in",pad:4,title:"La tua settimana",text:"Turni e ore, giorno per giorno. "+(TOUCH?"Scorri di lato per cambiare settimana.":"Con le frecce in alto cambi settimana.")},
+      cp(S.mese,{text:"Per vedere tutto il mese."}),
+      {sel:"#stats",pad:4,title:"Quanto hai lavorato",text:"Le ore del mese, sempre in alto. «Giorno per giorno» apre il resoconto completo."},
+      B.insieme,
+      {when:hasPt,sel:"#weekBoth",place:"in",pad:4,title:"I vostri turni",text:"Uno sotto l’altro, giorno per giorno. In «Liberi» trovi le ore in cui non lavora nessuno dei due."},
+      cp(S.imp,{before:toWeek,title:"Tocca Impegni",text:"Per cene, visite e appuntamenti."}),
+      B.impegno,
+      cp({sel:".hav",before:function(){closeAll();return 480},pad:6,title:"Il resto è nel profilo",text:"Dalla tua foto apri le ore notturne, l’account e, quando vuoi, di nuovo questa guida."},
+        hasPt()?{}:{title:"Vuoi collegare il partner?",text:"Vedrete i turni l’uno dell’altro. Puoi farlo quando vuoi: tocca la foto, poi «Account».",
+          btns:[{t:"Collega ora",fn:function(){seen();location.href="account.html#guida"}},{t:"Avanti",main:1,next:1}]}),
+      {card:1,final:1,ic:"party",before:function(){closeAll();return 380},title:"Tutto pronto!",text:"Per i dettagli sui turni c’è il «?» in alto, nella pagina Aggiungi.",
+        btns:[{t:"Coloro i miei turni",main:1,fn:function(){vai=true},next:1},{t:"Dopo",next:1}]}
+    ],{onEnd:function(){var w=toWeek();if(vai)setTimeout(function(){tap(DK("add"))},w+60)},onSkip:function(){}});
+  }
+
+  /* una novita' = un passo. v e' la versione in cui e' uscita, come in novita() */
+  function novitaB(da){
+    var solo88=da>=88,P=[
+      {card:1,k:"Novità",ic:"spark",title:solo88?"C’è una novità!":"Ecco le novità",text:solo88?"Ora ogni turno può avere il suo colore.":"Solo le cose che ti servono, una alla volta.",
+        btns:[{t:"Fammi vedere",main:1,next:1},{t:"Non ora",skip:1}],before:toWeek},
+      V(76,cp(S.menu,{title:"Il menu è a sinistra",text:"Turni e Impegni in alto, le pagine sotto. Le frecce accanto al titolo cambiano settimana o mese."})),
+      V(69,{sel:"#stats",before:apriMese,pad:4,title:"Il riepilogo è in alto",text:"Ora conta anche le ore notturne. Per il dettaglio tocca «Giorno per giorno»."}),
+      V(89,cp(S.add,{before:toWeek,text:da>=85?"Da qui scegli i colori dei turni.":"Inserire i turni ora è molto più veloce."})),
+      V(85,cp(B.giorni,{before:function(){prova("inizio");return 60}})),
+      V(85,B.ripete),
+      V(86,{sel:"#cpens .clu",before:function(){prova("inizio");return 60},pad:6,r:24,title:"Scegli dove lavori",text:"Tocca il luogo mentre colori: l’app lo ricorda per la prossima volta."}),
+      V(89,cp(B.tuoi,{before:function(){prova("inizio");return 60},title:"Un colore per ogni turno",text:"Tocca «Modifica», poi il turno, e scegli il colore. Lo ritrovi in tutto il calendario."})),
+      V(88,cp(S.imp,{before:toWeek,text:"Ci sono novità anche qui."})),
+      V(79,cp(S.cosa,{before:apriImpegno,title:"La categoria scrive per te",text:"Toccane una: il campo «Cosa» si compila da solo.",after:1100})),
+      V(88,cp(S.minuti,{before:apriImpegno,title:"L’orario al minuto",text:"Scorri le rotelle: "+(TOUCH?"la schermata resta ferma. Per chiuderla, tirala giù dalla barretta in alto.":"puoi scegliere anche 9:37.")})),
+      V(84,{sel:"#ifrip",before:apriImpegno,free:1,pad:6,title:"Un impegno fisso?",text:"Con «Ogni settimana» lo scrivi una volta sola.",nt:"Avanti"}),
+      V(82,cp(S.chiVede,{before:apriImpegno,title:"Decidi tu chi lo vede",text:function(){return "«Solo io» è davvero privato: "+ptn()+" non può leggerlo. Gli altri li vedete tutti e due."}})),
+      {card:1,final:1,ic:"party",before:function(){closeAll();return 420},title:"Tutto qui!",text:"Le rivedi quando vuoi dal profilo, in «Novità dell’app».",btns:[{t:"Ho capito",main:1,next:1}]}
+    ].filter(function(s){return !s.v||s.v>da});
+    if(!P.some(function(s){return !s.card&&(!s.when||s.when())})){seen();return}
+    run(P,{onEnd:toWeek,onSkip:function(){}});
+  }
+
+  function accountB(){
+    try{history.replaceState(null,"",location.pathname)}catch(e){}
+    function c(s){return function(){return !!q(s)}}
+    run([
+      {sel:'#modo [data-m="coppia"]',when:function(){var b=q('#modo [data-m="coppia"]');return !!b&&b.getAttribute("aria-selected")!=="true"},tap:1,pad:6,
+        title:"Tocca «In coppia»",text:"Così puoi collegare il partner.",wait:c('[data-a="crea"],[data-a="condividi"],.av.pt'),maxWait:8000,after:450},
+      {sel:'[data-a="crea"]',when:c('[data-a="crea"]'),cc:1,tap:1,pad:6,title:"Crea il codice",text:"Se invece ne hai già ricevuto uno, tocca Salta e scrivilo in «Ho un codice».",wait:c("#code"),maxWait:8000,after:450},
+      {sel:'[data-a="condividi"]',when:c('[data-a="condividi"]'),cc:1,pad:6,title:"Mandalo al partner",text:"Appena lo scrive nel suo account, siete collegati. Gli serve anche per iscriversi.",nt:"Ho capito"}
+    ],{});
+  }
+
+  window.apriTutorial=function(){setTimeout(breve()?guidaB:guida,60)};
+  window.apriColora=function(){if(!T)(breve()?coloraB:soloColora)()};
+  window.apriNovita=function(){setTimeout(function(){(breve()?novitaB:novita)(RECENTI)},60)};
 
   /* parte da sola: la prima volta guida completa, a chi c'era gia' le novita' */
   if(ACC){
-    if(/^#guida/.test(location.hash)){var t1=Date.now();(function w(){if(q("#modo")||q("#box .btn")){setTimeout(guidaAccount,500);return}if(Date.now()-t1<15000)setTimeout(w,200)})()}
+    if(/^#guida/.test(location.hash)){var t1=Date.now();(function w(){if(q("#modo")||q("#box .btn")){setTimeout(function(){(breve()?accountB:guidaAccount)()},500);return}if(Date.now()-t1<15000)setTimeout(w,200)})()}
     return;
   }
   function decide(){
     if(!window.__fbUid||visto()>=VER||T||document.getElementById("co"))return;
     var me=window.__fbMe||{},cr=me.creato,ms=cr?(cr.toMillis?cr.toMillis():cr.seconds?cr.seconds*1000:0):0;
-    if(lsGet(kOld())||visto()||(ms&&ms<RELEASE))novita(visto());else guida();
+    if(lsGet(kOld())||visto()||(ms&&ms<RELEASE))(breve()?novitaB:novita)(visto());else(breve()?guidaB:guida)();
   }
   var t0=Date.now();(function wait(){
     if(window.__fbUid&&window.__appPronto&&q("#dock,#side")){setTimeout(decide,900);return}

@@ -87,6 +87,6 @@
   FB.richiedi().then(function(u){U=u;return carica()}).catch(function(e){if(e&&e.code==="no-invito"){FB.esci().then(function(){location.replace("index.html#noinvito")});return}msg(FB.errore(e))});
 })();
 </script>
-<script src="tutorial.js"></script>
+<script src="tutorial.js?v=90"></script>
 </body>
 </html>
