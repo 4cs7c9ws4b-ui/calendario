@@ -1,10 +1,10 @@
 /* pagine di accesso, account e admin: stesso stile dell'app (v20) */
 :root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Montserrat,system-ui,sans-serif;
---bg:#F2F2F7;--card:#FFFFFF;--tile:#F2F2F7;--fg:#000;--mut:#8E8E93;--sep:rgba(60,60,67,.13);--red:#FF8D28;--ok:#34C759;--err:#FF3B30;
+--bg:#F2F2F7;--card:#FFFFFF;--tile:#F2F2F7;--fg:#000;--mut:#6C6C72;--sep:rgba(60,60,67,.13);--red:#FF8D28;--ort:#B14F00;--ok:#1F7A35;--err:#D70015;
 --pill-bg:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.45) 55%,rgba(255,255,255,.75)),rgba(0,0,0,.06);
 --pill-sh:inset 0 0 0 1px #fff,inset 1.5px 1.5px 2px #fff,inset -1px -1px 3px rgba(0,0,0,.08),0 4px 12px -4px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.08);
 color-scheme:light}
-:root[data-theme="dark"]{--bg:#000;--card:#1C1C1E;--tile:#2C2C2E;--fg:#fff;--sep:rgba(84,84,88,.5);--red:#FF9230;--ok:#30D158;--err:#FF453A;
+:root[data-theme="dark"]{--bg:#000;--card:#1C1C1E;--tile:#2C2C2E;--fg:#fff;--mut:#A1A1A9;--sep:rgba(84,84,88,.5);--red:#FF9230;--ort:#FFB376;--ok:#30D158;--err:#FF6961;
 --pill-bg:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 55%,rgba(255,255,255,.18));
 --pill-sh:inset 0 0 0 1px rgba(255,255,255,.35),inset 1.5px 1.5px 2px rgba(255,255,255,.55),inset -1px -1px 2px rgba(255,255,255,.12),0 4px 14px -4px rgba(0,0,0,.6);
 color-scheme:dark}
@@ -26,11 +26,15 @@ h2{font:700 13px/1.2 var(--font);text-transform:uppercase;letter-spacing:.04em;c
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:rgba(120,120,128,.14);border-radius:999px;padding:3px;margin:0 0 18px}
 .seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--pill-bg);box-shadow:var(--pill-sh);transition:transform .45s cubic-bezier(.34,1.4,.64,1)}
 .seg[data-v="1"] i{transform:translateX(100%)}
-.seg button{position:relative;z-index:1;border:0;background:none;padding:9px 6px;font-weight:600;font-size:14px;border-radius:999px}
+.seg button{position:relative;z-index:1;border:0;background:none;min-height:44px;padding:9px 6px;font-weight:600;font-size:15px;border-radius:999px;transition:color .2s ease}
 .seg button[aria-selected="false"]{color:var(--mut)}
 label.f{display:block;padding:10px 0;border-bottom:1px solid var(--sep)}
 label.f:last-child{border-bottom:0}
-label.f span{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+/* il campo in cui stai scrivendo: si accendono il nome e la riga sotto */
+label.f{cursor:text;transition:box-shadow .15s ease}
+label.f:focus-within{box-shadow:inset 0 -2px 0 var(--red)}
+label.f:focus-within>span{color:var(--ort)}
+label.f span{display:block;font-size:12px;transition:color .15s ease;color:var(--mut);margin-bottom:2px}
 label.f input{display:block;width:100%;border:0;background:none;padding:2px 0;font-size:17px;outline:none}
 .modi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .modo{border:0;background:var(--card);border-radius:18px;padding:14px 12px;text-align:left;box-shadow:0 0 0 1.5px transparent;transition:box-shadow .25s,transform .2s}
@@ -42,9 +46,9 @@ label.f input{display:block;width:100%;border:0;background:none;padding:2px 0;fo
 .btn{display:block;width:100%;margin-top:18px;border:0;border-radius:14px;padding:15px 16px;background:var(--red);color:#fff;font-weight:600;font-size:17px;text-align:center;text-decoration:none;transition:transform .15s,opacity .2s}
 .btn:active{transform:scale(.98)}
 .btn[disabled]{opacity:.5}
-.btn.alt{background:var(--card);color:var(--red)}
+.btn.alt{background:var(--card);color:var(--ort)}
 .btn.danger{background:var(--card);color:var(--err)}
-.link{display:block;margin:14px auto 0;border:0;background:none;color:var(--red);font-size:15px;text-align:center;text-decoration:none}
+.link{display:block;min-height:44px;padding:0 14px;margin:4px auto 0;border:0;background:none;color:var(--ort);font-size:15px;text-align:center;text-decoration:none}
 .msg{min-height:1.4em;margin:12px 4px 0;font-size:14px;color:var(--err);text-align:center}
 .msg.ok{color:var(--ok)}
 .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--sep)}
@@ -58,7 +62,7 @@ label.f input{display:block;width:100%;border:0;background:none;padding:2px 0;fo
 .mono{font:500 13px/1.3 ui-monospace,"SF Mono",Menlo,monospace;word-break:break-all}
 .note{color:var(--mut);font-size:13px;margin:8px 16px 0}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.top a{color:var(--red);text-decoration:none;font-size:16px}
+.top a{display:inline-flex;align-items:center;min-height:44px;color:var(--ort);text-decoration:none;font-size:16px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 6px}
 .stats div{background:var(--card);border-radius:18px;padding:14px 12px}
 .stats b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em}
@@ -84,6 +88,9 @@ label.f input{display:block;width:100%;border:0;background:none;padding:2px 0;fo
 /* indicatore in basso stile iPhone */
 #wel .hint{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:10px;opacity:0;animation:fadeUp .8s ease 1.6s both;cursor:grab}
 #wel .hint small{font:600 14px/1 var(--font);color:rgba(255,255,255,.7)}
+/* col mouse non si scorre: si clicca */
+#wel .mouse{display:none}
+@media (hover:hover) and (pointer:fine){#wel .hint{cursor:pointer}#wel .tocco{display:none}#wel .mouse{display:block}}
 #wel .chev{width:22px;height:12px;fill:none;stroke:#FF9F45;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:chev 1.8s ease-in-out 2.2s infinite}
 #wel .home{width:140px;height:5.5px;border-radius:99px;background:rgba(255,255,255,.92);animation:pill 1.8s cubic-bezier(.34,1.4,.64,1) 2.2s infinite}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -116,7 +123,7 @@ body.welc.go #main{transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .
 :root[data-theme="dark"] #wel .wfrost::before{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.07) 47%,rgba(255,255,255,.015) 53%,transparent 60%)}
 :root[data-theme="dark"] #wel .wfrost::after{background:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.07),transparent 60%)}
 @keyframes sheen{0%,20%{transform:translateX(-35%)}70%,100%{transform:translateX(35%)}}
-:root:not([data-theme="dark"]) #wel .hint small{color:rgba(80,30,0,.6)}
+:root:not([data-theme="dark"]) #wel .hint small{color:rgba(80,30,0,.85)}
 :root:not([data-theme="dark"]) #wel .home{background:rgba(40,20,10,.75)}
 :root:not([data-theme="dark"]) #wel .chev{stroke:#D9600F}
 @media (prefers-reduced-motion:reduce){#wel .wbg i,#wel .wfrost::before{animation:none}}

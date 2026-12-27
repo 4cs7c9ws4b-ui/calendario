@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="auth.css">
 </head>
 <body class="welc">
-<div id="wel" role="dialog" aria-label="Benvenuto. Scorri verso l'alto per entrare">
+<div id="wel" role="dialog" aria-label="Benvenuto. Scorri verso l'alto o premi Invio per entrare">
   <div class="wbg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><div class="wfrost" aria-hidden="true"></div>
   <div class="wc"><svg class="wsvg" viewBox="0 0 397 88" aria-hidden="true">
     <defs>
@@ -23,7 +23,7 @@
   </svg></div>
   <button type="button" class="hint" aria-label="Entra" style="border:0;background:none;padding:10px 40px 6px">
     <svg class="chev" viewBox="0 0 22 12"><path d="M2 10l9-7 9 7"/></svg>
-    <small>Scorri verso l'alto</small>
+    <small class="tocco">Scorri verso l'alto</small><small class="mouse">Clicca per entrare</small>
     <span class="home"></span>
   </button>
 </div>
@@ -85,7 +85,7 @@
     <div class="card">
       <label class="f" id="lnome" hidden><span>Nome</span><input id="nome" autocomplete="given-name" maxlength="30" placeholder="Come ti chiami"></label>
       <label class="f"><span>Email</span><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="nome@esempio.it"></label>
-      <label class="f"><span>Password</span><input id="pw" type="password" autocomplete="current-password" placeholder="Almeno 6 caratteri"></label>
+      <label class="f"><span>Password</span><input id="pw" type="password" autocomplete="current-password" placeholder="La tua password"></label>
     </div>
 
     <div id="reg" hidden>
@@ -129,7 +129,7 @@
     [].forEach.call(document.querySelectorAll("#seg [data-t]"),function(b){b.setAttribute("aria-selected",String((b.dataset.t==="1")===v))});
     $("lnome").hidden=!v;$("reg").hidden=!v;$("forgot").hidden=v;
     $("go").textContent=v?"Crea account":"Accedi";
-    $("pw").setAttribute("autocomplete",v?"new-password":"current-password");
+    $("pw").setAttribute("autocomplete",v?"new-password":"current-password");$("pw").placeholder=v?"Almeno 6 caratteri":"La tua password";
     msg("");
   }
   $("seg").addEventListener("click",function(e){var b=e.target.closest("[data-t]");if(b)setReg(b.dataset.t==="1")});
