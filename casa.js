@@ -124,8 +124,9 @@ window.Casa=(function(){
   const ARR={gg:7,ord:["res","set","turno","imp","eli"],off:["eli"],note:1};
   let prD=null,prV=null;
   function pref(){const d=P.VISTA&&P.VISTA.miei&&P.VISTA.miei.casa||null;if(prV&&prD===d)return prV;prD=d;
+    if(d)Tinta.segui(d.tinta);
     const x=d||{},a=x.arr||{},B=ARR.ord,L=l=>(Array.isArray(l)?l:[]).filter((b,i,z)=>B.includes(b)&&z.indexOf(b)===i),ord=L(a.ord);
-    return prV={tu:x.tu,im:x.im,pctu:x.pctu,pcim:x.pcim,apre:/^(miei|impegni)$/.test(x.apre)?x.apre:"arrivo",intro:x.intro!==0,
+    return prV={og:x.og,pcog:x.pcog,tinta:typeof x.tinta==="string"?x.tinta:"ara",tu:x.tu,im:x.im,pctu:x.pctu,pcim:x.pcim,apre:/^(miei|impegni)$/.test(x.apre)?x.apre:"arrivo",intro:x.intro!==0,
       spente:Array.isArray(x.spente)?x.spente.filter(v=>typeof v==="string"):[],
       arr:{gg:[2,3,7].includes(a.gg)?a.gg:ARR.gg,ord:ord.concat(B.filter(b=>!ord.includes(b))),off:Array.isArray(a.off)?L(a.off):ARR.off,note:a.note===0?0:1}}}
   function prefVa(n){if(P.attesa)return;P.appenaPuoi(()=>P.dbSave([["miei","casa",Object.assign({v:1},P.VISTA.miei.casa,n)]],"Le tue preferenze non sono state salvate"))}
@@ -165,27 +166,41 @@ window.Casa=(function(){
   const GUSCI=".card,.n-hero,.n-bx,.n-rie,.n-gse,.n-w>.n-in,.ihero",RIGHE=".n-dy,.n-ind,.lgbar,.n-mdw,.n-seg,.n-nav,.n-fil,.n-gca,.iact";
   const NUMERI=".n-big,.n-num,.tile .num,.total>.wt,.istats b";
   const inVista=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0};
+  const anelloVivo=(r,d,po)=>{po(r,2,.6);const c=$$("circle",r)[1];M.anima(c,[{strokeDashoffset:"97.4"},{strokeDashoffset:getComputedStyle(c).strokeDashoffset}],"pagina",{delay:d+200})};
   function dentro(e,d){
     const su=(x,j,y)=>M.anima(x,[{opacity:0,translate:`0 ${y===undefined?9:y}px`},{opacity:1,translate:"none"}],"morbida",{delay:d+j*36});
     const po=(x,j,s)=>M.anima(x,[{opacity:0,scale:String(s||.5)},{opacity:1,scale:"1"}],"gioia",{delay:d+j*36});
     const K=(s,j,f,m)=>$$(s,e).filter(x=>!x.closest(".mv")).slice(0,26).forEach((x,i)=>(f||su)(x,(j||0)+Math.min(i,m||9)));
     if(e.matches(".n-hero")){const t=e.firstElementChild,h=$("h2",t),r=$(".n-ring",e);[...t.children].forEach((x,i)=>{if(x!==h)su(x,i*1.5)});M.lettere(h,d+30);
-      if(r){po(r,2,.6);const c=$$("circle",r)[1];M.anima(c,[{strokeDashoffset:"97.4"},{strokeDashoffset:getComputedStyle(c).strokeDashoffset}],"pagina",{delay:d+200})}return}
+      if(r)anelloVivo(r,d,po);return}
     if(e.matches(".n-in")&&e.parentNode.classList.contains("or")){const h=$("h2",e);[...e.children].forEach((x,i)=>{if(x!==h)su(x,i*1.5)});M.lettere(h,d+30);return}
     if(e.matches(".n-bx,.n-in,.n-rie,.n-gse")){
       K(".n-cap,.n-wh,h3,.n-ghd",0);K(".n-ti>.n-q,.n-r>.n-q",0,po);K(".n-ti>span,.n-r>span",1);K(".n-tag,.n-ck,.n-el",2,po);K(".n-nt",3);
       K(".n-g7",1,po);K(".n-so",3);K(".n-big",1);K(".n-fg",2);K(".n-rq",1);K(".n-mm",1);K(".n-voce,.n-gior",1);K(".n-wr",1);K(".n-ln",1);K(".n-lu>div",2);K(".n-dt>span",2);
+      /* i riquadri di Oggi */
+      K(".o-im,.o-pi",1);K(".o-ap>i,.o-pi>i",2,po);K(".o-im .n-ck",3,po);K(".o-pr",1);M.allunga($$(".o-co .o-bin>i",e),d+160);K(".o-co em,.o-sc span",5);K(".o-co s",8,po);K(".o-rs>div:first-child>*",1);K(".o-dm>*",0);
+      const r=$(".n-ring",e);if(r)anelloVivo(r,d,po);
+      $$(".o-pr>i",e).slice(0,8).forEach((x,i)=>M.anima(x,[{scale:"1 0"},{scale:"1 1"}],"morbida",{delay:d+110+i*40}));
+      if(e.closest("#nog"))$$(".n-mm>span:not(.vuo)",e).forEach((x,i)=>M.anima(x,[{opacity:0,scale:".6"},{opacity:1,scale:"1"}],"gioia",{delay:d+60+(i%7+(i/7|0))*26}));
       $$(".n-br",e).forEach(b=>{K(".n-br span",1);M.cresce(b,d+90)});M.allunga($$(".n-lu i",e),d+150);M.allunga($$(".n-ln i",e),d+130);return}
     /* le schermate di sempre */
     K(".head-row,.sthd,.fhead,.when,.big,.nft",0);K(".wrow,.iwr,.irow,.line,.axis,.fday",1);K(".tile",1,po);
     const G=$$(".n-d",e);G.forEach((x,i)=>{const z=d+i%7*13+(i/7|0)*30;M.anima(x,[{opacity:0,scale:".9"},{opacity:1,scale:"1"}],"morbida",{delay:z});
       $$(".n-pl,.n-ics i,.n-due i,.n-ev",x).forEach(y=>M.anima(y,[{opacity:0,scale:".4"},{opacity:1,scale:"1"}],"gioia",{delay:z+90}))});
     if(G.length)po($(".n-an",e),9,.8);const t=$(".n-mh h2",e);if(t)M.lettere(t,d+20,360)}
+  let OCCHIO=null;
+  function dopo(p){if(!window.IntersectionObserver)return;if(OCCHIO)OCCHIO.disconnect();
+    OCCHIO=new IntersectionObserver(L=>L.forEach(x=>{if(!x.isIntersecting)return;OCCHIO.unobserve(x.target);const e=x.target.firstElementChild;if(M.RED.matches||document.body.classList.contains("n-mod"))return;
+      const N=$$(NUMERI,e).filter(n=>!n.closest(".mv")).map(n=>[n,M.misN(n)]).filter(n=>n[1]&&/[1-9]/.test(n[1].t));
+      M.anima(e,[{opacity:0,transform:"translateY(26px) scale(.985)"},{opacity:1,transform:"none"}],"morbida");dentro(e,90);N.forEach(([n,m])=>M.gira(n,null,200,m))}));
+    $$("#nog .n-w",p).forEach(w=>{if(!inVista(w))OCCHIO.observe(w)})}
   function cascata(p,d0){if(!p||M.RED.matches||document.hidden)return;d0=d0||0;
     /* dall'alto in basso e da sinistra a destra, come si vedono: nel codice l'ordine puo' essere un altro */
     const dove=e=>{const r=e.getBoundingClientRect();return Math.round(r.top/16)*1e4+r.left};
     M.ferma(p);const T=$$(GUSCI+","+RIGHE,p).filter(e=>!e.closest(".mv")&&e!==p.__fermo&&inVista(e)).map(e=>[dove(e),e]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(!T.length)return;
-    const N=$$(NUMERI,p).filter(e=>!e.closest(".mv")&&inVista(e)).map(e=>[e,M.misN(e)]).filter(x=>x[1]&&/[1-9]/.test(x[1].t)),Q=new Map();let i=0;
+    const N=$$(NUMERI,p).filter(e=>!e.closest(".mv")&&inVista(e)).map(e=>[e,M.misN(e)]).filter(x=>x[1]&&/[1-9]/.test(x[1].t)),Q=new Map(),og=p.dataset.page==="arrivo";let i=0;
+    /* in Oggi parte il turno del giorno, poi i riquadri; quelli piu' in basso si riempiono quando ci arrivi */
+    if(og){if(Casa.ogEntra)Casa.ogEntra(d0);i=3;dopo(p)}
     for(const e of T){const d=d0+Math.min(i,9)*44;
       if(e.matches(".lgbar")){$$(".lgc",e).slice(0,8).forEach((x,j)=>M.anima(x,[{opacity:0,translate:"18px 0"},{opacity:1,translate:"none"}],"morbida",{delay:d+20+j*40}));i++;continue}
       const g=e.matches(GUSCI);M.anima(e,[{opacity:0,transform:g?"translateY(26px) scale(.985)":"translateY(14px)"},{opacity:1,transform:"none"}],"morbida",{delay:d});Q.set(e,d);if(!e.matches(".n-dy"))i++}
@@ -262,10 +277,25 @@ window.Casa=(function(){
   /* i prossimi sette giorni in una riga: sotto a ogni giorno da che ora a che ora lavori, e un puntino per impegno */
   const pill=t=>!t?'<span class="n-p7 no"></span>':lav(t)?`<span class="n-p7${t.spento?" spento":""}" style="--c:${colT(t)}">${ic(icoT(t))}${t.s?`<b>${h5(t.s)}</b><b>${t.e?h5(t.e):""}</b>`:`<b>${num(P.hours(t.x))}</b><b>h</b>`}</span>`:`<span class="n-p7 ic" style="--c:${colT(t)}">${ic(icoT(t))}</span>`;
   const dice=(k,t,I)=>cap(lungo(k))+(P.HOL[k]?", "+P.HOL[k]:"")+(t?", "+(lav(t)?nomeT(t)+" "+oraT(t):{lib:"libero",fer:"ferie",mal:"malattia"}[t.t]):"")+(I.length?", "+I.map(o=>o.x.titolo).join(", "):"");
-  function setteP(){const G=[0,1,2,3,4,5,6].map(i=>piu(oggiK(),i));let h=0,n=0;
+  /* le settimane una accanto all'altra: scorri di lato, o usa le frecce. Il titolo segue quella che si vede. L: [{t: titolo, r: riga accanto, h: i giorni}] */
+  const NAS=9,nasPos={};
+  const tratto=(a,b)=>`${da(a).getDate()}${da(a).getMonth()===da(b).getMonth()?"":" "+P.MESI[da(a).getMonth()].slice(0,3)} – ${da(b).getDate()} ${P.MESI[da(b).getMonth()].slice(0,3)}`;
+  const frecce=()=>`<span class="n-fre"><button type="button" data-nas="-1" aria-label="Settimana prima" disabled>${ic("dx")}</button><button type="button" data-nas="1" aria-label="Settimana dopo">${ic("dx")}</button></span>`;
+  const nastro=(id,L)=>`<div class="n-nas" data-id="${id}">${L.map(p=>`<div data-t="${p.t}" data-r="${p.r}">${p.h}</div>`).join("")}</div>`;
+  const nasPag=id=>nasPos[id]||0;
+  function nasTitolo(n){const b=n.closest(".n-set,.n-in"),i=Math.round(n.scrollLeft/(n.clientWidth||1)),p=n.children[i];if(!b||!p||n.__i===i)return;n.__i=nasPos[n.dataset.id]=i;$("[data-nt0]",b).textContent=p.dataset.t;$("[data-nr0]",b).textContent=p.dataset.r;
+    const f=$$("[data-nas]",b);f[0].disabled=i<1;f[1].disabled=i>n.children.length-2}
+  /* dopo un ridisegno si resta sulla settimana che si stava guardando */
+  const nastri=el=>$$(".n-nas",el).forEach(n=>{if(!n.clientWidth)return;n.scrollLeft=(nasPos[n.dataset.id]||0)*n.clientWidth;nasTitolo(n)});
+  document.addEventListener("scroll",e=>{const n=e.target;if(n.classList&&n.classList.contains("n-nas")&&!n.closest(".mv")&&n.clientWidth)nasTitolo(n)},{capture:true,passive:true});
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nas]");if(!b)return;const n=$(".n-nas",b.closest(".n-set,.n-in"));M.vibra(4);n.scrollTo({left:(Math.round(n.scrollLeft/n.clientWidth)+Number(b.dataset.nas))*n.clientWidth,behavior:M.RED.matches?"instant":"smooth"})});
+  function setteP(){const S=[...Array(P.dk()?1:NAS)].map((_,i)=>sette(i));
+    if(P.dk())return {k:"set",h:`<section class="n-bx n-set"><div class="n-cap"><b>${S[0].t}</b><span>${S[0].r}</span></div>${S[0].h}</section>`};
+    return {k:"set",h:`<section class="n-bx n-set"><div class="n-cap due"><div><b data-nt0>${S[0].t}</b><span data-nr0>${S[0].r}</span></div>${frecce()}</div>${nastro("arr",S)}</section>`}}
+  function sette(s){const G=[0,1,2,3,4,5,6].map(i=>piu(oggiK(),s*7+i));let h=0,n=0;
     const c=G.map((k,i)=>{const t=turno(k),I=impegni(k);h+=oreT(t);n+=I.length;
-      return `<button type="button" class="n-g7${i?"":" og"}${P.HOL[k]||da(k).getDay()===0?" fe":""}" data-ng="${k}" aria-label="${esc(dice(k,t,I))}"><small>${"LMMGVSD"[dow(k)]}</small><b>${da(k).getDate()}</b>${pill(t)}<span class="n-pt">${I.slice(0,3).map(o=>`<i style="background:${colI(o)}"></i>`).join("")}${I.length>3?"<u>+</u>":""}</span></button>`}).join("");
-    return {k:"set",h:`<section class="n-bx n-set"><div class="n-cap"><b>I prossimi 7 giorni</b><span>${h||!n?num(h)+" ore":""}${h&&n?", ":""}${n?plu(n,"impegno","impegni"):""}</span></div><div class="n-sette">${c}</div></section>`}}
+      return `<button type="button" class="n-g7${i||s?"":" og"}${P.HOL[k]||da(k).getDay()===0?" fe":""}" data-ng="${k}" aria-label="${esc(dice(k,t,I))}"><small>${"LMMGVSD"[dow(k)]}</small><b>${da(k).getDate()}</b>${pill(t)}<span class="n-pt">${I.slice(0,3).map(o=>`<i style="background:${colI(o)}"></i>`).join("")}${I.length>3?"<u>+</u>":""}</span></button>`}).join("");
+    return {t:s?tratto(G[0],G[6]):"I prossimi 7 giorni",r:(h||!n?num(h)+" ore":"")+(h&&n?", ":"")+(n?plu(n,"impegno","impegni"):""),h:`<div class="n-sette">${c}</div>`}}
 
   /* un giorno: il turno e gli impegni, con la nota sempre in vista */
   const casella=(nn,t,ph)=>`<textarea class="n-nt" rows="1" maxlength="300" data-nn="${nn}" aria-label="${esc(t)}" placeholder="${ph}"></textarea>`;
@@ -306,7 +336,7 @@ window.Casa=(function(){
     F.push({k:"mod",h:`<button type="button" class="n-mdw" data-na="pers">${ic("pers")}Personalizza</button>`});
     /* i dati sono appena arrivati: la schermata entra adesso, come se si aprisse ora */
     if(box.__att){box.__att=false;arrivati(box,()=>accorda(box,F,true));if(M.visto(box)){$$("textarea.n-nt",box).forEach(cresci);cascata(box.parentNode,0)}return}
-    accorda(box,F,primo)}
+    accorda(box,F,primo);nastri(box)}
   /* dal giorno toccato nella striscia si scende fino a lui */
   function vaiG(k){const e=$(`#narr .n-dy[data-gio="${k}"]`);if(!e){turnoApri(k);return}
     const sw=$("#arrpage>.iswrow"),y=e.getBoundingClientRect().top+scrollY-(sw&&sw.offsetHeight?sw.offsetHeight+22:96);
@@ -328,41 +358,28 @@ window.Casa=(function(){
     if(D.ng){M.vibra(4);if(b.closest("#narr"))vaiG(D.ng);else turnoApri(D.ng);return}
     if(D.npiu){P.impNuovo({data:D.npiu});return}
     const f=AZ[D.na];if(f)f(b)});
-  const AZ={pers:()=>persApri(),gusti:()=>{P.usersClose();setTimeout(gusti,180)}};
+  const AZ={pers:()=>AZ.modo(),gusti:()=>{P.usersClose();setTimeout(gusti,180)}};
 
   /* il + di In arrivo chiede cosa aggiungere */
-  function aggiungi(){P.appenaPuoi(()=>{P.sheetOpen("n-fo n-sce",`<p class="ut">Cosa aggiungi?</p><button type="button" class="n-sc" data-v="t">${q("lavoro","var(--n-or)")}<span><b>Turni</b><small>Colori i giorni sul mese, anche tanti insieme</small></span>${ic("dx")}</button><button type="button" class="n-sc" data-v="i">${q("mese","var(--vio)")}<span><b>Un impegno</b><small>Con l’orario e cosa devi fare</small></span>${ic("dx")}</button>`,"Cosa aggiungi",e=>{const b=e.target.closest("[data-v]");if(!b)return;P.buzz();P.sheetClose();
+  function aggiungi(){P.appenaPuoi(()=>{P.sheetOpen("n-fo n-sce",`<p class="ut">Cosa aggiungi?</p><button type="button" class="n-sc" data-v="t">${q("lavoro","var(--n-or)")}<span><b>Turni</b><small>Colori i giorni sul mese, anche tanti insieme</small></span>${ic("dx")}</button><button type="button" class="n-sc" data-v="i">${q("mese","var(--n-or)")}<span><b>Un impegno</b><small>Con l’orario e cosa devi fare</small></span>${ic("dx")}</button>`,"Cosa aggiungi",e=>{const b=e.target.closest("[data-v]");if(!b)return;P.buzz();P.sheetClose();
       if(b.dataset.v==="t")P.showTab("aggiungi");else P.impNuovo({data:oggiK()})})})}
 
-  /* ================================ personalizza In arrivo ================================ */
-  const BL={res:["riep","Il tuo resoconto","var(--n-or)"],set:["sett","I prossimi 7 giorni","var(--n-notte)"],turno:["lavoro","I turni","var(--cyan)"],imp:["mese","Gli impegni","var(--vio)"],eli:["ins","","#FF2D55"]};
-  const nomeB=b=>b==="eli"?"I turni di "+esc(P.fn1(P.hisName())):BL[b][1];
+  /* ================================ personalizza ================================ */
   const leva=(on,a,n)=>`<button type="button" class="lsw${on?" on":""}" role="switch" aria-checked="${!!on}" aria-label="${n}" ${a}><i></i></button>`;
   const scelta=(k,L,on,n)=>`<div class="isw two${L.length===3?" tre":""}" role="tablist" aria-label="${n}"><i class="iswp" aria-hidden="true"></i>${L.map(([v,t])=>`<button type="button" data-ps="${k}" data-v="${v}" aria-selected="${String(v)===String(on)}">${t}</button>`).join("")}</div>`;
-  function persApri(){P.appenaPuoi(()=>{const p=pref(),A={gg:p.arr.gg,ord:p.arr.ord.slice(),off:p.arr.off.slice(),note:p.arr.note},B=A.ord.filter(b=>b!=="eli"||!P.solo());
-    const sh=P.sheetOpen("n-fo",`<p class="ut">In arrivo, come vuoi tu</p>
-      <div class="ifl"><span>Quanti giorni</span>${scelta("gg",[[2,"Oggi e domani"],[3,"3 giorni"],[7,"Settimana"]],A.gg,"Quanti giorni")}</div>
-      <div class="ifl"><span>Cosa vedi, e in che ordine</span><div class="n-ord">${B.map(b=>`<div class="n-o${A.off.includes(b)?" sp":""}" data-b="${b}"><button type="button" class="n-man" aria-label="Sposta ${nomeB(b)}">${ic("su")}</button>${q(BL[b][0],BL[b][2],1)}<span>${nomeB(b)}</span>${leva(!A.off.includes(b),`data-pl="${b}"`,nomeB(b))}</div>`).join("")}</div></div>
-      <div class="n-ord n-uno"><div class="n-o"><span>Scrivere le note da qui</span>${leva(A.note,'data-pl="note"',"Scrivere le note da qui")}</div></div>
-      <button type="button" class="ibig" data-pok="1">Fatto</button>`,"Personalizza In arrivo",e=>{
-        const s=e.target.closest("[data-ps]"),l=e.target.closest("[data-pl]");
-        if(e.target.closest("[data-pok]")){P.sheetClose();return}
-        if(s){$$("[data-ps]",s.parentNode).forEach(x=>x.setAttribute("aria-selected",String(x===s)));P.cpPlace(sh,false);P.buzz();A.gg=+s.dataset.v;prefVa({arr:A});return}
-        if(l){const on=!l.classList.contains("on"),b=l.dataset.pl;l.classList.toggle("on",on);l.setAttribute("aria-checked",String(on));P.buzz();
-          if(b==="note")A.note=on?1:0;else{l.closest(".n-o").classList.toggle("sp",!on);A.off=on?A.off.filter(x=>x!==b):A.off.concat(b)}prefVa({arr:A})}});
-    requestAnimationFrame(()=>P.cpPlace(sh,true));
-    ordina($(".n-ord",sh),L=>{A.ord=L.concat(A.ord.filter(b=>!L.includes(b)));prefVa({arr:A})})})}
   /* dal profilo: tutto quello che si puo' mettere come vuoi tu */
   function gusti(){P.appenaPuoi(()=>{const p=pref(),
     v=(k,i,c,t,s)=>`<button type="button" class="n-sc" data-v="${k}">${q(i,c)}<span><b>${t}</b><small>${s}</small></span>${ic("dx")}</button>`;
-    const sh=P.sheetOpen("n-fo n-sce",`<p class="ut">Come vuoi tu</p>${v("arrivo","arr","var(--n-or)","In arrivo","Quanti giorni, cosa vedi e in che ordine")}${v("miei","lavoro","var(--cyan)","Home dei turni","I riquadri: aggiungi, togli, sposta")}${v("impegni","mese","var(--vio)","Home degli impegni","I riquadri: aggiungi, togli, sposta")}
-      <div class="ifl"><span>L’app si apre su</span>${scelta("apre",[["arrivo","In arrivo"],["miei","Turni"],["impegni","Impegni"]],p.apre,"L’app si apre su")}</div>
+    const sh=P.sheetOpen("n-fo n-sce",`<p class="ut">Come vuoi tu</p>${v("arrivo","pers","var(--n-or)","Oggi","I riquadri: aggiungi, togli, sposta")}${v("miei","lavoro","var(--n-or)","Home dei turni","I riquadri: aggiungi, togli, sposta")}${v("impegni","mese","var(--n-or)","Home degli impegni","I riquadri: aggiungi, togli, sposta")}
+      <div class="ifl"><span>Colore principale</span><div class="n-tin" role="radiogroup" aria-label="Colore principale">${Tinta.L.map(c=>`<button type="button" role="radio" data-tin="${c[0]}" aria-checked="${c[0]===p.tinta}" aria-label="${c[1]}" title="${c[1]}" style="--c:${c[2]}">${ic("ok")}</button>`).join("")}</div></div>
+      <div class="ifl"><span>L’app si apre su</span>${scelta("apre",[["arrivo","Oggi"],["miei","Turni"],["impegni","Impegni"]],p.apre,"L’app si apre su")}</div>
       <div class="n-ord n-uno"><div class="n-o"><span>Animazione quando apri l’app</span>${leva(p.intro,'data-pl="intro"',"Animazione quando apri l’app")}</div></div>`,"Personalizza",e=>{
+        const n=e.target.closest("[data-tin]");if(n){$$("[data-tin]",n.parentNode).forEach(x=>x.setAttribute("aria-checked",String(x===n)));P.buzz();Tinta.segui(n.dataset.tin);M.batte(n,.8);prefVa({tinta:n.dataset.tin});return}
         const s=e.target.closest("[data-ps]"),l=e.target.closest("[data-pl]"),b=e.target.closest(".n-sc");
         if(s){$$("[data-ps]",s.parentNode).forEach(x=>x.setAttribute("aria-selected",String(x===s)));P.cpPlace(sh,false);P.buzz();prefVa({apre:s.dataset.v});return}
         if(l){const on=!l.classList.contains("on");l.classList.toggle("on",on);l.setAttribute("aria-checked",String(on));P.buzz();prefVa({intro:on?1:0});return}
-        if(!b)return;const t=b.dataset.v;P.buzz();P.sheetClose();if(P.tab!==t)P.showTab(t);if(t==="arrivo"){setTimeout(persApri,260);return}
-        if(t==="miei"){if(P.TV!=="home")P.tvSet("home",true)}else if(P.impView!=="casa")P.ivGo("casa");setTimeout(()=>{if(P.tab===t&&!Casa.inModifica())AZ.modo()},420)});
+        if(!b)return;const t=b.dataset.v;P.buzz();P.sheetClose();if(P.tab!==t)P.showTab(t);if(t==="arrivo"){}
+        else if(t==="miei"){if(P.TV!=="home")P.tvSet("home",true)}else if(P.impView!=="casa")P.ivGo("casa");setTimeout(()=>{if(P.tab===t&&!Casa.inModifica())AZ.modo()},420)});
     requestAnimationFrame(()=>P.cpPlace(sh,true))})}
   /* un elenco che si riordina trascinando la maniglia: chi fa posto ci scivola */
   function ordina(box,fatto1){let S=null;
@@ -388,14 +405,14 @@ window.Casa=(function(){
     if(F.od&&tutti&&x.ng){const g=Object.assign({},x.ng);delete g[F.od];for(const k in g)if(k<o.data)delete g[k];if(Object.keys(g).length)o.ng=g}}
   Object.assign(Casa,{
     /* gli attrezzi per gli altri file */
-    k:{M,P,$,$$,lim,esc,cap,IC,ic,q,iso,da,piu,oggiK,dist,dow,hm,adesso,h5,hh,num,plu,lungo,corto,nome,NUM,nImp,dateIn,turno,lav,oltre,notturno,colT,icoT,oreT,oraT,nomeT,impegni,colI,oraI,icoI,fatto,chiuso,prossimi,
-      noteTutte,notaDi,noteOps,casella,tag,viso,apreI,cresci,pref,prefVa,spenteVa,accorda,arrivati,crea,cascata,dentro,inVista,pagina,cartaT,cartaI,titoloG,dice,AZ,leva,scelta,ordina,trova,GUSCI},
+    k:{tratto,frecce,nastro,nasPag,nastri,M,P,$,$$,lim,esc,cap,IC,ic,q,iso,da,piu,oggiK,dist,dow,hm,adesso,h5,hh,num,plu,lungo,corto,nome,NUM,nImp,dateIn,turno,lav,oltre,notturno,colT,icoT,oreT,oraT,nomeT,impegni,colI,oraI,icoI,fatto,chiuso,prossimi,
+      noteTutte,notaDi,turnoApri,noteOps,casella,tag,viso,apreI,cresci,pref,prefVa,spenteVa,accorda,arrivati,crea,cascata,dentro,inVista,pagina,cartaT,cartaI,titoloG,dice,AZ,leva,scelta,ordina,resoconto,anello,trova,GUSCI},
     avvia(p){Object.defineProperties(P,Object.getOwnPropertyDescriptors(p))},
     prima:()=>P.VISTA?pref().apre:"arrivo",
     foto,entra,arrivo,aggiungi,spente,tieni,
     /* nella barra del titolo, sul computer: Personalizza, che in modifica diventa Fatto */
     titolo(e,s){if(s.m){Casa.titoloMese(e,s);return}
-      const si=P.tab!=="arrivo"&&!!Casa.inModifica&&Casa.inModifica(),h=s.p&&!P.attesa?`<button type="button" class="n-pers${si?" si":""}" data-na="${P.tab==="arrivo"?"pers":"modo"}">${ic(si?"ok":"pers")}<span>${si?"Fatto":"Personalizza"}</span></button>`:"";
+      const si=!!Casa.inModifica&&Casa.inModifica(),h=s.p&&!P.attesa?`<button type="button" class="n-pers${si?" si":""}" data-na="modo">${ic(si?"ok":"pers")}<span>${si?"Fatto":"Personalizza"}</span></button>`:"";
       if(e.__h===h)return;const v=e.__h&&h&&M.visto(e);e.__h=h;if(v)M.sciogli(e.firstElementChild,()=>{e.innerHTML=h},200);else e.innerHTML=h}
   });
   return Casa})();

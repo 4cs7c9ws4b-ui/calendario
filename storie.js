@@ -28,7 +28,7 @@ window.Storie=(function(){
   const metti=(x,i,c,l)=>{const s=x.$$(".gr>span")[i];s.insertAdjacentHTML("beforeend",`<i style="--c:${c}">${l}</i>`);return s.lastElementChild};
   const V={
     /* la schermata si compone, il dito spunta un impegno e il resoconto se ne accorge */
-    arrivo:{k:C.P,ms:6400,h:()=>`<div class="he"><div><small>Il tuo resoconto</small><strong class="t1">Lavori fino alle 22</strong></div><span class="an"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.500"/><circle cx="18" cy="18" r="15.500" transform="rotate(-90 18 18)"/></svg><b>0/1</b>${svg(OK,"ck")}</span></div>
+    arrivo:{k:C.P,ms:6400,h:()=>`<div class="he"><div><small>Turno di pomeriggio</small><strong class="t1">14:00 – 22:00</strong></div><span class="an"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.500"/><circle cx="18" cy="18" r="15.500" transform="rotate(-90 18 18)"/></svg><b>0/1</b>${svg(OK,"ck")}</span></div>
       <div class="bx g7">${SET.map(([g,o,c])=>`<div><em>${g}</em><span class="pl" style="--c:${c}">${o}</span></div>`).join("")}</div>
       <div class="sw"><em>${svg(OK)}</em><div class="bx ri" style="--c:${C.L}"><i>${svg('<path pathLength="1" d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>')}</i><p><span>Palestra</span><small>Schiena e bicipiti</small></p><div class="cb"><u></u>${svg(OK)}</div></div></div>`,
       via(x){x.sale(x.$(".he"),80);x.sale(x.$(".g7"),200);x.sale(x.$(".sw"),330);
@@ -70,19 +70,19 @@ window.Storie=(function(){
   };
   const pt=()=>((window.__fbPartner||{}).nome||"").split(" ")[0],nm=()=>((window.__fbMe||{}).nome||"").split(" ")[0];
   const guida=()=>[
-    {s:"arrivo",t:"Ciao"+(nm()?" "+nm():"")+", la tua giornata è qui",p:"Turni e impegni della settimana. Ne hai finito uno? Scorrilo di lato."},
+    {s:"arrivo",t:"Ciao"+(nm()?" "+nm():"")+", la tua giornata è qui",p:"Il turno di oggi, la settimana e gli impegni. Ne hai finito uno? Scorrilo di lato."},
     {s:"colora",t:"I turni si colorano",p:"Scegli un turno e passa il dito sui giorni in cui lo fai."},
     {s:"ripete",t:"Se si ripetono, continua l’app",p:"Colori una settimana, alle altre ci pensa lei."},
     {s:"sposta",t:"Cambio turno? Trascinalo",p:"Tienilo premuto e portalo su un altro giorno."}
   ].concat(pt()?[{s:"insieme",t:"Quando siete liberi insieme",p:"I tuoi turni e quelli di "+pt()+", uno sopra l’altro."}]:[]);
-  /* le novita' della v93, tre o quattro righe: [icona, titolo, cosa cambia]. In fondo: 1 solo sul computer, 2 dappertutto, niente solo sul telefono */
-  const NOV=[['<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',"Il + si apre dove tocchi","Sta da solo in basso a destra e diventa un menu."],
-    ['<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M13.500 9.500L11 12l2.500 2.500M17 9.500L14.500 12l2.500 2.500"/>',"Scorri un impegno","Verso sinistra trovi Modifica e Fatto."],
-    ['<rect x="3" y="14" width="18" height="6.500" rx="3.200"/><path d="M12 3v7M9 7.200l3 3 3-3"/>',"Più spazio alla pagina","Scorri e la barra si fa piccola, risali e torna."],
-    ['<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8.500 12.200l2.300 2.300 4.700-4.800"/>',"Vedi subito che è salvato","Una conferma in alto, senza fermarti.",2],
-    ['<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M4 10h16M8.500 14.500h7"/>',"Colori più riposanti","Sfondo grigio chiaro e riquadri bianchi: si legge meglio.",1]];
+  /* le novita' della v94, al massimo cinque righe: [icona, titolo, cosa cambia, dove]. Dove: 1 solo sul computer, 3 solo per chi non aveva visto la v93, niente dappertutto */
+  const NOV=[['<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M4 10h16M9 14h6"/>',"La nuova pagina Oggi","Il turno in grande, la settimana da scorrere e sotto quello che ti serve."],
+    ['<rect x="4" y="4" width="7" height="9" rx="2.500"/><rect x="13" y="4" width="7" height="5" rx="2.500"/><rect x="4" y="15" width="7" height="5" rx="2.500"/><rect x="13" y="11" width="7" height="9" rx="2.500"/>',"La componi tu","Con «Personalizza» scegli i riquadri e li sposti."],
+    ['<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17M12 8h7.500M12 13h8.400M12 17.500h6.500"/>',"Il colore che vuoi","Arancione, o un altro: lo scegli nel profilo."],
+    ['<rect x="3" y="7.500" width="18" height="12" rx="3.500"/><path d="M9 7.500V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.500M8.500 13.500l2.300 2.300 4.700-4.800"/>',"Turni più veloci","Colori una settimana con un tocco e tieni solo i turni che fai."],
+    ['<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M13.500 9.500L11 12l2.500 2.500M17 9.500L14.500 12l2.500 2.500"/>',"Scorri un impegno","Verso sinistra trovi Modifica e Fatto.",3]];
   function novita(o){o=o||{};const A=Ios.A,n=document.createElement("div");n.id="nov";n.setAttribute("role","dialog");n.setAttribute("aria-label","Novità");
-    n.innerHTML=`<h2>Novità del Calendario</h2><ul>${NOV.filter(r=>o.pc?r[3]:r[3]!==1).map(([d,t,p])=>`<li>${svg(d)}<div><b>${t}</b><span>${p}</span></div></li>`).join("")}</ul><div class="pie"><button type="button" class="via">Continua</button>${o.pc?"":'<button type="button" class="no">Provale subito</button>'}</div>`;document.body.append(n);
+    n.innerHTML=`<h2>Novità del Calendario</h2><ul>${NOV.filter(r=>!r[3]||(r[3]===1?o.pc:!o.pc&&o.da<93)).map(([d,t,p])=>`<li>${svg(d)}<div><b>${t}</b><span>${p}</span></div></li>`).join("")}</ul><div class="pie"><button type="button" class="via">Continua</button><button type="button" class="no">Provale subito</button></div>`;document.body.append(n);
     A(n,[{transform:"translateY(100%)",borderRadius:"44px 44px 0 0"},{transform:"none",borderRadius:"0px"}],Ios.PIANO);
     A(n.firstChild,[{opacity:0,transform:"translateY(90px) scale(1.06)"},{opacity:1,transform:"none"}],Ios.PIANO,{delay:260});
     [...n.querySelectorAll("li")].forEach((l,i)=>{const t=560+i*130;A(l,[{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],Ios.PIANO,{delay:t});[...l.querySelectorAll("path,circle,rect")].forEach((p,j)=>{p.setAttribute("pathLength","1");A(p,[{strokeDasharray:"1 1.2",strokeDashoffset:1.05},{strokeDasharray:"1 1.2",strokeDashoffset:0}],{duration:620,delay:t+120+j*160,easing:"ease-in-out"})})});

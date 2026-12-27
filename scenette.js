@@ -26,12 +26,12 @@ window.Scenette=(function(){
   /* il centro di un elemento, nelle misure della scenetta */
   const centro=(b,e)=>{const r=e.getBoundingClientRect(),B=b.getBoundingClientRect(),k=B.width/b.offsetWidth||1;return [(r.left+r.width/2-B.left)/k,(r.top+r.height/2-B.top)/k]};
 
-  /* ================================ In arrivo, Turni, Impegni ================================ */
+  /* ================================ Oggi, Turni, Impegni ================================ */
   const GI=[["D",27,M_,"7"],["L",28,L_],["M",29,P_,"14"],["M",30,P_,"22"],["G",31,L_],["V",1,L_],["S",2,M_,"7"]],
     CA=[["Dentista","Togliere il dente",IC.croce,P_],["Studio","Capitoli 4 e 5",IC.libro,"#8E8E93"],["Palestra","Schiena e bicipiti",IC.peso,L_],["Cena","Prenotare per due",IC.cuore,"#FF2D55"]];
   const nuova={
-    h:()=>`<div class="s-sw"><i></i><b class="on">In arrivo</b><b>Turni</b><b>Impegni</b></div><div class="s-vp"><div class="s-fi">
-      <section><div class="s-he"><small>Il tuo resoconto</small><h5>Lavori fino alle 15</h5></div>
+    h:()=>`<div class="s-sw"><i></i><b class="on">Oggi</b><b>Turni</b><b>Impegni</b></div><div class="s-vp"><div class="s-fi">
+      <section><div class="s-he"><small>Turno di mattina</small><h5>7:00 – 15:00</h5></div>
         <div class="s-g7">${GI.map(([g,n,c,o],i)=>`<span${i?"":' class="og"'}><em>${g}</em><b>${n}</b><i style="--c:${c}">${o||""}</i></span>`).join("")}</div>
         <div class="s-ri"><i style="--c:${L_}">${svg(IC.peso)}</i><p><b>Palestra</b><small>Portare l’asciugamano</small></p><u>${svg(IC.ok)}</u></div></section>
       <section class="s-mo"><div class="or"><small>Domani</small><h5>Sei libero</h5></div><div><small>Notti</small><b>4</b></div>

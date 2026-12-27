@@ -46,7 +46,7 @@ body.n-su .page>.iswrow .isw{background:color-mix(in srgb,var(--card) 66%,transp
 
 /* ---------- in arrivo ---------- */
 .n-arr{position:relative;display:grid;gap:12px;min-width:0}
-.n-hero{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:26px;background:var(--n-or);color:#fff;box-shadow:0 10px 24px -16px rgba(255,141,40,.75)}
+.n-hero{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:26px;background:var(--n-or);color:#fff;box-shadow:0 10px 24px -16px rgba(var(--acr),.75)}
 .n-hero>div:first-child{flex:1;min-width:0}
 .n-hero p{font:600 15px/1.3 var(--font);text-wrap:balance}
 .n-hero h2{margin:2px 0 3px;font:700 25px/30px var(--font);letter-spacing:-.032em;text-wrap:balance}
@@ -631,11 +631,11 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 /* ---------- l'apertura (apertura.js): se l'app non risponde entro due secondi e mezzo la scena se ne va da sola ---------- */
 #nape{position:fixed;inset:0;z-index:500;overflow:hidden;touch-action:none;animation:nape-via .3s 2.5s both}
 @keyframes nape-via{to{opacity:0;visibility:hidden}}
-.n-cop{position:absolute;inset:0;background:radial-gradient(120% 70% at 16% 6%,#FFC184,rgba(255,193,132,0) 62%),linear-gradient(158deg,#FFA04A,#FF8420 46%,#F4640F)}
+.n-cop{position:absolute;inset:0;background:radial-gradient(120% 70% at 16% 6%,var(--ac0),transparent 62%),linear-gradient(158deg,var(--ac1),var(--red) 46%,var(--ac3))}
 .n-cop p{position:absolute;left:0;right:0;top:calc(50% + 56px);margin:0;text-align:center;color:#fff;font:700 21px/28px var(--font);letter-spacing:-.02em;animation:nape-su .5s .22s cubic-bezier(.2,.8,.3,1) both}
 /* il calendario dell'icona, disegnato: 135 per 141 come nell'icona, qui largo 68 */
 .n-simb{position:absolute;left:calc(50% - 52px);top:calc(50% - 78px);width:104px;height:104px;pointer-events:none;will-change:transform}
-.n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:linear-gradient(158deg,#FFA04A,#FF8420 50%,#F4640F)}
+.n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:linear-gradient(158deg,var(--ac1),var(--red) 50%,var(--ac3))}
 .n-simb>b{position:absolute;left:18px;top:14px;width:68px;height:71px}
 .n-simb u{position:absolute;left:0;right:0;top:5.500px;bottom:0;border-radius:10.500px;background:linear-gradient(#FFE3C8 17px,#fff 17px);animation:nape-pop .46s cubic-bezier(.3,1.5,.5,1) both}
 .n-simb em{position:absolute;top:0;left:17.600px;width:5.500px;height:13px;border-radius:3px;background:#fff;animation:nape-giu .34s .12s cubic-bezier(.3,1.5,.5,1) both}
