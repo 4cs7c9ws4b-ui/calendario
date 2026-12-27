@@ -31,7 +31,9 @@
   const insieme=K.insieme=da0=>{for(let i=0;i<120;i++){const k=piu(da0||oggiK(),i);if(P.freeBoth(k))return k}return null};
   const riquadro=o=>`<button type="button" class="n-rq" ${apreI(o)}>${q(icoI(o),colI(o),1)}<b>${esc(o.x.titolo)}</b><time>${cap(quando(o.x.data))}${o.x.start?" "+hh(o.x.start):""}</time>${o.x.nota?`<p>${esc(o.x.nota)}</p>`:""}</button>`;
   const lui=()=>P.fn1(P.hisName()),apriI=o=>{if(o)P.impOpen(o.id,o.mine,null,o.od)};
-  const lontano=()=>{const L=prossimi();return L.find(o=>/complean/i.test(o.x.titolo||""))||L.find(o=>dist(o.x.data)>2)||L[0]};
+  /* un impegno che si ripete conta una volta sola, con la prossima data; il primo di tutti sta gia' nel riquadro grande, se c'e' */
+  const diversi=()=>{const V=new Set();return prossimi().filter(o=>!V.has(o.id)&&V.add(o.id))},coda=()=>diversi().slice(scelti("im").some(x=>x[0]==="pros")?1:0);
+  const lontano=()=>{const L=diversi().filter(o=>!P.impSett(o.x));return L.find(o=>/complean/i.test(o.x.titolo||""))||L.find(o=>dist(o.x.data)>2)||L[0]};
   const vaiSett=k=>{P.giorno(k||oggiK());P.renderAll();P.tvSet("week",true)};
 
   /* ================================ i riquadri ================================ */
@@ -51,8 +53,8 @@
   im:{
     pros:{n:"Prossimo impegno",i:"arr",c:"var(--n-or)",z:["m"],or:1,a:()=>136,h(){const o=prossimi()[0];if(!o)return "<p>Niente in programma</p><h2>Sei libero</h2><p><span>Tocca per aggiungere un impegno</span></p>";const x=o.x,t=turno(x.data);
       return `<p>${cap(dist(x.data)<2?nome(x.data):lungo(x.data))}${x.start?" alle "+h5(x.start):""}</p><h2>${esc(x.titolo)}</h2><p><span class="due">${esc(x.nota||oraI(x))}</span>${pc()&&t?`<span>Turno: ${lav(t)?oraT(t):{lib:"libero",fer:"ferie",mal:"malattia"}[t.t]}</span>`:""}</p>`},va(){const o=prossimi()[0];if(o)apriI(o);else P.impNuovo({data:oggiK()})}},
-    riq:{n:"Prossimi impegni",i:"nota",c:"#007AFF",z:["m","l"],a(z){const n=Math.min(prossimi().length-1,z==="l"?6:4),t=Math.max(1,Math.ceil(n/2)),r=mod?Math.max(1,t-1):t;return n<1?96:69+r*160+(r-1)*8},
-      h(z){const T=prossimi(),L=T.slice(1,pc()?z==="l"?5:3:z==="l"?7:5);return testa("nota","#007AFF","Prossimi impegni",T.length>1?String(T.length-1):"")+(L.length?`<div class="n-rqs">${L.map(riquadro).join("")}</div>`:'<p class="n-so" style="margin-top:10px">Nient’altro in programma</p>')},va:()=>P.ivGo("agenda")},
+    riq:{n:"Prossimi impegni",i:"nota",c:"#007AFF",z:["m","l"],a(z){const n=Math.min(coda().length,z==="l"?6:4),t=Math.max(1,Math.ceil(n/2)),r=mod?Math.max(1,t-1):t;return n<1?96:69+r*160+(r-1)*8},
+      h(z){const T=coda(),L=T.slice(0,pc()?z==="l"?4:2:z==="l"?6:4);return testa("nota","#007AFF","Prossimi impegni",T.length?String(T.length):"")+(L.length?`<div class="n-rqs">${L.map(riquadro).join("")}</div>`:'<p class="n-so" style="margin-top:10px">Nient’altro in programma</p>')},va:()=>P.ivGo("agenda")},
     sett:{n:"Settimana",i:"sett",c:"var(--n-notte)",z:["m"],a:()=>164,h(){const n=settG().reduce((a,k)=>a+impegni(k).length,0);return testa("sett","var(--n-notte)","Settimana",plu(n,"impegno","impegni"))+striscia(pillI)},va:()=>P.ivGo("agenda")},
     con:{n:"Conto alla rovescia",i:"torta",c:"#AF52DE",z:["s"],h(){const o=lontano();if(!o)return testa("clk","#AF52DE","Mancano")+'<p class="n-so" style="margin-top:auto">Niente in programma</p>';const n=dist(o.x.data);return testa(icoI(o),colI(o),n===1?"Manca":"Mancano")+`<div class="n-big tre">${n}<small>${n===1?"giorno":"giorni"}</small></div><p class="n-so due">${esc(o.x.titolo)}</p>`},va:()=>apriI(lontano())},
     app:{n:"Appunto",i:"nota",c:"#FF9500",z:["s","m"],a:()=>126,h:()=>testa("nota","#FF9500","Appunto")+`<textarea class="n-fg" data-nn="app" maxlength="300" aria-label="Appunto" placeholder="Scrivi qui"></textarea>`,va(b){const t=$("textarea",b.el);if(t)t.focus()}},
