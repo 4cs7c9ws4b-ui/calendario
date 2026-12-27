@@ -1,0 +1,20 @@
+/* il vetro della pillola in basso: vedi vetro.js */
+@media(max-width:999px){
+.dlens.vetro{overflow:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
+.dlens.vetro .vt{position:absolute;inset:0;overflow:hidden;border-radius:0;contain:strict;transition:opacity .16s}
+.dlens.vetro.stale .vt{opacity:0}.dlens.vetro.stale{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+.dlens.vetro .vt-d{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+.dlens.vetro #oggi::before,.dlens.vetro .iswrow::before{display:none!important}
+.dlens.vetro .n-nas{scroll-snap-type:none}
+/* la tinta e' leggera: dietro si legge */
+.dlens.vetro.glass::before{z-index:2;background:rgba(250,250,252,.64)!important}
+:root[data-theme="dark"] .dlens.vetro.glass::before{background:rgba(34,34,37,.62)!important}
+/* il bordo: un filo chiaro, piu' forte alle due punte, e un'ombra sottile appena dentro */
+.dlens.vetro.glass::after{content:""!important;position:absolute;inset:0;z-index:3;border-radius:inherit;background:none!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.75),inset 0 1.5px 1.5px -.5px #fff,inset 0 -1.5px 1.5px -.5px rgba(255,255,255,.9),inset 9px 0 12px -9px rgba(0,0,0,.20),inset -9px 0 12px -9px rgba(0,0,0,.20)!important}
+:root[data-theme="dark"] .dlens.vetro.glass::after{box-shadow:inset 0 0 0 .75px rgba(255,255,255,.22),inset 0 1.25px 1px -.5px rgba(255,255,255,.42),inset 0 -1.25px 1px -.5px rgba(255,255,255,.3),inset 9px 0 12px -9px rgba(255,255,255,.28),inset -9px 0 12px -9px rgba(255,255,255,.28)!important}
+html.ios #dock.tbar,html.ios body.onimp #idock.tbar{box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 10px 28px -10px rgba(0,0,0,.28)!important}
+#mini.vetro{overflow:hidden;background:rgba(250,250,252,.62)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}:root[data-theme="dark"] #mini.vetro{background:#1c1c1f!important}
+#mini .vt{position:absolute;inset:0;z-index:-2;overflow:hidden;contain:strict;opacity:.42}:root[data-theme="dark"] #mini .vt{opacity:.4}#mini .vt-d{position:absolute;inset:0;overflow:hidden;background:var(--bg)}#mini #oggi::before,#mini .iswrow::before{display:none!important}
+/* la voce scelta: capsula piena, come nel video */
+.tbar>.tcap{background:rgba(60,60,67,.15)}:root[data-theme="dark"] .tbar>.tcap{background:rgba(0,0,0,.50)}
+}

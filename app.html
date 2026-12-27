@@ -11,15 +11,14 @@
 <link rel="stylesheet" href="tutorial.css?v=93">
 <link rel="stylesheet" href="desktop.css?v=93">
 <link rel="stylesheet" href="casa.css?v=93">
-<link rel="stylesheet" href="ios.css?v=93">
+<link rel="stylesheet" href="ios.css?v=93"><link rel="stylesheet" href="apple.css?v=93"><link rel="stylesheet" href="oggi.css?v=93"><link rel="stylesheet" href="vetro.css?v=93">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
 <script>/* l'apertura parte subito, mentre l'app si prepara; continua in apertura.js */
 (function(){try{
   if(sessionStorage.getItem("turni-apre")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours(),d="",i;if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
-  for(i=0;i<12;i++)d+='<s'+(i===6?' class="og"':'')+' style="--c:'+i%4+';--r:'+(i>>2)+'"></s>';
-  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><u></u><em></em><em></em>'+d+'</b></div></div>');
+  var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours();if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
+  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><svg viewBox="236 204 552 602"><path class="pg" d="M372 270h280a136 136 0 0 1 136 136v264a136 136 0 0 1-136 136H372a136 136 0 0 1-136-136V406a136 136 0 0 1 136-136z"/><path class="fa" d="M236 406a136 136 0 0 1 136-136h280a136 136 0 0 1 136 136v18H236z"/><rect class="an" x="366" y="204" width="52" height="128" rx="26"/><rect class="an" x="606" y="204" width="52" height="128" rx="26"/><rect class="oc" x="394" y="498" width="50" height="78" rx="25"/><g class="ciao"><rect class="oc" x="580" y="498" width="50" height="78" rx="25"/></g><path class="ri" pathLength="1" d="M412 636c26 52 62 74 100 74s74-22 100-74"/></svg></b></div></div>');
   document.querySelector("#nape p").textContent=((h>=5&&h<13?"Buongiorno":h>=13&&h<18?"Buon pomeriggio":"Buonasera")+" "+String(c.nome||"").split(" ")[0]).trim()
 }catch(e){}})();</script>
 <div class="wrap">
@@ -28,6 +27,8 @@
 
   <div class="page" data-page="arrivo" id="arrpage" hidden><div class="hday" data-nav="0" role="button" tabindex="0"></div><div class="iswrow"></div>
     <div class="n-arr" id="narr"></div>
+    <div class="n-home" id="nog"></div>
+    <button type="button" class="n-mdw" data-na="modo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8.5M19.5 7h.5M4 17h.5M11.5 17H20"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/></svg>Personalizza</button>
   </div>
 
   <div class="page" data-page="miei" data-tv="home"><div class="hday" data-nav="0" role="button" tabindex="0"></div><div class="iswrow"></div>
@@ -121,6 +122,7 @@
 <script src="mese.js?v=93"></script>
 <script src="giorno.js?v=93"></script>
 <script src="insieme.js?v=93"></script>
+<script src="oggi.js?v=93"></script>
 <script src="scorri.js?v=93"></script>
 <script src="apertura.js?v=93"></script>
 
@@ -1721,7 +1723,7 @@
   /* selettore In arrivo | Turni | Impegni, con la pillola di vetro che scivola; nel menu del computer In arrivo sta da solo, sopra */
   var SWI={arrivo:['In arrivo','<path d="M12 3.5v10.5M7.8 10l4.2 4.2L16.2 10"/><path d="M4 15.5v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2"/>'],miei:['Turni','<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2"/>'],impegni:['Impegni','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']};
   function swHtml(on,due){return '<div class="isw'+(due?'':' n-tre')+'" role="tablist" aria-label="Schermate"><i class="iswp" aria-hidden="true"></i>'+(due?["miei","impegni"]:["arrivo","miei","impegni"]).map(function(k){
-    return '<button type="button" role="tab" data-sw="'+k+'" aria-selected="'+(on===k)+'"><svg viewBox="0 0 24 24">'+SWI[k][1]+'</svg>'+SWI[k][0]+'</button>'}).join("")+'</div>'}
+    return '<button type="button" role="tab" data-sw="'+k+'" aria-selected="'+(on===k)+'"><svg viewBox="0 0 24 24">'+SWI[k][1]+'</svg>'+(k==="arrivo"?'<span class="sw-n">Oggi</span><span class="sw-v">In arrivo</span>':SWI[k][0])+'</button>'}).join("")+'</div>'}
   /* di quale voce del selettore fa parte una pagina */
   function swDi(t){return t==="arrivo"||t==="impegni"?t:"miei"}
   function swPlace(row,snap){var sw=row.querySelector(".isw"),p=sw&&sw.querySelector(".iswp"),b=sw&&sw.querySelector('[aria-selected="true"]');if(!b)return;
@@ -2361,6 +2363,7 @@
   })();
 })();
 </script>
+<script src="vetro.js?v=93"></script>
 <script src="glass.js?v=93"></script>
 <script src="tema.js?v=93"></script>
 <script src="tabbar.js?v=93"></script>

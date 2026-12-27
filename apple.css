@@ -1,0 +1,88 @@
+/* Solo lo stile: niente qui cambia cosa fa l'app. Si appoggia sopra a ios.css.
+   Pesi e misure sono quelli del testo di iOS: 34 il titolo, 22 le sezioni, 17 il testo, 15 il secondario, 13 le note, un solo grassetto alla volta. */
+.ios{--tondo:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif;--fila:rgba(120,120,128,.14)}
+:root[data-theme="dark"].ios{--fila:rgba(120,120,128,.28)}
+
+/* il titolo grande a sinistra, la foto e il tema a destra */
+@media(max-width:999px){
+html.ios .page>.hday.hhome{position:relative;padding:calc(16px + env(safe-area-inset-top,0px)) 98px 12px 0!important;min-height:0}
+html.ios .hday.hhome .hcol{gap:0;padding-left:4px}
+html.ios .hday.hhome .hdt{font:400 15px/20px var(--font);letter-spacing:-.01em}
+html.ios .hday.hhome .hg{font-size:min(34px,8.3vw)!important;line-height:41px!important;letter-spacing:-.012em}
+html.ios .hday.hhome .hav{position:absolute;right:52px;top:calc(35px + env(safe-area-inset-top,0px));width:40px!important;height:40px!important;margin:0}
+html.ios .hday.hhome .hav b{font:600 17px/1 var(--tondo)}
+html.ios .thm{top:calc(33px + env(safe-area-inset-top,0px))}
+html.ios body:has(#addpage:not([hidden])) .thm{top:calc(24px + env(safe-area-inset-top,0px))}
+}
+
+/* la scelta in alto: il controllo segmentato di iOS, grigio con il pezzo bianco che scivola */
+html.ios :is(.iswrow,.n-seg) .isw{background:var(--fila)!important;box-shadow:none!important}
+html.ios :is(.iswrow,.n-seg) .isw>button{font-weight:500!important;letter-spacing:-.015em;color:var(--fg)}
+html.ios :is(.iswrow,.n-seg) .isw>button[aria-selected="true"]{font-weight:600!important}
+html.ios :is(.iswrow,.n-seg) .isw svg{display:none}
+html.ios :is(.iswrow,.n-seg) .iswp{background:var(--card)!important;box-shadow:0 1px 5px rgba(0,0,0,.13),0 0 0 .5px rgba(0,0,0,.04)!important}
+:root[data-theme="dark"].ios :is(.iswrow,.n-seg) .iswp{background:#636366!important}
+
+/* il riquadro in evidenza: bianco come gli altri, l'arancione resta nell'etichetta e nell'anello */
+html.ios .n-hero{padding:16px 18px 17px;background:var(--card);color:var(--fg);box-shadow:none}
+html.ios .n-w.or>.n-in{background:var(--card);color:var(--fg)}
+html.ios :is(.n-hero>div,.n-w.or>.n-in)>p{font-weight:400!important;font-size:15px;line-height:20px;letter-spacing:-.01em;color:var(--n-mut)}
+html.ios :is(.n-hero>div,.n-w.or>.n-in)>p:first-child{font-weight:600!important;color:var(--n-ort)}
+html.ios .n-hero h2,html.ios #narr .n-hero h2{margin:4px 0 5px;font:700 28px/33px var(--font);letter-spacing:-.022em}
+html.ios .n-w.or h2{font:700 26px/31px var(--font);letter-spacing:-.02em}
+html.ios .n-ring circle{stroke:color-mix(in srgb,var(--red) 20%,transparent)}html.ios .n-ring circle+circle{stroke:var(--red)}
+html.ios .n-ring b{font:600 16px/1 var(--tondo);color:var(--fg)}html.ios .n-ring .vv-ok{stroke:var(--red)}
+html.ios .n-hero>svg{color:var(--n-mut)}
+
+/* sezioni e righe */
+html.ios .n-dy{margin:12px 4px 0!important;font:700 22px/28px var(--font);letter-spacing:-.018em}
+html.ios :is(.n-dy small,.n-dy em){font:400 15px/20px var(--font);letter-spacing:-.01em}
+html.ios :is(.n-bx,.n-in,.n-rie){border-radius:26px}
+html.ios .n-bx b,html.ios .n-voce b{font-weight:600;font-size:17px;line-height:22px;letter-spacing:-.022em}
+html.ios :is(.n-bx time,.n-voce small,.n-so,.n-rq time){font-weight:400;font-size:15px;line-height:20px;letter-spacing:-.012em}
+html.ios :is(.n-so,.n-rq time){font-size:14px;line-height:18px}
+html.ios .n-tag{font-weight:500}
+html.ios .n-pe p span:not(.n-tag){font-weight:400}
+html.ios .n-ck::before{box-shadow:inset 0 0 0 1.75px color-mix(in srgb,var(--n-mut) 45%,transparent)}
+html.ios .lgbar .lgc{font-weight:500;letter-spacing:-.01em}
+html.ios :is(.n-mdw,.n-ind){font-weight:500;background:var(--fila)}
+html.ios .n-nav>b{font:700 22px/28px var(--font);letter-spacing:-.018em}
+html.ios .n-rie h3,html.ios :is(#stats,.ist) .sthd h2{font-weight:600!important;letter-spacing:-.022em}
+html.ios .n-voce+.n-voce::before,html.ios .n-det+.n-voce::before{height:.5px;background:var(--filo)}
+html.ios #stats .statmore{font-weight:400;font-size:15px}
+html.ios #weekBoth h2{font:600 17px/22px var(--font)!important;letter-spacing:-.022em}
+
+/* i giorni della settimana: numeri leggeri, solo oggi e' pieno */
+html.ios .n-g7>small{font-weight:500;font-size:12px}
+html.ios .n-g7>b{font-weight:400;font-size:18px;letter-spacing:-.02em}
+html.ios .n-g7.og>b{font-weight:600;font-size:17px}
+html.ios .n-p7 b{font:600 14px/16px var(--font);letter-spacing:-.02em}html.ios .n-p7 b+b{font-weight:500;font-size:13px}html.ios .n-bx .n-el b{font:600 12px/1 var(--font)}
+
+/* i riquadri della Home come i riepiloghi di Salute: icona e nome nel loro colore, il numero grande e tondo */
+html.ios .n-wh{gap:7px;min-height:24px;font-weight:600;letter-spacing:-.012em}
+html.ios .n-wh .n-q{width:22px;height:24px;border-radius:0;background:none;color:color-mix(in srgb,var(--c),var(--n-mk) 22%)}
+html.ios .n-wh .n-q svg{width:20px!important;height:20px!important;stroke-width:2.3}
+html.ios .n-wh .n-q+span{color:color-mix(in srgb,var(--c,var(--fg)),var(--n-mk) 46%)}
+html.ios .n-wh small{font-weight:400;color:var(--n-mut)}
+html.ios .n-big{font:600 34px/38px var(--tondo);letter-spacing:-.02em}html.ios .n-big small{font:600 17px/1 var(--tondo);color:var(--n-mut)}
+html.ios .n-big.pic{font-size:20px;line-height:24px}html.ios .n-big.tre{line-height:34px}
+html.ios .n-voce strong{font:600 24px/1 var(--tondo);letter-spacing:-.015em}html.ios .n-voce strong small{font:400 15px/1 var(--font);color:var(--n-mut)}html.ios .n-voce strong em{font-weight:400}
+html.ios :is(#stats .tile,.itl) .num{font:600 20px/23px var(--tondo);letter-spacing:-.015em}
+html.ios :is(#stats .tile,.itl) .who{font-weight:400}
+html.ios .n-br b{font:600 13px/18px var(--tondo)}html.ios .n-br{font-weight:400}
+
+html.ios .ish .n-ph b{font-weight:600!important;letter-spacing:-.02em}
+html.ios .ish .isw.two{background:var(--fila)!important;box-shadow:none!important}html.ios .ish .isw.two>button{font-weight:500}html.ios .ish .isw.two>button[aria-selected="true"]{color:var(--fg)!important;font-weight:600}
+html.ios .ish .isw.two .iswp{background:#fff!important;box-shadow:0 1px 5px rgba(0,0,0,.13)!important}:root[data-theme="dark"].ios .ish .isw.two .iswp{background:#636366!important}
+html.ios :is(.ish,#ush) :is(h2,h3,h4){font-weight:600;letter-spacing:-.02em}
+
+/* aggiungere un turno: gli stessi tasti e le stesse ruote, con i titoli di iOS */
+html.ios #astep{font-weight:700;letter-spacing:-.018em}
+html.ios .cst>i{display:none}
+html.ios .cst>b{font:600 20px/25px var(--font);letter-spacing:-.02em}
+html.ios .cst>button{font-weight:400;font-size:17px;color:var(--n-ort)}
+html.ios :is(.pn,.pp,.lu) b{font-weight:600}html.ios .pn small{font-weight:500}
+html.ios .wheel{font-family:var(--font);border-radius:22px}
+html.ios .wheel .wi{font-weight:400;font-size:21px;letter-spacing:-.01em}html.ios .wheel .wi.on{font-weight:500;font-size:23px}
+html.ios .wheel .wband{border-radius:10px;background:var(--fila)}
+@media(prefers-reduced-motion:reduce){html.ios .iswp{transition:none!important}}

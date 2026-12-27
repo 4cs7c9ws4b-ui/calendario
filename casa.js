@@ -125,7 +125,7 @@ window.Casa=(function(){
   let prD=null,prV=null;
   function pref(){const d=P.VISTA&&P.VISTA.miei&&P.VISTA.miei.casa||null;if(prV&&prD===d)return prV;prD=d;
     const x=d||{},a=x.arr||{},B=ARR.ord,L=l=>(Array.isArray(l)?l:[]).filter((b,i,z)=>B.includes(b)&&z.indexOf(b)===i),ord=L(a.ord);
-    return prV={tu:x.tu,im:x.im,pctu:x.pctu,pcim:x.pcim,apre:/^(miei|impegni)$/.test(x.apre)?x.apre:"arrivo",intro:x.intro!==0,
+    return prV={og:x.og,tu:x.tu,im:x.im,pctu:x.pctu,pcim:x.pcim,apre:/^(miei|impegni)$/.test(x.apre)?x.apre:"arrivo",intro:x.intro!==0,
       spente:Array.isArray(x.spente)?x.spente.filter(v=>typeof v==="string"):[],
       arr:{gg:[2,3,7].includes(a.gg)?a.gg:ARR.gg,ord:ord.concat(B.filter(b=>!ord.includes(b))),off:Array.isArray(a.off)?L(a.off):ARR.off,note:a.note===0?0:1}}}
   function prefVa(n){if(P.attesa)return;P.appenaPuoi(()=>P.dbSave([["miei","casa",Object.assign({v:1},P.VISTA.miei.casa,n)]],"Le tue preferenze non sono state salvate"))}
@@ -343,7 +343,7 @@ window.Casa=(function(){
     if(D.ng){M.vibra(4);if(b.closest("#narr"))vaiG(D.ng);else turnoApri(D.ng);return}
     if(D.npiu){P.impNuovo({data:D.npiu});return}
     const f=AZ[D.na];if(f)f(b)});
-  const AZ={pers:()=>persApri(),gusti:()=>{P.usersClose();setTimeout(gusti,180)}};
+  const AZ={pers:()=>P.dk()?persApri():AZ.modo(),gusti:()=>{P.usersClose();setTimeout(gusti,180)}};
 
   /* il + di In arrivo chiede cosa aggiungere */
   function aggiungi(){P.appenaPuoi(()=>{P.sheetOpen("n-fo n-sce",`<p class="ut">Cosa aggiungi?</p><button type="button" class="n-sc" data-v="t">${q("lavoro","var(--n-or)")}<span><b>Turni</b><small>Colori i giorni sul mese, anche tanti insieme</small></span>${ic("dx")}</button><button type="button" class="n-sc" data-v="i">${q("mese","var(--vio)")}<span><b>Un impegno</b><small>Con l’orario e cosa devi fare</small></span>${ic("dx")}</button>`,"Cosa aggiungi",e=>{const b=e.target.closest("[data-v]");if(!b)return;P.buzz();P.sheetClose();
@@ -370,14 +370,14 @@ window.Casa=(function(){
   /* dal profilo: tutto quello che si puo' mettere come vuoi tu */
   function gusti(){P.appenaPuoi(()=>{const p=pref(),
     v=(k,i,c,t,s)=>`<button type="button" class="n-sc" data-v="${k}">${q(i,c)}<span><b>${t}</b><small>${s}</small></span>${ic("dx")}</button>`;
-    const sh=P.sheetOpen("n-fo n-sce",`<p class="ut">Come vuoi tu</p>${v("arrivo","arr","var(--n-or)","In arrivo","Quanti giorni, cosa vedi e in che ordine")}${v("miei","lavoro","var(--cyan)","Home dei turni","I riquadri: aggiungi, togli, sposta")}${v("impegni","mese","var(--vio)","Home degli impegni","I riquadri: aggiungi, togli, sposta")}
-      <div class="ifl"><span>L’app si apre su</span>${scelta("apre",[["arrivo","In arrivo"],["miei","Turni"],["impegni","Impegni"]],p.apre,"L’app si apre su")}</div>
+    const sh=P.sheetOpen("n-fo n-sce",`<p class="ut">Come vuoi tu</p>${P.dk()?v("arrivo","arr","var(--n-or)","In arrivo","Quanti giorni, cosa vedi e in che ordine"):v("arrivo","arr","var(--n-or)","Oggi","I riquadri: aggiungi, togli, sposta")}${v("miei","lavoro","var(--cyan)","Home dei turni","I riquadri: aggiungi, togli, sposta")}${v("impegni","mese","var(--vio)","Home degli impegni","I riquadri: aggiungi, togli, sposta")}
+      <div class="ifl"><span>L’app si apre su</span>${scelta("apre",[["arrivo",P.dk()?"In arrivo":"Oggi"],["miei","Turni"],["impegni","Impegni"]],p.apre,"L’app si apre su")}</div>
       <div class="n-ord n-uno"><div class="n-o"><span>Animazione quando apri l’app</span>${leva(p.intro,'data-pl="intro"',"Animazione quando apri l’app")}</div></div>`,"Personalizza",e=>{
         const s=e.target.closest("[data-ps]"),l=e.target.closest("[data-pl]"),b=e.target.closest(".n-sc");
         if(s){$$("[data-ps]",s.parentNode).forEach(x=>x.setAttribute("aria-selected",String(x===s)));P.cpPlace(sh,false);P.buzz();prefVa({apre:s.dataset.v});return}
         if(l){const on=!l.classList.contains("on");l.classList.toggle("on",on);l.setAttribute("aria-checked",String(on));P.buzz();prefVa({intro:on?1:0});return}
-        if(!b)return;const t=b.dataset.v;P.buzz();P.sheetClose();if(P.tab!==t)P.showTab(t);if(t==="arrivo"){setTimeout(persApri,260);return}
-        if(t==="miei"){if(P.TV!=="home")P.tvSet("home",true)}else if(P.impView!=="casa")P.ivGo("casa");setTimeout(()=>{if(P.tab===t&&!Casa.inModifica())AZ.modo()},420)});
+        if(!b)return;const t=b.dataset.v;P.buzz();P.sheetClose();if(P.tab!==t)P.showTab(t);if(t==="arrivo"){if(P.dk()){setTimeout(persApri,260);return}}
+        else if(t==="miei"){if(P.TV!=="home")P.tvSet("home",true)}else if(P.impView!=="casa")P.ivGo("casa");setTimeout(()=>{if(P.tab===t&&!Casa.inModifica())AZ.modo()},420)});
     requestAnimationFrame(()=>P.cpPlace(sh,true))})}
   /* un elenco che si riordina trascinando la maniglia: chi fa posto ci scivola */
   function ordina(box,fatto1){let S=null;
@@ -404,7 +404,7 @@ window.Casa=(function(){
   Object.assign(Casa,{
     /* gli attrezzi per gli altri file */
     k:{tratto,frecce,nastro,nasPag,nastri,M,P,$,$$,lim,esc,cap,IC,ic,q,iso,da,piu,oggiK,dist,dow,hm,adesso,h5,hh,num,plu,lungo,corto,nome,NUM,nImp,dateIn,turno,lav,oltre,notturno,colT,icoT,oreT,oraT,nomeT,impegni,colI,oraI,icoI,fatto,chiuso,prossimi,
-      noteTutte,notaDi,noteOps,casella,tag,viso,apreI,cresci,pref,prefVa,spenteVa,accorda,arrivati,crea,cascata,dentro,inVista,pagina,cartaT,cartaI,titoloG,dice,AZ,leva,scelta,ordina,trova,GUSCI},
+      noteTutte,notaDi,turnoApri,noteOps,casella,tag,viso,apreI,cresci,pref,prefVa,spenteVa,accorda,arrivati,crea,cascata,dentro,inVista,pagina,cartaT,cartaI,titoloG,dice,AZ,leva,scelta,ordina,trova,GUSCI},
     avvia(p){Object.defineProperties(P,Object.getOwnPropertyDescriptors(p))},
     prima:()=>P.VISTA?pref().apre:"arrivo",
     foto,entra,arrivo,aggiungi,spente,tieni,

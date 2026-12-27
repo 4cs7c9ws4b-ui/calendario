@@ -67,9 +67,18 @@
     fat:{n:"Fatti oggi",i:"ok",c:"var(--mint)",z:["s"],h(){const L=impegni(oggiK()).filter(o=>o.mine),n=L.filter(fatto).length,r=L.length-n;return testa("ok","var(--mint)","Fatti oggi")+`<div class="n-big">${n}<small>di ${L.length}</small></div><p class="n-so">${L.length?r?"Ne "+(r===1?"manca uno":"mancano "+(NUM[r]||r)):"Tutto fatto":"Nessun impegno oggi"}</p>`},va:()=>P.showTab("arrivo")},
     cop:{n:"Di coppia",i:"cuore",c:"#FF2D55",z:["s"],due:1,h(){const o=prossimi().find(o=>o.x.coppia);return testa("cuore","#FF2D55","Di coppia")+(o?`<div class="n-big pic">${esc(o.x.titolo)}</div><p class="n-so">${cap(nome(o.x.data))}${o.x.start?" alle "+h5(o.x.start):""}</p>`:'<p class="n-so" style="margin-top:auto">Niente in programma</p>')},va:()=>P.ivGo("coppia")},
     mes:{n:"Mese",i:"mese",c:"var(--n-or)",z:["l"],a:altM,h:()=>testa("mese","var(--n-or)",cap(P.MESI[P.today.getMonth()]))+mini("im"),va(){P.impGiorno(oggiK());P.ivGo("mese")}}}};
+  /* Oggi: i riquadri del giorno scelto in alto (gg), piu' quelli delle due Home che hanno senso anche qui */
+  const G=()=>Casa.og.sel(),T3={lib:"Libero",fer:"Ferie",mal:"Malattia"},{pros,riq,con,app,cat,fat,cop}=W.im,{ore,not,fest,dome,fer,mal,lib,luo,pt}=W.tu;
+  W.og={
+    due:{n:()=>P.solo()?"La tua giornata":"Tu e "+lui(),i:"ins",c:"var(--pt)",z:["m"],gg:1,a:()=>P.solo()?90:131,h:()=>`<div class="o-li">${Casa.og.giornata(G())}</div>`,va:()=>P.showTab(P.solo()?"miei":"insieme")},
+    imp:{n:"Impegni del giorno",i:"mese",c:"var(--vio)",z:["m"],gg:1,a:()=>100+impegni(G()).length*62,h(){const I=impegni(G());return `<div class="o-el"><h3>Impegni${I.length?`<span>${I.filter(fatto).length} di ${I.length}</span>`:""}</h3>${Casa.og.elenco(G())}</div>`}},
+    dmn:{n:"Domani",i:"arr",c:"var(--n-or)",z:["m"],gg:1,a:()=>58,h(){const k=piu(G(),1),t=turno(k);return `<div class="o-dm" style="--c:${t?colT(t):"var(--n-mut)"}"><i></i><span>${dist(k)===1?"Domani":cap(corto(k))}</span><b>${!t?"Nessun turno":lav(t)?oraT(t):T3[t.t]}</b>${ic("dx")}</div>`},va:()=>Casa.og.vai(piu(G(),1))},
+    ngg:{n:"Nota del giorno",i:"nota",c:"#FF9500",z:["m"],gg:1,a:()=>104,h(){const n=K.notaDi(G());return testa("nota","#FF9500","Nota del giorno")+`<p class="n-so due o-nt">${n?esc(n):"Nessuna nota: tocca per scriverla"}</p>`},va:()=>K.turnoApri(G())},
+    ore,lib,con,pros,riq,pt:Object.assign({},pt,{n:"Oggi in coppia"}),not,fest,dome,fer,mal,luo,app,cat,fat,cop,
+    mes:Object.assign({},W.tu.mes,{n:"Mese dei turni"}),mim:Object.assign({},W.im.mes,{n:"Mese degli impegni"})};
   /* la prima volta: poche cose, quelle che servono tutti i giorni */
-  const BASE={tu:["dom-m","sett-m","ore-s","not-s","pt-m"],im:["pros-m","riq-m","con-s","app-s"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","pt-m","luo-s","lib-s"],pcim:["pros-m","sett-m","riq-l","con-s","app-s","cat-m"]};
-  const SOLO={tu:["dom-m","sett-m","ore-s","not-s","mes-l"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","luo-s","lib-s"]};
+  const BASE={og:["due-m","imp-m","dmn-m","ore-s","con-s"],tu:["sett-l","ore-s","not-s"],im:["sett-m","riq-l"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","pt-m","luo-s","lib-s"],pcim:["pros-m","sett-m","riq-l","con-s","app-s","cat-m"]};
+  const SOLO={tu:["sett-l","ore-s","not-s","mes-l"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","luo-s","lib-s"]};
   const posto=c=>(pc()?"pc":"")+c,ci=(c,id)=>W[c][id]&&!(W[c][id].due&&P.solo()),nomeW=d=>typeof d.n==="function"?d.n():d.n;
   /* quelli scelti: [[id, grandezza]] */
   function scelti(c,base){const p=posto(c),B=P.solo()&&SOLO[p]||BASE[p],x=base?null:K.pref()[p],V=new Set();
@@ -130,17 +139,21 @@
     scrivi(){if(!this.t)return;clearTimeout(this.t);this.t=0;K.prefVa({[posto(this.c)]:this.chi?this.chi.split(","):[]})}
     rileggi(){for(const b of this.bl)if(!b.el.contains(document.activeElement)||document.activeElement===b.el)b.riempi()}
   }
-  const GR={},gri=()=>GR[P.tab==="impegni"?"im":"tu"];
+  /* le tre Home: Oggi (solo sul telefono), Turni, Impegni */
+  const DOVE={og:"#nog",tu:"#ntu",im:"#nim"},diT=t=>t==="impegni"?"im":t==="arrivo"&&!pc()?"og":"tu";
+  const GR={},gri=()=>GR[diT(P.tab)];
+  /* hai scelto un altro giorno: cambiano solo i riquadri del giorno */
+  Casa.ogGiorno=()=>{const g=GR.og;if(!g||pc())return;g.bl.forEach(b=>{if(b.d.gg)b.riempi()});g.disponi(!M.visto(g.el))};
   /* la chiama app.html ogni volta che cambia qualcosa; la pagina puo' anche non vedersi */
-  Casa.home=t=>{const c=t==="impegni"?"im":"tu",el=$(c==="im"?"#nim":"#ntu");if(!el||!P.VISTA)return;K.contiVia();if(c==="im")categorie();el.parentNode.classList.toggle("n-att",P.attesa);
+  Casa.home=t=>{if(t==="arrivo"&&pc())return;const c=diT(t),el=$(DOVE[c]);if(!el||!P.VISTA||c==="og"&&P.attesa)return;K.contiVia();if(c==="im")categorie();el.parentNode.classList.toggle("n-att",P.attesa);
     if(P.attesa){if(!el.firstChild)el.innerHTML=`<section class="n-hero"><div><p>${esc(P.hiWord())}</p><h2>${P.NOK?"I dati non sono disponibili":"Carico i tuoi dati…"}</h2><p>${P.NOK?"Riapri la pagina tra poco":"Un attimo solo"}</p></div></section>`;return}
     let g=GR[c];const nuovo=!g;
     if(nuovo){K.arrivati(el,()=>{g=GR[c]=new Griglia(c,el)});if(LARGA)LARGA.observe(el);if(M.visto(el)&&Casa.partita)K.cascata(el.parentNode,0);return}
     if(mod===c||g.t){g.rileggi();return}
     if(g.pc!==pc()||scelti(c).map(x=>x.join("-")).join()!==g.chi)g.prendi(g.pc!==pc());
     g.rileggi();g.disponi(!M.visto(el))};
-  Casa.vista=p=>{if(p.dataset.page==="riepilogo")Casa.riepVista();const g=GR[p.dataset.page==="impegni"?"im":"tu"];if((p.dataset.page==="miei"||p.dataset.page==="impegni")&&g)g.disponi(true)};
-  addEventListener("resize",()=>{for(const c in GR){const g=GR[c];if(!g.el.getClientRects().length)continue;if(g.pc!==pc())g.prendi(true);else if(pc()||Math.abs(g.largo()-g.w0)>1)g.disponi(true)}});
+  Casa.vista=p=>{if(p.dataset.page==="riepilogo")Casa.riepVista();const t=p.dataset.page,g=GR[diT(t)];if((t==="miei"||t==="impegni"||t==="arrivo"&&!pc())&&g)g.disponi(true)};
+  addEventListener("resize",()=>{for(const c in GR){const g=GR[c];if(!g.el.getClientRects().length||c==="og"&&pc())continue;if(g.pc!==pc())g.prendi(true);else if(pc()||Math.abs(g.largo()-g.w0)>1)g.disponi(true)}});
 
   /* sul computer la Home cambia larghezza anche a finestra ferma, quando si apre o si chiude il pannello */
   const LARGA=window.ResizeObserver&&new ResizeObserver(()=>{for(const c in GR){const g=GR[c];if(g.pc&&pc()&&g.el.getClientRects().length&&Math.abs(g.largo()-g.w0)>1)g.disponi(true)}});
@@ -157,16 +170,18 @@
   /* ================================ personalizza ================================
      in alto una barra di vetro, in basso il vassoio con i riquadri che non hai messo */
   const barra=()=>{let b=$("#nbar");if(!b){b=K.crea('<div id="nbar" class="n-bar n-ve"><div><b></b><small>Trascina, ingrandisci o togli</small></div><button type="button" class="n-ok1" data-na="fine">Fatto</button></div>');document.body.append(b)}return b};
-  const vaso=()=>{let v=$("#nvas");if(!v){v=K.crea(`<div id="nvas" class="n-vas n-ve"><div class="n-vh"><h3></h3><button type="button" data-na="wbase">Ripristina</button></div><div class="n-vs"></div><div class="n-via">${ic("cestino")}<span>Togli dalla Home</span></div></div>`);document.body.append(v);K.blocca(v)}return v};
+  const vaso=()=>{let v=$("#nvas");if(!v){v=K.crea(`<div id="nvas" class="n-vas n-ve"><div class="n-vh"><h3></h3><button type="button" data-na="wbase">Ripristina</button></div><div class="n-vs"></div><div class="n-via">${ic("cestino")}<span>Togli da qui</span></div></div>`);document.body.append(v);K.blocca(v)}return v};
   function vassoio(entra){const g=gri(),v=vaso(),t=$(".n-vs",v),R={};$$(".n-pz",t).forEach(e=>{R[e.dataset.w]=e.getBoundingClientRect().left});const L=Object.keys(W[g.c]).filter(k=>ci(g.c,k)&&!g.trova(k)),x=t.scrollLeft;
     v.classList.toggle("vuo",!L.length);$("h3",v).textContent=L.length?"Tocca o trascina per aggiungere":"Li hai messi tutti";
-    t.innerHTML=L.map(k=>`<button type="button" class="n-pz" data-na="wmetti" data-w="${k}">${q(W[g.c][k].i,W[g.c][k].c)}<span>${{pros:"Prossimo",riq:"Riquadri",con:"Conto",lib:"Liberi",ore:"Ore",fat:"Fatti"}[k]||esc(nomeW(W[g.c][k]))}</span></button>`).join("");t.scrollLeft=x;
+    t.innerHTML=L.map(k=>`<button type="button" class="n-pz" data-na="wmetti" data-w="${k}">${q(W[g.c][k].i,W[g.c][k].c)}<span>${{pros:"Prossimo",riq:"Riquadri",con:"Conto",lib:"Liberi",ore:"Ore",fat:"Fatti",imp:"Impegni",ngg:"Nota",mim:"Mese impegni",mes:"Mese"}[k]||esc(nomeW(W[g.c][k]))}</span></button>`).join("");t.scrollLeft=x;
     $$(".n-pz",t).forEach((e,i)=>{const p=R[e.dataset.w];if(entra)M.anima(e,[{opacity:0,transform:"translateY(40px) scale(.6)"},{opacity:1,transform:"none"}],"gioia",{delay:90+Math.min(i,7)*34});
       else if(p===undefined)M.spunta(e,0,.3);else{const d=p-e.getBoundingClientRect().left;if(Math.abs(d)>1)M.anima(e,[{transform:`translateX(${d}px)`},{transform:"none"}])}})}
-  function modo(v){const g=gri();if(!!mod===v||(v&&(!g||!(P.tab==="miei"?P.TV==="home":P.tab==="impegni"&&P.impView==="casa"))))return;
+  function modo(v){const g=gri();if(!!mod===v||(v&&(!g||!(P.tab==="miei"?P.TV==="home":P.tab==="arrivo"?!pc():P.tab==="impegni"&&P.impView==="casa"))))return;
     if(v&&!P.puoi()){P.appenaPuoi(()=>modo(true));return}
     mod=v?g.c:null;const H=document.body.classList;H.add("n-mot");H.toggle("n-mod",v);clearTimeout(modo.t);modo.t=setTimeout(()=>H.remove("n-mot"),600);
-    const b=barra(),t=vaso();$("b",b).textContent=g.c==="tu"?"Home dei turni":"Home degli impegni";b.inert=!v;t.inert=!v;
+    const b=barra(),t=vaso();$("b",b).textContent={og:"La tua pagina Oggi",tu:"Home dei turni",im:"Home degli impegni"}[g.c];b.inert=!v;t.inert=!v;
+    /* in Oggi la settimana e il turno si fanno da parte: i riquadri salgono sotto alla barra */
+    if(v&&g.c==="og")document.body.style.setProperty("--su",Math.max(58,g.el.getBoundingClientRect().top+scrollY-$(".n-bar").offsetHeight-34)+"px");
     const pg=g.el.closest(".page");$$(":scope>.hday,:scope>.iswrow",pg).forEach(e=>{e.inert=v&&!pc()});
     if(v){vassoio(true);if(!pc()&&scrollY>4&&!K.dito())window.scrollTo({top:0,behavior:M.RED.matches?"auto":"smooth"})}
     g.disponi();g.bl.forEach(x=>{if(!x.su){x.s.v+=v?-1.3:1;M.vivo(x)}$$(".n-tgl,.n-ang",x.el).forEach(y=>{y.tabIndex=v?0:-1})});
@@ -204,7 +219,7 @@
   function posa(g){const b=g.b,w=g.gr;b.su=false;if(b.gh)b.gh.classList.add("giu");vaso().classList.remove("del","hot");document.documentElement.classList.remove("n-pre");b.X.tipo([250,24]);b.Y.tipo([250,24]);b.r.to(0);b.s.to(1);
     if(!w.bl.includes(b)){if(g.nuovo){b.svanisci();w.disponi();vassoio()}else togli(b);return}
     w.disponi();if(g.nuovo)vassoio();w.salva();M.vibra(8)}
-  const cerca=t=>{const e=t.closest(".n-w");if(!e||e.classList.contains("copia"))return null;const g=GR[e.closest("#nim")?"im":"tu"];return g&&g.trova(e.dataset.w)};
+  const cerca=t=>{const e=t.closest(".n-w");if(!e||e.classList.contains("copia"))return null;const g=GR[e.closest("#nim")?"im":e.closest("#nog")?"og":"tu"];return g&&g.trova(e.dataset.w)};
   Casa.gesti.push(
     /* un pezzo del vassoio */
     (e,t)=>{const z=t.closest(".n-pz");if(!z||!mod)return null;return {muovi(dx,dy){if(this.on)return;if(this.t?dy<-8&&-dy>Math.abs(dx)*.6:Math.hypot(dx,dy)>6){const b=nasce(gri(),z.dataset.w,this.cx,this.cy);this.nuovo=true;z.style.opacity=0;solleva(this,b,true)}},fine(){if(this.on)posa(this)}}},

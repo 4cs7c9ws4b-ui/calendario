@@ -95,7 +95,7 @@
     var dock=document.querySelector(".dock");
     if(dock){
       var dw=document.createElement("div");dw.className="dlens glass";dw.setAttribute("aria-hidden","true");document.body.appendChild(dw);dock.classList.add("haslens");
-      dw.style.height=dock.offsetHeight+"px";Glass(dw,true);
+      dw.style.height=dock.offsetHeight+"px";(window.Vetro&&innerWidth<1000?Vetro:Glass)(dw,true);
     }
   }
 })();

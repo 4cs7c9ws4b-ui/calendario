@@ -629,21 +629,26 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .n-pie{margin:12px 8px 0;font:500 14px/19px var(--font);color:var(--n-mut)}
 
 /* ---------- l'apertura (apertura.js): se l'app non risponde entro due secondi e mezzo la scena se ne va da sola ---------- */
-#nape{position:fixed;inset:0;z-index:500;overflow:hidden;touch-action:none;animation:nape-via .3s 2.5s both}
+#nape{position:fixed;inset:0;z-index:500;overflow:hidden;touch-action:none;animation:nape-via .3s 3s both}
 @keyframes nape-via{to{opacity:0;visibility:hidden}}
 .n-cop{position:absolute;inset:0;background:radial-gradient(120% 70% at 16% 6%,#FFC184,rgba(255,193,132,0) 62%),linear-gradient(158deg,#FFA04A,#FF8420 46%,#F4640F)}
 .n-cop p{position:absolute;left:0;right:0;top:calc(50% + 56px);margin:0;text-align:center;color:#fff;font:700 21px/28px var(--font);letter-spacing:-.02em;animation:nape-su .5s .22s cubic-bezier(.2,.8,.3,1) both}
 /* il calendario dell'icona, disegnato: 135 per 141 come nell'icona, qui largo 68 */
 .n-simb{position:absolute;left:calc(50% - 52px);top:calc(50% - 78px);width:104px;height:104px;pointer-events:none;will-change:transform}
 .n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:linear-gradient(158deg,#FFA04A,#FF8420 50%,#F4640F)}
-.n-simb>b{position:absolute;left:18px;top:14px;width:68px;height:71px}
-.n-simb u{position:absolute;left:0;right:0;top:5.500px;bottom:0;border-radius:10.500px;background:linear-gradient(#FFE3C8 17px,#fff 17px);animation:nape-pop .46s cubic-bezier(.3,1.5,.5,1) both}
-.n-simb em{position:absolute;top:0;left:17.600px;width:5.500px;height:13px;border-radius:3px;background:#fff;animation:nape-giu .34s .12s cubic-bezier(.3,1.5,.5,1) both}
-.n-simb em+em{left:44.800px;animation-delay:.18s}
-.n-simb s{position:absolute;left:calc(8px + var(--c)*14.960px);top:calc(27px + var(--r)*13.750px);width:7.500px;height:7.500px;border-radius:50%;background:#FFC68F;animation:nape-pop .36s calc(.16s + (var(--c) + var(--r))*.036s) cubic-bezier(.3,1.5,.5,1) both}
-.n-simb .og{margin:-3.500px 0 0 -3.500px;width:14.500px;height:14.500px;background:#FF7A1A;animation-duration:.44s;animation-delay:.36s}
+.n-simb>b{position:absolute;left:14px;top:9px;width:76px;height:83px}
+.n-simb svg{display:block;width:100%;height:100%;overflow:visible}.n-simb svg *{transform-box:fill-box;transform-origin:50% 50%}
+.n-simb .pg{fill:#fff;animation:nape-pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.n-simb .fa{fill:#FFCB97;transform-origin:50% 0!important;animation:nape-pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.n-simb .an{fill:#fff;animation:nape-giu .36s .16s cubic-bezier(.3,1.5,.5,1) both}.n-simb .an+.an{animation-delay:.23s}
+/* apre gli occhi, sorride e fa l'occhiolino */
+.n-simb .oc{fill:#4A2008;animation:nape-occhi .3s .34s cubic-bezier(.3,1.4,.5,1) both}.n-simb .ciao{animation:nape-ciao .34s .86s ease-in-out}
+.n-simb .ri{fill:none;stroke:#4A2008;stroke-width:38;stroke-linecap:round;stroke-dasharray:1 2;animation:nape-ride .42s .46s cubic-bezier(.3,.8,.3,1) both}
+@keyframes nape-occhi{from{opacity:0;transform:scaleY(.08)}}
+@keyframes nape-ciao{45%{transform:scaleY(.14) scaleX(1.25)}}
+@keyframes nape-ride{from{stroke-dashoffset:1;opacity:0}12%{opacity:1}}
 @keyframes nape-pop{from{opacity:0;transform:scale(0)}}
-@keyframes nape-giu{from{opacity:0;transform:translateY(-20px)}}
+@keyframes nape-giu{from{opacity:0;transform:translateY(-120px)}}
 @keyframes nape-su{from{opacity:0;transform:translateY(12px)}}
 @media (min-width:1000px){.n-cop p{font-size:24px}}
 
