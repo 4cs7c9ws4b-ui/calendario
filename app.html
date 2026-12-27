@@ -13,6 +13,14 @@
 <link rel="stylesheet" href="casa.css?v=89">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
+<script>/* l'apertura parte subito, mentre l'app si prepara; continua in apertura.js */
+(function(){try{
+  if(sessionStorage.getItem("turni-apre")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours(),d="",i;if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
+  for(i=0;i<12;i++)d+='<s'+(i===6?' class="og"':'')+' style="--c:'+i%4+';--r:'+(i>>2)+'"></s>';
+  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><u></u><em></em><em></em>'+d+'</b></div></div>');
+  document.querySelector("#nape p").textContent=((h>=5&&h<13?"Buongiorno":h>=13&&h<18?"Buon pomeriggio":"Buonasera")+" "+String(c.nome||"").split(" ")[0]).trim()
+}catch(e){}})();</script>
 <div class="wrap">
 <main>
   <p class="status" id="status" role="status">Collegamento ai turni…</p>
@@ -114,6 +122,7 @@
 <script src="giorno.js?v=89"></script>
 <script src="insieme.js?v=89"></script>
 <script src="scorri.js?v=89"></script>
+<script src="apertura.js?v=89"></script>
 
 <script>
 (function(){
@@ -245,7 +254,7 @@
       else if(k==="open"){var on=sh.classList.toggle("foto");b.setAttribute("aria-expanded",String(on));document.getElementById("ufo").inert=!on;if(on)uMsg("");if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}}
       else if(k==="gal")pickFoto(false);else if(k==="cam")pickFoto(true);else if(k==="rm")saveFoto("")},true);
   }
-  var UI={cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',gal:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.4"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
+  var UI={pers:'<path d="M4 7h8.5M19.5 7h.5M4 17h.5M11.5 17H20"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',gal:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.4"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
     rm:'<path d="M5 7h14M10 7V4.8h4V7M7 7l.8 12.2h8.4L17 7"/>',plus:'<path d="M12 6v12M6 12h12"/>',notte:'<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
     cuore:'<path d="M12 19.5S4.5 15 4.5 9.6A3.9 3.9 0 0 1 12 8.2a3.9 3.9 0 0 1 7.5 1.4C19.5 15 12 19.5 12 19.5z"/>',io:'<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 19.5c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4"/>',
     guida:'<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.8-1.1 1.6M12 16.4v.1"/>',nov:'<path d="M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9zM18.6 16.6v3.4M16.9 18.3h3.4"/>',
@@ -264,7 +273,7 @@
       +'</div>'
       +(cw?'<div class="ufo" id="ufo" inert><div><div class="ufob"><button type="button" data-u="gal">'+uIc("gal")+'Galleria</button><button type="button" data-u="cam">'+uIc("cam")+'Fotocamera</button>'+(fotoMe?'<button type="button" data-u="rm">'+uIc("rm")+'Togli</button>':'')+'</div></div></div>':'')
       +'<p class="umsg" id="umsg" role="status"></p>'
-      +'<div class="ulst">'+(cw?uRow('button','type="button" data-notte="1"','notte','not','Ore notturne',NOT.da+' – '+NOT.a):'')
+      +'<div class="ulst">'+(cw?uRow('button','type="button" data-na="gusti"','pers','','Personalizza')+uRow('button','type="button" data-notte="1"','notte','not','Ore notturne',NOT.da+' – '+NOT.a):'')
         +uRow('a','href="account.html"',pt?'cuore':'io',pt?'cuo':'',pt?'Account e coppia':(cp?'Collega il tuo partner':'Account'))+'</div>'
       +'<div class="ulst">'+uRow('button','type="button" data-tu="guida"','guida','','Come funziona')+uRow('button','type="button" data-tu="novita"','nov','','Novità dell’app')+'</div>'
       +(window.__fbAdmin?'<div class="ulst">'+uRow('a','href="admin.html"','utenti','gri','Utenti registrati')+'</div>':'');

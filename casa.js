@@ -194,7 +194,7 @@ window.Casa=(function(){
   /* il secondo selettore, dove due schermate sono due facce della stessa (Giorni e Ore libere): resta fermo anche lui */
   const SECONDO=":scope>.n-ins>.n-seg";
   let vecchia=null;
-  function foto(){if(Casa.scorre||M.RED.matches||document.hidden)return null;const p=pagina();if(!p||!p.getClientRects().length)return null;
+  function foto(){if(Casa.fineModifica)Casa.fineModifica();if(Casa.scorre||M.RED.matches||document.hidden)return null;const p=pagina();if(!p||!p.getClientRects().length)return null;
     if(vecchia){vecchia.remove();vecchia=null}
     const r=p.getBoundingClientRect(),c=p.cloneNode(true),A=$$("*",p),B=$$("*",c),h=$(".hday",p),s=$(".iswrow",p),sw=s&&$(".isw",s),pl=s&&$(".iswp",s),g=$(SECONDO,p),y=e=>e&&e.getClientRects().length?e.getBoundingClientRect().top:null;
     A.forEach((x,i)=>{if(x.tagName==="TEXTAREA")B[i].value=x.value;else if(x.classList.contains("lgrow")&&x.scrollLeft)B[i].__x=x.scrollLeft});
@@ -323,7 +323,7 @@ window.Casa=(function(){
     if(D.ng){M.vibra(4);if(b.closest("#narr"))vaiG(D.ng);else turnoApri(D.ng);return}
     if(D.npiu){P.impNuovo({data:D.npiu});return}
     const f=AZ[D.na];if(f)f(b)});
-  const AZ={pers:()=>persApri()};
+  const AZ={pers:()=>persApri(),gusti:()=>{P.usersClose();setTimeout(gusti,180)}};
 
   /* il + di In arrivo chiede cosa aggiungere */
   function aggiungi(){P.appenaPuoi(()=>{P.sheetOpen("n-fo n-sce",`<p class="ut">Cosa aggiungi?</p><button type="button" class="n-sc" data-v="t">${q("lavoro","var(--n-or)")}<span><b>Turni</b><small>Colori i giorni sul mese, anche tanti insieme</small></span>${ic("dx")}</button><button type="button" class="n-sc" data-v="i">${q("mese","var(--vio)")}<span><b>Un impegno</b><small>Con l’orario e cosa devi fare</small></span>${ic("dx")}</button>`,"Cosa aggiungi",e=>{const b=e.target.closest("[data-v]");if(!b)return;P.buzz();P.sheetClose();
@@ -338,17 +338,27 @@ window.Casa=(function(){
     const sh=P.sheetOpen("n-fo",`<p class="ut">In arrivo, come vuoi tu</p>
       <div class="ifl"><span>Quanti giorni</span>${scelta("gg",[[2,"Oggi e domani"],[3,"3 giorni"],[7,"Settimana"]],A.gg,"Quanti giorni")}</div>
       <div class="ifl"><span>Cosa vedi, e in che ordine</span><div class="n-ord">${B.map(b=>`<div class="n-o${A.off.includes(b)?" sp":""}" data-b="${b}"><button type="button" class="n-man" aria-label="Sposta ${nomeB(b)}">${ic("su")}</button>${q(BL[b][0],BL[b][2],1)}<span>${nomeB(b)}</span>${leva(!A.off.includes(b),`data-pl="${b}"`,nomeB(b))}</div>`).join("")}</div></div>
-      <div class="n-ord n-uno"><div class="n-o"><span>Scrivere le note da qui</span>${leva(A.note,'data-pl="note"',"Scrivere le note da qui")}</div><div class="n-o"><span>Animazione quando apri l’app</span>${leva(p.intro,'data-pl="intro"',"Animazione quando apri l’app")}</div></div>
-      <div class="ifl"><span>L’app si apre su</span>${scelta("apre",[["arrivo","In arrivo"],["miei","Turni"],["impegni","Impegni"]],p.apre,"L’app si apre su")}</div>
+      <div class="n-ord n-uno"><div class="n-o"><span>Scrivere le note da qui</span>${leva(A.note,'data-pl="note"',"Scrivere le note da qui")}</div></div>
       <button type="button" class="ibig" data-pok="1">Fatto</button>`,"Personalizza In arrivo",e=>{
         const s=e.target.closest("[data-ps]"),l=e.target.closest("[data-pl]");
         if(e.target.closest("[data-pok]")){P.sheetClose();return}
-        if(s){$$("[data-ps]",s.parentNode).forEach(x=>x.setAttribute("aria-selected",String(x===s)));P.cpPlace(sh,false);P.buzz();if(s.dataset.ps==="gg"){A.gg=+s.dataset.v;prefVa({arr:A})}else prefVa({apre:s.dataset.v});return}
+        if(s){$$("[data-ps]",s.parentNode).forEach(x=>x.setAttribute("aria-selected",String(x===s)));P.cpPlace(sh,false);P.buzz();A.gg=+s.dataset.v;prefVa({arr:A});return}
         if(l){const on=!l.classList.contains("on"),b=l.dataset.pl;l.classList.toggle("on",on);l.setAttribute("aria-checked",String(on));P.buzz();
-          if(b==="intro"){prefVa({intro:on?1:0});return}
           if(b==="note")A.note=on?1:0;else{l.closest(".n-o").classList.toggle("sp",!on);A.off=on?A.off.filter(x=>x!==b):A.off.concat(b)}prefVa({arr:A})}});
     requestAnimationFrame(()=>P.cpPlace(sh,true));
     ordina($(".n-ord",sh),L=>{A.ord=L.concat(A.ord.filter(b=>!L.includes(b)));prefVa({arr:A})})})}
+  /* dal profilo: tutto quello che si puo' mettere come vuoi tu */
+  function gusti(){P.appenaPuoi(()=>{const p=pref(),
+    v=(k,i,c,t,s)=>`<button type="button" class="n-sc" data-v="${k}">${q(i,c)}<span><b>${t}</b><small>${s}</small></span>${ic("dx")}</button>`;
+    const sh=P.sheetOpen("n-fo n-sce",`<p class="ut">Come vuoi tu</p>${v("arrivo","arr","var(--n-or)","In arrivo","Quanti giorni, cosa vedi e in che ordine")}${v("miei","lavoro","var(--cyan)","Home dei turni","I riquadri: aggiungi, togli, sposta")}${v("impegni","mese","var(--vio)","Home degli impegni","I riquadri: aggiungi, togli, sposta")}
+      <div class="ifl"><span>L’app si apre su</span>${scelta("apre",[["arrivo","In arrivo"],["miei","Turni"],["impegni","Impegni"]],p.apre,"L’app si apre su")}</div>
+      <div class="n-ord n-uno"><div class="n-o"><span>Animazione quando apri l’app</span>${leva(p.intro,'data-pl="intro"',"Animazione quando apri l’app")}</div></div>`,"Personalizza",e=>{
+        const s=e.target.closest("[data-ps]"),l=e.target.closest("[data-pl]"),b=e.target.closest(".n-sc");
+        if(s){$$("[data-ps]",s.parentNode).forEach(x=>x.setAttribute("aria-selected",String(x===s)));P.cpPlace(sh,false);P.buzz();prefVa({apre:s.dataset.v});return}
+        if(l){const on=!l.classList.contains("on");l.classList.toggle("on",on);l.setAttribute("aria-checked",String(on));P.buzz();prefVa({intro:on?1:0});return}
+        if(!b)return;const t=b.dataset.v;P.buzz();P.sheetClose();if(P.tab!==t)P.showTab(t);if(t==="arrivo"){setTimeout(persApri,260);return}
+        if(t==="miei"){if(P.TV!=="home")P.tvSet("home",true)}else if(P.impView!=="casa")P.ivGo("casa");setTimeout(()=>{if(P.tab===t&&!Casa.inModifica())AZ.modo()},420)});
+    requestAnimationFrame(()=>P.cpPlace(sh,true))})}
   /* un elenco che si riordina trascinando la maniglia: chi fa posto ci scivola */
   function ordina(box,fatto1){let S=null;
     const righe=()=>$$(".n-o",box).filter(e=>!e.classList.contains("mv"));
