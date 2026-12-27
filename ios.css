@@ -157,3 +157,14 @@ html.ios #narr .n-gio>.n-bx time{font-weight:400;font-size:15px;line-height:20px
 html.ios #narr .n-gio>.n-dy small,html.ios #narr .n-cap span,html.ios .hdt{font-weight:400}
 html.ios #narr .n-cap b{font-weight:600;letter-spacing:-.02em}html.ios #narr .n-hero h2{font-weight:600}html.ios #narr .n-hero p{font-weight:500}
 #sto h2,#nov h2{font-weight:600}
+
+/* le settimane che scorrono di lato, in Home e in In arrivo */
+.n-nas{display:flex;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;touch-action:pan-x pan-y;scrollbar-width:none;margin:auto -14px 0}.n-nas::-webkit-scrollbar{display:none}
+.n-nas>div{flex:none;box-sizing:border-box;width:100%;padding:0 14px;scroll-snap-align:start;scroll-snap-stop:always}
+.n-set .n-nas{margin:0 -12px}.n-set .n-nas>div{padding:0 12px}
+.n-cap.due{align-items:center}.n-cap.due>div{min-width:0}.n-cap.due>div>span{display:block}
+.n-fre{display:flex;flex:none;gap:2px;margin:-8px -8px -8px 0}.n-fre button{position:relative;display:grid;place-items:center;width:40px;height:44px;margin:0;padding:0;border:0;background:none;color:var(--n-ort);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.n-fre button:first-child svg{transform:scaleX(-1)}.n-fre button svg{width:19px!important;height:19px!important;stroke-width:2.6!important}.n-fre button:disabled{color:var(--n-mut);opacity:.4}
+#cquanto{max-width:none;margin:0 0 10px;background:var(--card)}#cquanto>button{height:40px;font-size:15px}#cquanto[hidden]{display:none!important}
+/* i tuoi turni: la levetta accanto a ognuno */
+.fvz{display:flex;align-items:center;padding-right:14px;border-radius:18px;background:var(--card)}.fvz .fvr{flex:1;min-width:0;background:none}.fvz .fvr>*{transition:opacity .25s}.fvz.no .fvr>*{opacity:.45}

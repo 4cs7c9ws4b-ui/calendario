@@ -262,10 +262,25 @@ window.Casa=(function(){
   /* i prossimi sette giorni in una riga: sotto a ogni giorno da che ora a che ora lavori, e un puntino per impegno */
   const pill=t=>!t?'<span class="n-p7 no"></span>':lav(t)?`<span class="n-p7${t.spento?" spento":""}" style="--c:${colT(t)}">${ic(icoT(t))}${t.s?`<b>${h5(t.s)}</b><b>${t.e?h5(t.e):""}</b>`:`<b>${num(P.hours(t.x))}</b><b>h</b>`}</span>`:`<span class="n-p7 ic" style="--c:${colT(t)}">${ic(icoT(t))}</span>`;
   const dice=(k,t,I)=>cap(lungo(k))+(P.HOL[k]?", "+P.HOL[k]:"")+(t?", "+(lav(t)?nomeT(t)+" "+oraT(t):{lib:"libero",fer:"ferie",mal:"malattia"}[t.t]):"")+(I.length?", "+I.map(o=>o.x.titolo).join(", "):"");
-  function setteP(){const G=[0,1,2,3,4,5,6].map(i=>piu(oggiK(),i));let h=0,n=0;
+  /* le settimane una accanto all'altra: scorri di lato, o usa le frecce. Il titolo segue quella che si vede. L: [{t: titolo, r: riga accanto, h: i giorni}] */
+  const NAS=9,nasPos={};
+  const tratto=(a,b)=>`${da(a).getDate()}${da(a).getMonth()===da(b).getMonth()?"":" "+P.MESI[da(a).getMonth()].slice(0,3)} – ${da(b).getDate()} ${P.MESI[da(b).getMonth()].slice(0,3)}`;
+  const frecce=()=>`<span class="n-fre"><button type="button" data-nas="-1" aria-label="Settimana prima" disabled>${ic("dx")}</button><button type="button" data-nas="1" aria-label="Settimana dopo">${ic("dx")}</button></span>`;
+  const nastro=(id,L)=>`<div class="n-nas" data-id="${id}">${L.map(p=>`<div data-t="${p.t}" data-r="${p.r}">${p.h}</div>`).join("")}</div>`;
+  const nasPag=id=>nasPos[id]||0;
+  function nasTitolo(n){const b=n.closest(".n-set,.n-in"),i=Math.round(n.scrollLeft/(n.clientWidth||1)),p=n.children[i];if(!b||!p||n.__i===i)return;n.__i=nasPos[n.dataset.id]=i;$("[data-nt0]",b).textContent=p.dataset.t;$("[data-nr0]",b).textContent=p.dataset.r;
+    const f=$$("[data-nas]",b);f[0].disabled=i<1;f[1].disabled=i>n.children.length-2}
+  /* dopo un ridisegno si resta sulla settimana che si stava guardando */
+  const nastri=el=>$$(".n-nas",el).forEach(n=>{if(!n.clientWidth)return;n.scrollLeft=(nasPos[n.dataset.id]||0)*n.clientWidth;nasTitolo(n)});
+  document.addEventListener("scroll",e=>{const n=e.target;if(n.classList&&n.classList.contains("n-nas")&&!n.closest(".mv")&&n.clientWidth)nasTitolo(n)},{capture:true,passive:true});
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nas]");if(!b)return;const n=$(".n-nas",b.closest(".n-set,.n-in"));M.vibra(4);n.scrollTo({left:(Math.round(n.scrollLeft/n.clientWidth)+Number(b.dataset.nas))*n.clientWidth,behavior:M.RED.matches?"instant":"smooth"})});
+  function setteP(){const S=[...Array(P.dk()?1:NAS)].map((_,i)=>sette(i));
+    if(P.dk())return {k:"set",h:`<section class="n-bx n-set"><div class="n-cap"><b>${S[0].t}</b><span>${S[0].r}</span></div>${S[0].h}</section>`};
+    return {k:"set",h:`<section class="n-bx n-set"><div class="n-cap due"><div><b data-nt0>${S[0].t}</b><span data-nr0>${S[0].r}</span></div>${frecce()}</div>${nastro("arr",S)}</section>`}}
+  function sette(s){const G=[0,1,2,3,4,5,6].map(i=>piu(oggiK(),s*7+i));let h=0,n=0;
     const c=G.map((k,i)=>{const t=turno(k),I=impegni(k);h+=oreT(t);n+=I.length;
-      return `<button type="button" class="n-g7${i?"":" og"}${P.HOL[k]||da(k).getDay()===0?" fe":""}" data-ng="${k}" aria-label="${esc(dice(k,t,I))}"><small>${"LMMGVSD"[dow(k)]}</small><b>${da(k).getDate()}</b>${pill(t)}<span class="n-pt">${I.slice(0,3).map(o=>`<i style="background:${colI(o)}"></i>`).join("")}${I.length>3?"<u>+</u>":""}</span></button>`}).join("");
-    return {k:"set",h:`<section class="n-bx n-set"><div class="n-cap"><b>I prossimi 7 giorni</b><span>${h||!n?num(h)+" ore":""}${h&&n?", ":""}${n?plu(n,"impegno","impegni"):""}</span></div><div class="n-sette">${c}</div></section>`}}
+      return `<button type="button" class="n-g7${i||s?"":" og"}${P.HOL[k]||da(k).getDay()===0?" fe":""}" data-ng="${k}" aria-label="${esc(dice(k,t,I))}"><small>${"LMMGVSD"[dow(k)]}</small><b>${da(k).getDate()}</b>${pill(t)}<span class="n-pt">${I.slice(0,3).map(o=>`<i style="background:${colI(o)}"></i>`).join("")}${I.length>3?"<u>+</u>":""}</span></button>`}).join("");
+    return {t:s?tratto(G[0],G[6]):"I prossimi 7 giorni",r:(h||!n?num(h)+" ore":"")+(h&&n?", ":"")+(n?plu(n,"impegno","impegni"):""),h:`<div class="n-sette">${c}</div>`}}
 
   /* un giorno: il turno e gli impegni, con la nota sempre in vista */
   const casella=(nn,t,ph)=>`<textarea class="n-nt" rows="1" maxlength="300" data-nn="${nn}" aria-label="${esc(t)}" placeholder="${ph}"></textarea>`;
@@ -306,7 +321,7 @@ window.Casa=(function(){
     F.push({k:"mod",h:`<button type="button" class="n-mdw" data-na="pers">${ic("pers")}Personalizza</button>`});
     /* i dati sono appena arrivati: la schermata entra adesso, come se si aprisse ora */
     if(box.__att){box.__att=false;arrivati(box,()=>accorda(box,F,true));if(M.visto(box)){$$("textarea.n-nt",box).forEach(cresci);cascata(box.parentNode,0)}return}
-    accorda(box,F,primo)}
+    accorda(box,F,primo);nastri(box)}
   /* dal giorno toccato nella striscia si scende fino a lui */
   function vaiG(k){const e=$(`#narr .n-dy[data-gio="${k}"]`);if(!e){turnoApri(k);return}
     const sw=$("#arrpage>.iswrow"),y=e.getBoundingClientRect().top+scrollY-(sw&&sw.offsetHeight?sw.offsetHeight+22:96);
@@ -388,7 +403,7 @@ window.Casa=(function(){
     if(F.od&&tutti&&x.ng){const g=Object.assign({},x.ng);delete g[F.od];for(const k in g)if(k<o.data)delete g[k];if(Object.keys(g).length)o.ng=g}}
   Object.assign(Casa,{
     /* gli attrezzi per gli altri file */
-    k:{M,P,$,$$,lim,esc,cap,IC,ic,q,iso,da,piu,oggiK,dist,dow,hm,adesso,h5,hh,num,plu,lungo,corto,nome,NUM,nImp,dateIn,turno,lav,oltre,notturno,colT,icoT,oreT,oraT,nomeT,impegni,colI,oraI,icoI,fatto,chiuso,prossimi,
+    k:{tratto,frecce,nastro,nasPag,nastri,M,P,$,$$,lim,esc,cap,IC,ic,q,iso,da,piu,oggiK,dist,dow,hm,adesso,h5,hh,num,plu,lungo,corto,nome,NUM,nImp,dateIn,turno,lav,oltre,notturno,colT,icoT,oreT,oraT,nomeT,impegni,colI,oraI,icoI,fatto,chiuso,prossimi,
       noteTutte,notaDi,noteOps,casella,tag,viso,apreI,cresci,pref,prefVa,spenteVa,accorda,arrivati,crea,cascata,dentro,inVista,pagina,cartaT,cartaI,titoloG,dice,AZ,leva,scelta,ordina,trova,GUSCI},
     avvia(p){Object.defineProperties(P,Object.getOwnPropertyDescriptors(p))},
     prima:()=>P.VISTA?pref().apre:"arrivo",
