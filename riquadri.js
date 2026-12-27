@@ -17,8 +17,8 @@
   const pillI=k=>{const L=impegni(k);return L.length?`<span class="n-p7 im" style="--c:${colI(L[0])}">${ic(icoI(L[0]))}<b>${L.length>1?"+"+(L.length-1):L[0].x.start?h5(L[0].x.start):""}</b></span>`:'<span class="n-p7 no"></span>'};
   const rigaS=k=>{const t=turno(k),l=t&&lav(t)?P.pc(t.x):null,f=P.HOL[k];return `<button type="button" class="n-wr${dist(k)===0?" og":""}" data-na="algiorno" data-k="${k}" style="--c:${t?colT(t):"var(--n-pl)"}"><span>${P.GB[da(k).getDay()]}<b>${da(k).getDate()}</b></span><i></i>${t?lav(t)?`<span>${oraT(t)}${f?`<small>${esc(f)}</small>`:""}</span>`:`<span class="l">${{lib:"Libero",fer:"Ferie",mal:"Malattia"}[t.t]}${f?`<small>${esc(f)}</small>`:""}</span>`:"<span></span>"}${l?`<span class="n-tag" style="--c:${l.c}">${esc(l.n)}</span>`:"<span></span>"}</button>`};
   /* sul telefono le settimane sono nove e si scorrono di lato; f disegna un giorno, r dice quanto c'e' in una settimana */
-  const settimane=(id,f,r)=>{const v="var(--n-notte)";if(pc())return testa("sett",v,"Settimana",r(0))+striscia(f);
-    const L=[...Array(9)].map((_,s)=>{const G=settG(s);return {t:s?s>1?K.tratto(G[0],G[6]):"Prossima":"Settimana",r:r(s),h:striscia(f,s)}});
+  const settimane=(id,f,r,g)=>{const v="var(--n-notte)";if(pc())return testa("sett",v,"Settimana",r(0))+(g?g(0):striscia(f));
+    const L=[...Array(9)].map((_,s)=>{const G=settG(s);return {t:s?s>1?K.tratto(G[0],G[6]):"Prossima":"Settimana",r:r(s),h:g?g(s):striscia(f,s)}});
     return `<div class="n-wh">${q("sett",v,1)}<span data-nt0>${L[0].t}</span><small data-nr0>${L[0].r}</small>${K.frecce()}</div>${K.nastro(id,L)}`};
   const oreS=s=>settG(s).reduce((a,k)=>a+oreT(turno(k)),0);
   const conta=(k,i,c,n,uno,tanti,v)=>({n,i,c,z:["s"],h(){const L=mese()[k];return testa(i,c,n)+`<div class="n-big">${L.length}<small>${L.length===1?uno:tanti}</small></div><p class="n-so">${dateIn(L)||v}</p>`},va:()=>Casa.riepApri(k)});
@@ -43,7 +43,7 @@
   /* ================================ i riquadri ================================ */
   const W={tu:{
     dom:{n:"Domani",i:"arr",c:"var(--n-or)",z:["m"],or:1,a:()=>118,h(){const d=piu(oggiK(),1),t=turno(d),o=turno(oggiK());return `<p>${cap(lungo(d))}</p><h2>Domani ${lav(t)?t.s?nb("lavori alle "+h5(t.s)):"lavori":t?{lib:"sei libero",fer:"sei in ferie",mal:"sei in malattia"}[t.t]:"nessun turno"}</h2><p><span>${lav(t)?(t.e?"Fino alle "+h5(t.e)+", ":"")+num(P.hours(t.x))+" ore":P.HOL[d]?esc(P.HOL[d]):t?"Giorno di riposo":"Tocca per vedere la settimana"}</span><span>Oggi: ${o?lav(o)?oraT(o):{lib:"libero",fer:"ferie",mal:"malattia"}[o.t]:"niente"}</span></p>`},va:()=>vaiSett(piu(oggiK(),1))},
-    sett:{n:"Settimana",i:"sett",c:"var(--n-notte)",z:["m","l"],a:z=>z==="l"?444:164,h:z=>z==="l"?testa("sett","var(--n-notte)","Settimana",num(oreS())+" h")+`<div class="n-wr7">${settG().map(rigaS).join("")}</div>`:settimane("tu",pillT,s=>num(oreS(s))+" h"),va(b){const s=b.z==="l"||pc()?0:K.nasPag("tu");vaiSett(s?settG(s)[0]:0)}},
+    sett:{n:"Settimana",i:"sett",c:"var(--n-notte)",z:["m","l"],a:z=>z==="l"?444:164,h:z=>settimane("tu",pillT,s=>num(oreS(s))+" h",z==="l"&&(s=>`<div class="n-wr7">${settG(s).map(rigaS).join("")}</div>`)),va(b){const s=pc()?0:K.nasPag("tu");vaiSett(s?settG(s)[0]:0)}},
     ore:{n:"Ore del mese",i:"clk",c:PET,z:["s","m"],a:z=>z==="m"?176:126,h(z){const R=mese();return z==="m"?testa("clk",PET,"Ore del mese",num(R.ore)+" h")+K.barre(R):testa("clk",PET,"Ore del mese")+`<div class="n-big">${num(R.ore)}<small>h</small></div><p class="n-so">${plu(R.tur.length,"turno","turni")}</p>`},va:()=>Casa.riepApri("tutti")},
     not:conta("not","notte","var(--n-notte)","Notturni","turno","turni","nessuna notte"),
     fest:conta("fest","stella",ROS,"Festivi","turno","turni","nessun festivo"),
