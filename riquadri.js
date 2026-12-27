@@ -54,7 +54,7 @@
     riq:{n:"Prossimi impegni",i:"nota",c:"#007AFF",z:["m","l"],a(z){const n=Math.min(prossimi().length-1,z==="l"?6:4),t=Math.max(1,Math.ceil(n/2)),r=mod?Math.max(1,t-1):t;return n<1?96:69+r*160+(r-1)*8},
       h(z){const T=prossimi(),L=T.slice(1,pc()?z==="l"?5:3:z==="l"?7:5);return testa("nota","#007AFF","Prossimi impegni",T.length>1?String(T.length-1):"")+(L.length?`<div class="n-rqs">${L.map(riquadro).join("")}</div>`:'<p class="n-so" style="margin-top:10px">Nient’altro in programma</p>')},va:()=>P.ivGo("agenda")},
     sett:{n:"Settimana",i:"sett",c:"var(--n-notte)",z:["m"],a:()=>164,h(){const n=settG().reduce((a,k)=>a+impegni(k).length,0);return testa("sett","var(--n-notte)","Settimana",plu(n,"impegno","impegni"))+striscia(pillI)},va:()=>P.ivGo("agenda")},
-    con:{n:"Conto alla rovescia",i:"torta",c:"#AF52DE",z:["s"],h(){const o=lontano();if(!o)return testa("clk","#AF52DE","Quanto manca")+'<p class="n-so" style="margin-top:auto">Niente in programma</p>';const n=dist(o.x.data);return testa(icoI(o),colI(o),n===1?"Manca":"Mancano")+`<div class="n-big tre">${n}<small>${n===1?"giorno":"giorni"}</small></div><p class="n-so due">${esc(o.x.titolo)}</p>`},va:()=>apriI(lontano())},
+    con:{n:"Conto alla rovescia",i:"torta",c:"#AF52DE",z:["s"],h(){const o=lontano();if(!o)return testa("clk","#AF52DE","Mancano")+'<p class="n-so" style="margin-top:auto">Niente in programma</p>';const n=dist(o.x.data);return testa(icoI(o),colI(o),n===1?"Manca":"Mancano")+`<div class="n-big tre">${n}<small>${n===1?"giorno":"giorni"}</small></div><p class="n-so due">${esc(o.x.titolo)}</p>`},va:()=>apriI(lontano())},
     app:{n:"Appunto",i:"nota",c:"#FF9500",z:["s","m"],a:()=>126,h:()=>testa("nota","#FF9500","Appunto")+`<textarea class="n-fg" data-nn="app" maxlength="300" aria-label="Appunto" placeholder="Scrivi qui"></textarea>`,va(b){const t=$("textarea",b.el);if(t)t.focus()}},
     cat:{n:"Categorie",i:"riep",c:"#FF9F0A",z:["m"],a:()=>176,h(){const p=oggiK().slice(0,8),N={};let n=0;P.impAll().forEach(o=>{if((o.mine||o.x.coppia)&&o.x.data.slice(0,8)===p){n++;const c=o.x.coppia?{col:"#FF2D55",nome:"Coppia",ic:"cuore"}:P.catOf(o.x.cat,o.mine),k=c.col+c.nome;(N[k]=N[k]||{c,n:0}).n++}});
       const L=Object.values(N).sort((a,b)=>b.n-a.n).slice(0,6),m=Math.max(1,...L.map(x=>x.n));return testa("riep","#FF9F0A","Categorie",plu(n,"impegno","impegni"))+(L.length?`<div class="n-br">${L.map(x=>`<div title="${esc(x.c.nome)}"><b>${x.n}</b><i style="height:${x.n/m*100}%;background:${x.c.col}"></i><span class="i" style="color:${x.c.col}" role="img" aria-label="${esc(x.c.nome)}">${ic(x.c.ic==="cuore"?"cuore":P.catIc(x.c))}</span></div>`).join("")}</div>`:`<p class="n-so" style="margin-top:auto">Nessun impegno ${meseN()}</p>`)},va:()=>P.catsOpen()},
@@ -129,12 +129,15 @@
   Casa.home=t=>{const c=t==="impegni"?"im":"tu",el=$(c==="im"?"#nim":"#ntu");if(!el||!P.VISTA)return;K.contiVia();if(c==="im")categorie();
     if(P.attesa){if(!el.firstChild)el.innerHTML=`<section class="n-hero"><div><p>${esc(P.hiWord())}</p><h2>${P.NOK?"I dati non sono disponibili":"Carico i tuoi dati…"}</h2><p>${P.NOK?"Riapri la pagina tra poco":"Un attimo solo"}</p></div></section>`;return}
     let g=GR[c];const nuovo=!g;
-    if(nuovo){el.innerHTML="";g=GR[c]=new Griglia(c,el);if(M.visto(el)&&Casa.partita)K.cascata(el.parentNode,0);return}
+    if(nuovo){el.innerHTML="";g=GR[c]=new Griglia(c,el);if(LARGA)LARGA.observe(el);if(M.visto(el)&&Casa.partita)K.cascata(el.parentNode,0);return}
     if(mod===c||g.t){g.rileggi();return}
     if(g.pc!==pc()||scelti(c).map(x=>x.join("-")).join()!==g.chi)g.prendi(g.pc!==pc());
     g.rileggi();g.disponi(!M.visto(el))};
   Casa.vista=p=>{if(p.dataset.page==="riepilogo")Casa.riepVista();const g=GR[p.dataset.page==="impegni"?"im":"tu"];if((p.dataset.page==="miei"||p.dataset.page==="impegni")&&g)g.disponi(true)};
   addEventListener("resize",()=>{for(const c in GR){const g=GR[c];if(!g.el.getClientRects().length)continue;if(g.pc!==pc())g.prendi(true);else if(pc()||Math.abs(g.largo()-g.w0)>1)g.disponi(true)}});
+
+  /* sul computer la Home cambia larghezza anche a finestra ferma, quando si apre o si chiude il pannello */
+  const LARGA=window.ResizeObserver&&new ResizeObserver(()=>{for(const c in GR){const g=GR[c];if(g.pc&&pc()&&g.el.getClientRects().length&&Math.abs(g.largo()-g.w0)>1)g.disponi(true)}});
 
   /* ================================ le categorie in alto, negli Impegni ================================
      un tocco le accende o le spegne; tenendo premuto, o in modifica, si cambiano; + Nuova ne crea una */

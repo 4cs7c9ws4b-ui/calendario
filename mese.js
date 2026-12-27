@@ -84,7 +84,7 @@
   Casa.totali=(c,y,m)=>{if(c==="tu"){const S=P.repData(y,m).S;return [["tutti","Ore totali",P.fmtH(S.h)],["not","Notturne",P.fmtH(S.not)],["dom","Domeniche",String(S.dom)],["fest","Festivi",String(S.fest)]]}
     const p=iso(new Date(y,m,1)).slice(0,8),L=P.impAll().filter(o=>o.x.data.startsWith(p)),T=L.filter(o=>o.mine||o.x.coppia),cp=T.filter(o=>o.x.coppia).length,
       h=P.fmtH(T.reduce((a,{x})=>a+(x.start&&x.end?(P.mins(x.end)-P.mins(x.start)+1440)%1440/60:0),0));
-    return P.solo()?[["","Impegni",String(T.length)],["","Da fare",String(T.filter(o=>!K.chiuso(o)&&(o.x.data>=oggiK())).length)],["","Ore occupate",h],["","Giorni occupati",String(new Set(T.map(o=>o.x.data)).size)]]
+    return P.solo()?[["","Impegni",String(T.length)],["","Da fare",String(T.filter(o=>!K.chiuso(o)&&(o.x.data>=oggiK())).length)],["",P.dk()?"Ore occupate":"Occupate",h],["",P.dk()?"Giorni occupati":"Giorni",String(new Set(T.map(o=>o.x.data)).size)]]
       :[["","Tuoi",String(T.length-cp)],["","Di coppia",String(cp)],["","Di "+P.fn1(P.hisName()),String(L.length-T.length)],["",P.dk()?"Ore occupate":"Occupate",h]]};
   /* sul computer stanno nel titolo, con il giorno per giorno e il pannello per aggiungere */
   Casa.titoloMese=(e,s)=>{const c=s.m,{y,m}=CAL[c].ym(),T=Casa.totali(c,y,m),h="mese-"+c+(P.solo()?"s":"");
