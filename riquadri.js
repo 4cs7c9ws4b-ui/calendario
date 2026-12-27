@@ -74,19 +74,21 @@
     <button type="button" class="t" data-na="ogvai" data-k="${k}"><b>${t?lav(t)?oraT(t):T3[t.t]:"Nessun turno"}</b><span>${t&&lav(t)?esc(K.nomeT(t)):P.HOL[k]?esc(P.HOL[k]):""}</span>${u?`<small>${esc(lui())} ${lav(u)&&u.s?h5(u.s)+"–"+(u.e?h5(u.e):""):lav(u)?num(P.hours(u.x))+" h":T3[u.t].toLowerCase()}</small>`:""}</button>
     ${impegni(k).map(o=>`<button type="button" class="p" style="--c:${colI(o)}" ${apreI(o)}><i></i><b>${esc(o.x.titolo)}</b><time>${o.x.start?esc(o.x.start):""}</time></button>`).join("")}${n?`<p>${esc(n)}</p>`:""}</div></div>`};
   AZ.ogvai=b=>Casa.og.vai(b.dataset.k);
+  /* nei mesi di Oggi ogni giorno si tocca: la pagina passa a quel giorno */
+  const giorniV=h=>{const m=oggiK().slice(0,8);return h.replace(/<span((?: class="og")?(?: style="[^"]*")?)>(\d+)<\/span>/g,(x,a,g)=>`<span${a} data-vk="${m+g.padStart(2,"0")}">${g}</span>`)};
   W.og={
     due:{n:()=>P.solo()?"La tua giornata":"Tu e "+lui(),i:"ins",c:"var(--pt)",z:["m"],gg:1,a:()=>P.solo()?90:131,h:()=>(pc()?testa("ins","var(--n-or)",P.solo()?"La tua giornata":"Tu e "+esc(lui()),cap(corto(G()))):"")+`<div class="o-li">${Casa.og.giornata(G())}</div>`,va:()=>P.showTab(P.solo()?"miei":"insieme")},
-    imp:{n:"Impegni del giorno",i:"mese",c:"var(--n-or)",get z(){return pc()?["m","l"]:["m"]},gg:1,a:()=>100+impegni(G()).length*62,h(){const I=impegni(G());return `<div class="o-el"><h3>Impegni${I.length?`<span>${I.filter(fatto).length} di ${I.length}</span>`:""}</h3>${Casa.og.elenco(G())}</div>`}},
+    imp:{n:"Impegni del giorno",i:"mese",c:"var(--n-or)",get z(){return pc()?["m","l"]:["m"]},gg:1,a:()=>100+impegni(G()).length*62,h(){const I=impegni(G());return `<div class="o-el"><h3>Impegni${I.length?`<span>${I.filter(fatto).length} di ${I.length}</span>`:""}</h3>${Casa.og.elenco(G())}</div>`},va:()=>P.showTab("impegni")},
     dmn:{n:"Domani",i:"arr",c:"var(--n-or)",get z(){return pc()?["s","m"]:["m"]},gg:1,a:()=>58,h(){const k=piu(G(),1),t=turno(k),g=dist(k)===1?"Domani":cap(corto(k)),o=!t?"Nessun turno":lav(t)?oraT(t):T3[t.t];
       return pc()?testa("arr","var(--n-or)",g)+`<div class="n-big">${t&&lav(t)&&t.s?h5(t.s)+(t.e?" – "+h5(t.e):""):o}</div><p class="n-so">${t&&lav(t)?esc(K.nomeT(t)):"Giorno senza turno"}</p>`
         :`<div class="o-dm" style="--c:${t?colT(t):"var(--n-mut)"}"><i></i><span>${g}</span><b>${o}</b>${ic("dx")}</div>`},va:()=>Casa.og.vai(piu(G(),1))},
     ngg:{n:"Nota del giorno",i:"nota",c:"var(--n-or)",z:["m"],gg:1,a:()=>118,h:()=>testa("nota","var(--n-or)","Nota del giorno",dist(G())===0?"":cap(corto(G())))+`<textarea class="n-fg" data-nn="t|${G()}" maxlength="300" aria-label="Nota del giorno" placeholder="Scrivi una nota per questo giorno">${esc(K.notaDi(G()))}</textarea>`,va(b){const t=$("textarea",b.el);if(t)t.focus()}},
     /* i giorni che vengono, uno sotto l'altro: il turno, gli impegni, la nota */
-    gio:{n:"I prossimi giorni",i:"arr",c:"var(--n-or)",get z(){return pc()?["l","m"]:["m","l"]},a:z=>58+prossG(z).reduce((h,k)=>h+45+impegni(k).length*24+(K.notaDi(k)?20:0),0),
-      h:z=>testa("arr","var(--n-or)","I prossimi giorni",pc()?"":"")+`<div class="o-pg">${prossG(z).map(giornoR).join("")}</div>`,va:()=>P.ivGo("agenda")},
+    gio:{n:"I prossimi giorni",i:"sett",c:"var(--n-or)",get z(){return pc()?["l","m"]:["m","l"]},a:z=>58+prossG(z).reduce((h,k)=>h+45+impegni(k).length*24+(K.notaDi(k)?20:0),0),
+      h:z=>testa("sett","var(--n-or)","I prossimi giorni",pc()?"":"")+`<div class="o-pg">${prossG(z).map(giornoR).join("")}</div>`,va:()=>P.ivGo("agenda")},
     res:{n:"Il tuo resoconto",i:"riep",c:"var(--n-or)",z:["m"],a:()=>118,h(){const r=K.resoconto();return `<div class="o-rs"><div><p>Il tuo resoconto</p><h2>${r.a}</h2><p>${r.c}</p></div>${r.tot?K.anello(r.tot-r.n,r.tot):""}</div>`},va:()=>Casa.riepApri()},
     ore,lib,con,pros,riq,pt:Object.assign({},pt,{n:"Oggi in coppia"}),not,fest,dome,fer,mal,luo,app,cat,fat,cop,
-    mes:Object.assign({},W.tu.mes,{n:"Mese dei turni"}),mim:Object.assign({},W.im.mes,{n:"Mese degli impegni"})};
+    mes:Object.assign({},W.tu.mes,{n:"Mese dei turni",h:()=>giorniV(W.tu.mes.h())}),mim:Object.assign({},W.im.mes,{n:"Mese degli impegni",h:()=>giorniV(W.im.mes.h())})};
   /* la prima volta: poche cose, quelle che servono tutti i giorni */
   const BASE={og:["due-m","imp-m","dmn-m","ore-s","con-s"],tu:["sett-l","ore-s","not-s"],im:["sett-m","riq-l"],pcog:["gio-l","imp-m","due-m","ore-m","con-s","lib-s","mes-l","res-m","ngg-m"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","pt-m","luo-s","lib-s"],pcim:["pros-m","sett-m","riq-l","con-s","app-s","cat-m"]};
   const SOLO={tu:["sett-l","ore-s","not-s","mes-l"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","luo-s","lib-s"]};
@@ -247,7 +249,9 @@
         fine(){b.s.to(1);M.vivo(b);if(this.on)posa(this)}}});
 
   /* ================================ un tocco ================================ */
-  document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".n-w");if(!w||mod||w.closest(".mv")||e.target.closest("button,textarea"))return;const b=cerca(w);if(b&&b.d.va){M.vibra(4);b.d.va(b)}});
+  document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".n-w");if(!w||mod||w.closest(".mv")||e.target.closest("button,textarea"))return;
+    const g=e.target.closest("[data-vk]");if(g){M.vibra(5);M.batte(g,.86);Casa.og.vai(g.dataset.vk);if($("#oggi").getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:M.RED.matches?"auto":"smooth"});return}
+    const b=cerca(w);if(b&&b.d.va){M.vibra(4);b.d.va(b)}});
   document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Escape"&&mod){modo(false);return}
     if(!t.matches||!t.matches(".n-w"))return;const b=cerca(t);if(!b)return;
     if((e.key==="Enter"||e.key===" ")&&!mod){e.preventDefault();if(b.d.va)b.d.va(b);return}

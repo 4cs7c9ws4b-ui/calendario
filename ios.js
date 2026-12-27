@@ -93,12 +93,12 @@ window.Ios=(function(){
     if(lungo!==s.l){s.l=lungo;s.w.classList.toggle("lungo",lungo);if(mo)M.vibra(10)}s.w.style.setProperty("--w",Math.max(136,-x-8)+"px");s.c.classList.toggle("vv-sp",x<-1)}
   function torna(s,a,poi){const da=s.x;posa(s,a);const o=A(s.c,[{transform:`translateX(${da}px)`},{transform:`translateX(${a}px)`}],VETRO,{fill:"none"});s.w.classList.add("va");M.poi(o,()=>{s.w.classList.remove("va");if(poi)poi()});if(!a){if(ap===s)ap=null;s.w.style.setProperty("--p",0);setTimeout(()=>{if(ap!==s&&!s.x)s.w.remove()},420)}else ap=s}
   function fatto(s){const b=s.c.querySelector(".n-ck");torna(s,0);setTimeout(()=>{/* il gesto ha zittito il prossimo clic: qui il clic e' voluto */document.dispatchEvent(new PointerEvent("pointerdown",{isPrimary:false}));b.click()},170)}
-  Casa.gesti.unshift((e,t)=>{const c=t.closest("#narr .n-gio>.n-bx");if(t.closest(".vv-sw"))return false;if(ap&&(!c||ap.c!==c))torna(ap,0);
+  Casa.gesti.unshift((e,t)=>{const c=t.closest("#nog .o-el>.n-bx");if(t.closest(".vv-sw"))return false;if(ap&&(!c||ap.c!==c))torna(ap,0);
     if(!c||!vero(c)||!c.querySelector(".n-ck")||t.closest(".n-ck,.n-nt:focus"))return null;
     let s=ap&&ap.c===c?ap:null;const x0=s?s.x:0;let no=false;
     const o={muovi(dx,dy){if(no)return;if(!o.on){if(Math.abs(dy)>9&&Math.abs(dy)>Math.abs(dx)){no=true;return}if(Math.abs(dx)<8)return;if(dx>0&&!x0){no=true;return}o.on=true;lascia();
           if(!s){const f=c.classList.contains("ok"),w=el(`<div class="vv-sw" style="top:${c.offsetTop}px;height:${c.offsetHeight}px"><button type="button" data-a="m" aria-label="Modifica">${ic('<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/>')}</button><button type="button" data-a="f" aria-label="Fatto">${ic(f?X:OK)}</button></div>`,c.parentNode);s={c,w,x:0,l:false};
-            w.addEventListener("click",z=>{const b=z.target.closest("button");if(!b)return;M.vibra(8);if(b.dataset.a==="f")fatto(s);else{torna(s,0);c.querySelector(".n-ti").click()}})}}
+            w.addEventListener("click",z=>{const b=z.target.closest("button");if(!b)return;M.vibra(8);if(b.dataset.a==="f")fatto(s);else{torna(s,0);c.querySelector(".o-ap").click()}})}}
         const v=x0+dx;posa(s,v>0?v*.2:v<-270?-270+(v+270)*.3:v,true)},
       fine(via){if(!o.on||!s)return;const v=o.vx||0;if(!via&&s.l)fatto(s);else torna(s,!via&&(s.x<-68&&v<250||v<-450)?-136:0)}};return o});
 

@@ -6,20 +6,21 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script src="colore.js?v=93"></script>
-<link rel="stylesheet" href="v20.css?v=93">
-<link rel="stylesheet" href="pillole.css?v=93">
-<link rel="stylesheet" href="tutorial.css?v=93">
-<link rel="stylesheet" href="desktop.css?v=93">
-<link rel="stylesheet" href="casa.css?v=93">
-<link rel="stylesheet" href="ios.css?v=93"><link rel="stylesheet" href="apple.css?v=93"><link rel="stylesheet" href="oggi.css?v=93"><link rel="stylesheet" href="vetro.css?v=93">
+<script src="colore.js?v=94"></script>
+<link rel="stylesheet" href="v20.css?v=94">
+<link rel="stylesheet" href="pillole.css?v=94">
+<link rel="stylesheet" href="tutorial.css?v=94">
+<link rel="stylesheet" href="desktop.css?v=94">
+<link rel="stylesheet" href="casa.css?v=94">
+<link rel="stylesheet" href="ios.css?v=94"><link rel="stylesheet" href="apple.css?v=94"><link rel="stylesheet" href="oggi.css?v=94"><link rel="stylesheet" href="vetro.css?v=94">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
 <script>/* l'apertura parte subito, mentre l'app si prepara; continua in apertura.js */
 (function(){try{
   if(sessionStorage.getItem("turni-apre")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours();if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
-  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><svg viewBox="100 90 824 800"><defs><linearGradient id="nap" gradientUnits="userSpaceOnUse" x1="250" y1="330" x2="760" y2="740"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><g class="di"><g transform="rotate(9 512 512)"><rect x="222" y="138" width="620" height="600" rx="168" fill="#fff" opacity=".32"/><rect x="225" y="141" width="614" height="594" rx="165" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5"/></g></g><rect class="pg" x="164" y="206" width="676" height="654" rx="182"/><circle class="pu" cx="569" cy="403" r="49" style="--d:2"/><circle class="pu" cx="705" cy="403" r="49" style="--d:3"/><circle class="pu" cx="297" cy="533" r="49" style="--d:1"/><circle class="pu" cx="433" cy="533" r="49" style="--d:2"/><circle class="pu" cx="705" cy="663" r="49" style="--d:5"/><path class="tu" pathLength="1" d="M297 403H433" fill="none" stroke="url(#nap)" stroke-width="98" stroke-linecap="round" style="--d:0"/><path class="tu" pathLength="1" d="M569 533H705" fill="none" stroke="url(#nap)" stroke-width="98" stroke-linecap="round" style="--d:1"/><path class="tu" pathLength="1" d="M297 663H569" fill="none" stroke="url(#nap)" stroke-width="98" stroke-linecap="round" style="--d:2"/></svg></b></div></div>');
+  var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours(),d="",i;if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
+  for(i=0;i<12;i++)d+='<s'+(i===6?' class="og"':'')+' style="--c:'+i%4+';--r:'+(i>>2)+'"></s>';
+  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><u></u><em></em><em></em>'+d+'</b></div></div>');
   document.querySelector("#nape p").textContent=((h>=5&&h<13?"Buongiorno":h>=13&&h<18?"Buon pomeriggio":"Buonasera")+" "+String(c.nome||"").split(" ")[0]).trim()
 }catch(e){}})();</script>
 <div class="wrap">
@@ -112,20 +113,20 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=93"></script>
-<script defer src="fb.js?v=93"></script>
-<script defer src="app-shim.js?v=93"></script>
-<script src="moto.js?v=93"></script>
-<script src="casa.js?v=93"></script>
-<script src="gesti.js?v=93"></script>
-<script src="riepilogo.js?v=93"></script>
-<script src="riquadri.js?v=93"></script>
-<script src="mese.js?v=93"></script>
-<script src="giorno.js?v=93"></script>
-<script src="insieme.js?v=93"></script>
-<script src="oggi.js?v=93"></script>
-<script src="scorri.js?v=93"></script>
-<script src="apertura.js?v=93"></script>
+<script defer src="config.js?v=94"></script>
+<script defer src="fb.js?v=94"></script>
+<script defer src="app-shim.js?v=94"></script>
+<script src="moto.js?v=94"></script>
+<script src="casa.js?v=94"></script>
+<script src="gesti.js?v=94"></script>
+<script src="riepilogo.js?v=94"></script>
+<script src="riquadri.js?v=94"></script>
+<script src="mese.js?v=94"></script>
+<script src="giorno.js?v=94"></script>
+<script src="insieme.js?v=94"></script>
+<script src="oggi.js?v=94"></script>
+<script src="scorri.js?v=94"></script>
+<script src="apertura.js?v=94"></script>
 
 <script>
 (function(){
@@ -2364,13 +2365,13 @@
   })();
 })();
 </script>
-<script src="vetro.js?v=93"></script>
-<script src="glass.js?v=93"></script>
-<script src="tema.js?v=93"></script>
-<script src="tabbar.js?v=93"></script>
-<script src="scenette.js?v=93"></script>
-<script src="ios.js?v=93"></script>
-<script src="storie.js?v=93"></script>
-<script src="tutorial.js?v=93"></script>
+<script src="vetro.js?v=94"></script>
+<script src="glass.js?v=94"></script>
+<script src="tema.js?v=94"></script>
+<script src="tabbar.js?v=94"></script>
+<script src="scenette.js?v=94"></script>
+<script src="ios.js?v=94"></script>
+<script src="storie.js?v=94"></script>
+<script src="tutorial.js?v=94"></script>
 
 </body></html>

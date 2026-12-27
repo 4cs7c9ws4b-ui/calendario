@@ -28,7 +28,7 @@
   /* una persona, una riga: il nome e la sua giornata, con l'orario scritto dentro */
   const corsia=(n,Z,c,o,k)=>{const v=Z[0],lg=v&&v[1]-v[0]>=420;if(v&&v[3]&&Z.length===1)o="Smonti alle "+h5(v[2].e);return `<div class="o-co" style="--c:${c}"><b>${n}</b><div class="o-bin">${Z.map(p=>pezzo(p,n==="Tu"?"":c)).join("")}${k?`<s style="left:${pc(minuti())}"></s>`:""}${lg&&Z.length===1?`<em style="left:${pc(v[0])};width:${pc(v[1]-v[0])}">${o}</em>`:`<em class="fu" style="${!v?"left:0":v[0]>720?"right:"+pc(1440-v[0]):"left:"+pc(v[1])}">${o}</em>`}</div></div>`};
   /* 14:30 = 14 grande e 30 piccolo in alto, come i prezzi */
-  const cifre=h=>{const [a,b]=h.split(":");return `${+a}<sup>${b}</sup>`};
+  const cifre=h=>{const [a,b]=h.split(":");return `<b class="o-ci">${+a}</b><sup>${b}</sup>`};
   const orario=t=>!t?"Nessun turno":lav(t)?oraT(t):parole[t.t];
   function giorno(k){const t=turno(k),L=t&&lav(t),st=adesso(k,t),l=L?P.pc(t.x):null,f=P.HOL[k],v=dist(k)>=0?torni(k):null,g=dist(k);
     const sotto=[L&&oreT(t)?num(oreT(t))+" ore":"",L&&Number(t.x.pausa)?`pausa ${Math.round(t.x.pausa*60)} min`:""].filter(Boolean).join(", "),lung=L?0:titolo(t).length;
@@ -53,7 +53,7 @@
   const vai=(e,i,dolce)=>{if(e)e.scrollTo({left:i*e.clientWidth,behavior:dolce&&!M.RED.matches?"smooth":"instant"})};
   function alto(){const e=$(".o-gg",box);if(!e)return;const p=e.children[posto(sel)];if(p)e.style.height=p.firstElementChild.offsetHeight+"px"}
   /* scegli un giorno: la striscia va alla sua settimana, sotto si scorre fino a lui */
-  function scegli(k,dolce){const d=Math.abs(diff(sel,k));sel=k;sett=Math.floor(diff(lun(),k)/7);fermo=Date.now()+(dolce?500:120);vai($(".o-st",box),sett+PRIMA,dolce);vai($(".o-gg",box),posto(k),dolce&&d<2);segna();alto();if(dolce&&d>1)entra()}
+  function scegli(k,dolce){clearTimeout(att);const d=Math.abs(diff(sel,k));sel=k;sett=Math.floor(diff(lun(),k)/7);fermo=Date.now()+(dolce?500:120);vai($(".o-st",box),sett+PRIMA,dolce);vai($(".o-gg",box),posto(k),dolce&&d<2);segna();alto();if(dolce&&d>1)entra()}
   function disegna(){if(!P.VISTA||P.attesa)return;if(!sel||posto(sel)!==diff(primo(),sel))sel=oggiK();
     const S=[...Array(PRIMA+DOPO+1)].map((_,s)=>[...Array(7)].map((_,i)=>piu(primo(),s*7+i)));
     const h=testa()+`<div class="o-sc7 o-st">${S.map(w=>`<div><s aria-hidden="true"></s>${w.map(cella).join("")}</div>`).join("")}</div><div class="o-sc7 o-gg">${S.flat().map(k=>`<div data-k="${k}"><section>${giorno(k)}</section></div>`).join("")}</div>`;
@@ -62,6 +62,16 @@
   let rf=0;const passo=()=>{rf=0;const e=$(".o-gg",box);if(!e||M.RED.matches)return;const w=e.clientWidth,f=e.scrollLeft/w,a=Math.floor(f);
     for(let i=a-1;i<=a+2;i++){const p=e.children[i];if(!p)continue;const x=Math.max(-1,Math.min(1,i-f)),c=p.firstElementChild;c.style.setProperty("--x",x.toFixed(3));c.style.setProperty("--ax",Math.abs(x).toFixed(3))}};
   const entra=()=>{const p=$(".o-gg",box)&&$(".o-gg",box).children[posto(sel)];if(!p||M.RED.matches)return;[...p.firstElementChild.children].forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:480,delay:i*45,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}))};
+  /* la pagina si apre: il turno sale e le ore girano, la barra si riempie, i giorni crescono uno dopo l'altro */
+  Casa.ogEntra=d=>{const c=$(".o-gg",box),p=c&&c.children[posto(sel)],s=c&&$(".o-st",box).children[sett+PRIMA];if(!p||M.RED.matches)return;
+    const su=(e,t,y)=>M.anima(e,[{opacity:0,translate:`0 ${y||14}px`},{opacity:1,translate:"none"}],"morbida",{delay:t}),N=$$(".o-ci",p).map(e=>[e,M.misN(e)]);
+    M.anima(c,[{opacity:0,transform:"translateY(26px) scale(.985)"},{opacity:1,transform:"none"}],"morbida",{delay:d});
+    $$(".o-da,.o-ch,.o-so,.o-st1>p,.o-st1>small",p).forEach((e,i)=>su(e,d+120+i*40));$$(".o-ore",p).forEach(e=>su(e,d+160,22));
+    N.forEach(([e,m],i)=>{if(m)M.gira(e,null,d+240+i*110,m)});
+    M.anima($(".o-st1>div>i",p),[{transform:"scaleX(0)"},{transform:"none"}],"pagina",{delay:d+420});
+    su($(".o-te",box),d+60);
+    $$(".o-g",s).forEach((g,i)=>{const t=d+130+i*42;for(const e of g.children){if(e.tagName!=="SPAN"){su(e,/^[UI]$/.test(e.tagName)?t+220:t,8);continue}
+      M.anima(e,[{clipPath:"inset(100% 0 0 0 round 16px)"},{clipPath:"inset(0% 0 0 0 round 16px)"}],"morbida",{delay:t+60});for(const x of e.children)M.anima(x,[{opacity:0,translate:"0 10px"},{opacity:1,translate:"none"}],"gioia",{delay:t+190})}})};
   box.addEventListener("scroll",e=>{if(e.target.classList&&e.target.classList.contains("o-gg")&&!rf)rf=requestAnimationFrame(passo)},{capture:true,passive:true});
   /* il dito: i giorni sotto portano con se' la striscia, la striscia porta con se' il giorno */
   let att=0;box.addEventListener("scroll",e=>{const n=e.target;if(!n.clientWidth||!n.classList||!n.classList.contains("o-sc7")||Date.now()<fermo)return;const i=Math.round(n.scrollLeft/n.clientWidth);
