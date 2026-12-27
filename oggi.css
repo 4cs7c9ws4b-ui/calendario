@@ -90,3 +90,4 @@ body.n-mod #oggi{opacity:0;pointer-events:none}body.n-mot #oggi{transition:opaci
 @media(prefers-reduced-motion:reduce){#oggi *,#oggi::before{transition:none!important}}
 }
 .sw-v{display:inline}.sw-n{display:none}@media(max-width:999px){html.ios .sw-n{display:inline}html.ios .sw-v{display:none}}
+@media(max-width:350px){html.ios.ios .page>.iswrow .isw>button{font-size:17.5px!important;padding:0 5px!important}}
