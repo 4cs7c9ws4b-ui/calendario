@@ -1,7 +1,7 @@
 /* Insieme: i turni tuoi e quelli del partner. In cima si sceglie fra Giorni (quando siete liberi tutti e due, il giorno scelto, la settimana e il mese) e Ore libere.
    La settimana, il mese e le ore libere le disegna app.html; qui ci sono il selettore, il riquadro arancione, la scheda del giorno e i totali della settimana. */
 (function(){
-  const Casa=window.Casa,K=Casa.k,{M,P,$,lim,esc,cap,ic,iso,hm,num,plu,lungo,nome,dist,turno,lav,oltre,oraT,scelta,titoloG,AZ}=K;
+  const Casa=window.Casa,K=Casa.k,{M,P,$,lim,esc,cap,ic,iso,hm,num,plu,lungo,nome,dist,turno,lav,oltre,oraT,scelta,titoloG,h5,AZ}=K;
 
   /* ================================ Giorni | Ore libere ================================
      Le schermate sono due, il selettore sta in tutte e due nello stesso punto: cambiando resta fermo e si muove solo la pillola (casa.js, entra) */
@@ -27,7 +27,11 @@
   function persona(n,k,altro){const t=turno(k,altro),l=lav(t)?P.pc(t.x):null;let i="";
     if(lav(t)&&t.s&&t.e){const a=px(hm(t.s)),b=px(oltre(t)?24:hm(t.e));i=`<i style="left:${Math.min(a,94).toFixed(1)}%;width:${Math.max(6,b-a).toFixed(1)}%"></i>`}
     return `<div class="n-pe${altro?" pt":""}"><p><b>${esc(n)}</b>${l?`<span class="n-tag" style="--c:${l.c}">${esc(l.n)}</span>`:""}<span>${lav(t)?(t.s?oraT(t)+", ":"")+num(P.hours(t.x))+" h":t?{lib:"Libero",fer:"Ferie",mal:"Malattia"}[t.t]:"Non ancora scritto"}</span></p><div class="n-pl5">${i}</div></div>`}
-  Casa.insGiorno=k=>`${titoloG(k)}<div class="n-bx n-in2">${P.HOL[k]||P.freeBoth(k)?`<p class="n-in3">${P.freeBoth(k)?'<span class="n-tag" style="--c:var(--mint)">Siete liberi tutto il giorno</span>':""}${P.HOL[k]?`<span class="n-tag" style="--c:var(--n-or)">${esc(P.HOL[k])}</span>`:""}</p>`:""}${persona(P.fn1(P.myName())||"Tu",k)}${persona(P.fn1(P.hisName()),k,true)}</div>`;
+  /* in fondo le ore libere insieme: la riga c'e' sempre, cosi' cambiando giorno quello che sta sotto non si muove */
+  function comuni(k){const R=P.fwins(k),h=m=>h5(P.hhmm(Math.min(1439,m)));
+    if(P.freeBoth(k))return "Siete liberi tutto il giorno";
+    return !R?"":R.length?"Liberi insieme "+R.map(r=>r[1]>=1380?"dalle "+h(r[0]):h(r[0])+" – "+h(r[1])).join(" e "):""}
+  Casa.insGiorno=k=>`${titoloG(k)}<div class="n-bx n-in2">${persona(P.fn1(P.myName())||"Tu",k)}${persona(P.fn1(P.hisName()),k,true)}<p class="n-in3">${comuni(k)?`<span class="n-tag" style="--c:var(--mint)">${comuni(k)}</span>`:P.fwins(k)?"Nessuna ora libera insieme":"Mancano i turni di questo giorno"}</p></div>`;
 
   /* ================================ ore libere: i totali della settimana ================================ */
   Casa.libere=w=>{testa("liberi");let h=0,n=0;

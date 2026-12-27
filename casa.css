@@ -664,11 +664,10 @@ button.n-hero>svg{width:20px;height:20px;flex:none;stroke-width:2.6;opacity:.85}
 #dayBoth{margin-bottom:14px}
 #dayBoth>.n-dy{margin:4px 4px 11px!important}
 .n-in2{display:grid;gap:8px}
-.n-in3{display:flex;flex-wrap:wrap;gap:7px;margin:0 2px 2px}
-.n-in3:empty{display:none}
+.n-in3{display:flex;align-items:center;height:26px;margin:0 2px;color:var(--n-mut);font:600 13px/18px var(--font);white-space:nowrap}
 .n-pe{--c:var(--me);padding:11px 14px 13px;border-radius:18px;background:var(--tile)}
 .n-pe.pt{--c:var(--pt)}
-.n-pe p{display:flex;align-items:center;gap:8px;min-width:0;font:600 15px/22px var(--font)}
+.n-pe p{display:flex;align-items:center;gap:8px;min-width:0;min-height:26px;font:600 15px/22px var(--font)}
 .n-pe p>b{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:16px;letter-spacing:-.015em;white-space:nowrap}
 .n-pe p>span:last-child{margin-left:auto;color:var(--n-mut);white-space:nowrap}
 .n-pe .n-tag{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
