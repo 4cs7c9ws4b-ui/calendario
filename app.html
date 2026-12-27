@@ -6,6 +6,7 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="colore.js?v=93"></script>
 <link rel="stylesheet" href="v20.css?v=93">
 <link rel="stylesheet" href="pillole.css?v=93">
 <link rel="stylesheet" href="tutorial.css?v=93">
@@ -18,7 +19,7 @@
 (function(){try{
   if(sessionStorage.getItem("turni-apre")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours();if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
-  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><svg viewBox="236 204 552 602"><path class="pg" d="M372 270h280a136 136 0 0 1 136 136v264a136 136 0 0 1-136 136H372a136 136 0 0 1-136-136V406a136 136 0 0 1 136-136z"/><path class="fa" d="M236 406a136 136 0 0 1 136-136h280a136 136 0 0 1 136 136v18H236z"/><rect class="an" x="366" y="204" width="52" height="128" rx="26"/><rect class="an" x="606" y="204" width="52" height="128" rx="26"/><rect class="oc" x="394" y="498" width="50" height="78" rx="25"/><g class="ciao"><rect class="oc" x="580" y="498" width="50" height="78" rx="25"/></g><path class="ri" pathLength="1" d="M412 636c26 52 62 74 100 74s74-22 100-74"/></svg></b></div></div>');
+  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><svg viewBox="100 90 824 800"><defs><linearGradient id="nap" gradientUnits="userSpaceOnUse" x1="250" y1="330" x2="760" y2="740"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><g class="di"><g transform="rotate(9 512 512)"><rect x="222" y="138" width="620" height="600" rx="168" fill="#fff" opacity=".32"/><rect x="225" y="141" width="614" height="594" rx="165" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5"/></g></g><rect class="pg" x="164" y="206" width="676" height="654" rx="182"/><circle class="pu" cx="569" cy="403" r="49" style="--d:2"/><circle class="pu" cx="705" cy="403" r="49" style="--d:3"/><circle class="pu" cx="297" cy="533" r="49" style="--d:1"/><circle class="pu" cx="433" cy="533" r="49" style="--d:2"/><circle class="pu" cx="705" cy="663" r="49" style="--d:5"/><path class="tu" pathLength="1" d="M297 403H433" fill="none" stroke="url(#nap)" stroke-width="98" stroke-linecap="round" style="--d:0"/><path class="tu" pathLength="1" d="M569 533H705" fill="none" stroke="url(#nap)" stroke-width="98" stroke-linecap="round" style="--d:1"/><path class="tu" pathLength="1" d="M297 663H569" fill="none" stroke="url(#nap)" stroke-width="98" stroke-linecap="round" style="--d:2"/></svg></b></div></div>');
   document.querySelector("#nape p").textContent=((h>=5&&h<13?"Buongiorno":h>=13&&h<18?"Buon pomeriggio":"Buonasera")+" "+String(c.nome||"").split(" ")[0]).trim()
 }catch(e){}})();</script>
 <div class="wrap">
@@ -1721,9 +1722,9 @@
   function dayName(ds){var d=fromIso(ds),t=iso(today),tm=iso(addDays(today,1));return ds===t?"Oggi":ds===tm?"Domani":cap(GIORNI[d.getDay()])}
 
   /* selettore In arrivo | Turni | Impegni, con la pillola di vetro che scivola; nel menu del computer In arrivo sta da solo, sopra */
-  var SWI={arrivo:['In arrivo','<path d="M12 3.5v10.5M7.8 10l4.2 4.2L16.2 10"/><path d="M4 15.5v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2"/>'],miei:['Turni','<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2"/>'],impegni:['Impegni','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']};
+  var SWI={arrivo:['Oggi','<rect x="3.5" y="3.5" width="7.500" height="9.500" rx="2.500"/><rect x="13.500" y="3.5" width="7" height="6" rx="2.500"/><rect x="3.5" y="15.500" width="7.500" height="5" rx="2.300"/><rect x="13.500" y="12" width="7" height="8.500" rx="2.500"/>'],miei:['Turni','<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2"/>'],impegni:['Impegni','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']};
   function swHtml(on,due){return '<div class="isw'+(due?'':' n-tre')+'" role="tablist" aria-label="Schermate"><i class="iswp" aria-hidden="true"></i>'+(due?["miei","impegni"]:["arrivo","miei","impegni"]).map(function(k){
-    return '<button type="button" role="tab" data-sw="'+k+'" aria-selected="'+(on===k)+'"><svg viewBox="0 0 24 24">'+SWI[k][1]+'</svg>'+(k==="arrivo"?'<span class="sw-n">Oggi</span><span class="sw-v">In arrivo</span>':SWI[k][0])+'</button>'}).join("")+'</div>'}
+    return '<button type="button" role="tab" data-sw="'+k+'" aria-selected="'+(on===k)+'"><svg viewBox="0 0 24 24">'+SWI[k][1]+'</svg>'+SWI[k][0]+'</button>'}).join("")+'</div>'}
   /* di quale voce del selettore fa parte una pagina */
   function swDi(t){return t==="arrivo"||t==="impegni"?t:"miei"}
   function swPlace(row,snap){var sw=row.querySelector(".isw"),p=sw&&sw.querySelector(".iswp"),b=sw&&sw.querySelector('[aria-selected="true"]');if(!b)return;
@@ -1825,7 +1826,7 @@
     if(anim&&n&&t.animate&&!REDUCED)t.animate([{color:"transparent",textIndent:"-8px"},{color:getComputedStyle(t).color,textIndent:"0px"}],{duration:340,easing:"cubic-bezier(.22,1,.36,1)"})}
   function curCat(){var F=IF;for(var i=0;i<F.cl.length;i++)if(F.cl[i].id===F.cat)return F.cl[i];return F.cl[0]}
   function stripHtml(){var F=IF,dis=F.ro?" disabled":"";return F.cl.map(function(c){var on=c.id===F.cat;return '<button type="button" class="icb'+(on?" on":"")+'" data-cat="'+esc(c.id)+'" style="--c:'+c.col+'"'+dis+'><span class="icbc">'+icSvg(catIc(c))+'</span><small>'+esc(c.nome)+'</small></button>'}).join("")
-    +(F.ro?"":'<button type="button" class="icb add" data-catnew="1" style="--c:#FF8D28"><span class="icbc">'+icSvg("salute")+'</span><small>Nuova</small></button>')}
+    +(F.ro?"":'<button type="button" class="icb add" data-catnew="1" style="--c:var(--red)"><span class="icbc">'+icSvg("salute")+'</span><small>Nuova</small></button>')}
   function selPillHtml(){var c=curCat();return '<button type="button" class="icpill" data-catedit="1" style="--c:'+c.col+'"'+(IF.ro?" disabled":"")+'><i></i><b>'+esc(c.nome||"Senza nome")+'</b><span>· '+(PALN[c.col]||"colore")+'</span>'+(IF.ro?'':'<em>Modifica</em>')+'</button>'}
   function catRefresh(scroll){var st=document.getElementById("icstrip"),sp=document.getElementById("icsel");if(!st)return;var x=st.scrollLeft,gl=st.querySelector(".icglass");st.innerHTML=stripHtml();if(gl)st.insertBefore(gl,st.firstChild);else st.insertAdjacentHTML("afterbegin",'<i class="icglass" aria-hidden="true"></i>');st.scrollLeft=x;icGlass(false);sp.innerHTML=selPillHtml();
     var on=st.querySelector(".icb.on");if(on&&scroll){var l=on.offsetLeft-st.clientWidth/2+on.offsetWidth/2;st.scrollTo({left:Math.max(0,l),behavior:REDUCED?"auto":"smooth"})}}
@@ -2267,7 +2268,7 @@
     function W(k,a,b){var n=Math.round((a-w0)/6048e5);return {k:k,n:n,t:wkName(a),b:b||"",o:n!==0,a:"Settimana"}}
     function M(k,y,m,c){var n=y*12+m-m0;return {k:k,n:n,t:cap(MESI[m])+" "+y,b:"",o:n!==0,a:"Mese",m:c}}
     if(tab==="aggiungi")return null;
-    if(tab==="arrivo")return {k:-1,n:0,t:"In arrivo",b:"",o:false,a:"",p:true};
+    if(tab==="arrivo")return {k:-1,n:0,t:"Oggi",b:"",o:false,a:"",p:true};
     if(tab==="riepilogo"){var q=Casa.riepMese();return {k:8,n:q.y*12+q.m-m0,t:"Riepilogo di "+MESI[q.m]+(q.y===today.getFullYear()?"":" "+q.y),b:"",o:q.y*12+q.m!==m0,a:"Mese"}}
     if(tab==="impegni"&&impView==="casa")return {k:3.5,n:0,t:"I tuoi impegni",b:"",o:false,a:"",p:true};
     if(tab==="miei"&&TV==="home")return {k:-.5,n:0,t:"I tuoi turni",b:"",o:false,a:"",p:true};

@@ -1,4 +1,4 @@
-/* L'apertura: il calendario dell'icona apre gli occhi, sorride e fa l'occhiolino mentre l'app si prepara (lo fa il CSS, su #nape), poi vola al posto della tua foto e da li' si apre l'app.
+/* L'apertura: i giorni dell'icona spuntano e si allungano nei turni mentre l'app si prepara (lo fa il CSS, su #nape), poi vola al posto della tua foto e da li' si apre l'app.
    Succede una volta per avvio, solo se l'app ha gia' i tuoi dati; toccando si salta, e si spegne da Personalizza. */
 (function(){
   const Casa=window.Casa,K=Casa.k,{M,P,$,$$,lim}=K,DISEGNO=1230,VOLO=210,APRE=620;

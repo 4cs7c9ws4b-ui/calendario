@@ -1,5 +1,5 @@
-/* Oggi, sul telefono: in alto la settimana e il turno del giorno scelto, che si scorrono di lato; sotto i riquadri che hai scelto tu (vedi "og" in riquadri.js).
-   I riquadri del giorno seguono quello scelto in alto. Sul computer resta In arrivo. */
+/* Oggi: la settimana e il turno del giorno scelto, che si scorrono di lato (sul computer anche con le frecce); sotto i riquadri che hai scelto tu (vedi "og" in riquadri.js).
+   I riquadri del giorno seguono quello scelto in alto. */
 (function(){
   const Casa=window.Casa,K=Casa.k,{M,P,$,$$,esc,cap,ic,da,piu,oggiK,dist,dow,h5,num,plu,lungo,nome,turno,lav,colT,icoT,oreT,oraT,nomeT,impegni,colI,icoI,oraI,fatto,apreI}=K;
   const PRIMA=4,DOPO=16,L7=["L","M","M","G","V","S","D"];
@@ -42,8 +42,8 @@
   function giornata(k){const g=dist(k)===0;return corsia("Tu",pezzi(k),tinta(k),vai1(turno(k)),g)+(P.solo()?"":corsia(esc(P.fn1(P.hisName())),pezzi(k,1),"var(--pt)",vai1(turno(k,1)),g))+'<div class="o-sc" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>'}
   function elenco(k){return impegni(k).map(riga).join("")+`<button type="button" class="o-pi" data-npiu="${k}"><i>${ic("piu")}</i>${impegni(k).length?"Aggiungi un impegno":"Aggiungi il primo impegno"}</button>`}
   Casa.og={sel:()=>sel||oggiK(),giornata,elenco,vai:k=>scegli(k,true)};
-  const cella=k=>{const t=turno(k);return `<button type="button" class="o-g${dist(k)===0?" og":""}${P.HOL[k]||dow(k)===6?" fe":""}" data-og="${k}" aria-label="${esc(cap(lungo(k))+", "+titolo(t)+(t&&lav(t)?" "+oraT(t):""))}"><small>${L7[dow(k)]}</small><b>${da(k).getDate()}</b><span style="--c:${t?colT(t):"transparent"}">${!t?"":lav(t)?t.s?`${h5(t.s)}<br>${t.e?h5(t.e):""}`:num(oreT(t))+"h":ic(icoT(t))}</span>${impegni(k).length?"<i></i>":"<i class='no'></i>"}</button>`};
-  const testa=()=>`<div class="o-te"><button type="button" class="o-me" data-om="1"><b></b>${ic("dx")}</button><span></span><button type="button" class="o-og" data-oo="1">Oggi</button></div>`;
+  const cella=k=>{const t=turno(k);return `<button type="button" class="o-g${dist(k)===0?" og":""}${P.HOL[k]||dow(k)===6?" fe":""}" data-og="${k}" aria-label="${esc(cap(lungo(k))+", "+titolo(t)+(t&&lav(t)?" "+oraT(t):""))}"><small>${L7[dow(k)]}</small><b>${da(k).getDate()}</b><span style="--c:${t?colT(t):"transparent"}">${!t?"":lav(t)?t.s?`<em>${h5(t.s)}</em>${t.e?`<em>${h5(t.e)}</em>`:""}`:num(oreT(t))+"h":ic(icoT(t))}</span>${impegni(k).length?"<i></i>":"<i class='no'></i>"}${impegni(k).slice(0,2).map(o=>`<u style="--c:${colI(o)}">${esc(o.x.titolo)}</u>`).join("")}</button>`};
+  const testa=()=>`<div class="o-te"><button type="button" class="o-me" data-om="1"><b></b>${ic("dx")}</button><span></span><button type="button" class="o-og" data-oo="1">Oggi</button><button type="button" class="o-fr" data-os="-1" aria-label="Settimana prima">${ic("sx")}</button><button type="button" class="o-fr" data-os="1" aria-label="Settimana dopo">${ic("dx")}</button></div>`;
   const somma=s=>{let h=0,n=0;for(let i=0;i<7;i++){const k=piu(lun(),s*7+i);h+=oreT(turno(k));n+=impegni(k).length}return num(h)+" ore"+(n?", "+plu(n,"impegno","impegni"):"")};
   /* il titolo, il giorno acceso, la luce dietro */
   function segna(){$(".o-me b",box).textContent=mese(sel);
@@ -54,7 +54,7 @@
   function alto(){const e=$(".o-gg",box);if(!e)return;const p=e.children[posto(sel)];if(p)e.style.height=p.firstElementChild.offsetHeight+"px"}
   /* scegli un giorno: la striscia va alla sua settimana, sotto si scorre fino a lui */
   function scegli(k,dolce){const d=Math.abs(diff(sel,k));sel=k;sett=Math.floor(diff(lun(),k)/7);fermo=Date.now()+(dolce?500:120);vai($(".o-st",box),sett+PRIMA,dolce);vai($(".o-gg",box),posto(k),dolce&&d<2);segna();alto();if(dolce&&d>1)entra()}
-  function disegna(){if(!P.VISTA||P.attesa||P.dk())return;if(!sel||posto(sel)!==diff(primo(),sel))sel=oggiK();
+  function disegna(){if(!P.VISTA||P.attesa)return;if(!sel||posto(sel)!==diff(primo(),sel))sel=oggiK();
     const S=[...Array(PRIMA+DOPO+1)].map((_,s)=>[...Array(7)].map((_,i)=>piu(primo(),s*7+i)));
     const h=testa()+`<div class="o-sc7 o-st">${S.map(w=>`<div><s aria-hidden="true"></s>${w.map(cella).join("")}</div>`).join("")}</div><div class="o-sc7 o-gg">${S.flat().map(k=>`<div data-k="${k}"><section>${giorno(k)}</section></div>`).join("")}</div>`;
     if(h!==box.__h){box.__h=h;box.innerHTML=h}metti();if(Casa.home)Casa.home("arrivo")}
@@ -68,9 +68,10 @@
     if(n.classList.contains("o-gg")){const k=piu(primo(),i);if(k===sel)return;sel=k;M.vibra(4);const s=Math.floor(diff(lun(),k)/7);if(s!==sett){sett=s;$(".o-st",box).scrollTo({left:(s+PRIMA)*n.clientWidth,behavior:"smooth"});fermoSt=Date.now()+450}segna();alto()}
     else if(n.classList.contains("o-st")){if(Date.now()<fermoSt||i-PRIMA===sett)return;clearTimeout(att);att=setTimeout(()=>{const j=Math.round(n.scrollLeft/n.clientWidth)-PRIMA;if(j===sett)return;M.vibra(4);sel=piu(sel,(j-sett)*7);if(j===0)sel=oggiK();sett=j;fermo=Date.now()+120;vai($(".o-gg",box),posto(sel));segna();alto();entra()},70)}
     },{capture:true,passive:true});let fermoSt=0;
-  box.addEventListener("click",e=>{const b=e.target.closest("[data-og],[data-oo],[data-om]");if(!b)return;M.vibra(5);
+  box.addEventListener("click",e=>{const b=e.target.closest("[data-og],[data-oo],[data-om],[data-os]");if(!b)return;M.vibra(5);
     if(b.dataset.og)scegli(b.dataset.og,true);
     else if(b.dataset.oo)scegli(oggiK(),true);
+    else if(b.dataset.os){const k=piu(sel,b.dataset.os*7);if(diff(primo(),k)===posto(k))scegli(k,true)}
     else{P.giorno(sel);P.renderAll();P.showTab("miei");P.tvSet("month",true)}});
   box.id="oggi";$("#narr").before(box);
   /* quando l'app si ridisegna, si ridisegna anche questa */

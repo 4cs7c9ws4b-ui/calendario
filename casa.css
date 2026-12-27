@@ -46,7 +46,7 @@ body.n-su .page>.iswrow .isw{background:color-mix(in srgb,var(--card) 66%,transp
 
 /* ---------- in arrivo ---------- */
 .n-arr{position:relative;display:grid;gap:12px;min-width:0}
-.n-hero{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:26px;background:var(--n-or);color:#fff;box-shadow:0 10px 24px -16px rgba(255,141,40,.75)}
+.n-hero{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:26px;background:var(--n-or);color:#fff;box-shadow:0 10px 24px -16px rgba(var(--acr),.75)}
 .n-hero>div:first-child{flex:1;min-width:0}
 .n-hero p{font:600 15px/1.3 var(--font);text-wrap:balance}
 .n-hero h2{margin:2px 0 3px;font:700 25px/30px var(--font);letter-spacing:-.032em;text-wrap:balance}
@@ -631,24 +631,22 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 /* ---------- l'apertura (apertura.js): se l'app non risponde entro due secondi e mezzo la scena se ne va da sola ---------- */
 #nape{position:fixed;inset:0;z-index:500;overflow:hidden;touch-action:none;animation:nape-via .3s 3s both}
 @keyframes nape-via{to{opacity:0;visibility:hidden}}
-.n-cop{position:absolute;inset:0;background:radial-gradient(120% 70% at 16% 6%,#FFC184,rgba(255,193,132,0) 62%),linear-gradient(158deg,#FFA04A,#FF8420 46%,#F4640F)}
-.n-cop p{position:absolute;left:0;right:0;top:calc(50% + 56px);margin:0;text-align:center;color:#fff;font:700 21px/28px var(--font);letter-spacing:-.02em;animation:nape-su .5s .22s cubic-bezier(.2,.8,.3,1) both}
-/* il calendario dell'icona, disegnato: 135 per 141 come nell'icona, qui largo 68 */
-.n-simb{position:absolute;left:calc(50% - 52px);top:calc(50% - 78px);width:104px;height:104px;pointer-events:none;will-change:transform}
-.n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:linear-gradient(158deg,#FFA04A,#FF8420 50%,#F4640F)}
-.n-simb>b{position:absolute;left:14px;top:9px;width:76px;height:83px}
-.n-simb svg{display:block;width:100%;height:100%;overflow:visible}.n-simb svg *{transform-box:fill-box;transform-origin:50% 50%}
-.n-simb .pg{fill:#fff;animation:nape-pop .5s cubic-bezier(.3,1.5,.5,1) both}
-.n-simb .fa{fill:#FFCB97;transform-origin:50% 0!important;animation:nape-pop .5s cubic-bezier(.3,1.5,.5,1) both}
-.n-simb .an{fill:#fff;animation:nape-giu .36s .16s cubic-bezier(.3,1.5,.5,1) both}.n-simb .an+.an{animation-delay:.23s}
-/* apre gli occhi, sorride e fa l'occhiolino */
-.n-simb .oc{fill:#4A2008;animation:nape-occhi .3s .34s cubic-bezier(.3,1.4,.5,1) both}.n-simb .ciao{animation:nape-ciao .34s .86s ease-in-out}
-.n-simb .ri{fill:none;stroke:#4A2008;stroke-width:38;stroke-linecap:round;stroke-dasharray:1 2;animation:nape-ride .42s .46s cubic-bezier(.3,.8,.3,1) both}
-@keyframes nape-occhi{from{opacity:0;transform:scaleY(.08)}}
-@keyframes nape-ciao{45%{transform:scaleY(.14) scaleX(1.25)}}
-@keyframes nape-ride{from{stroke-dashoffset:1;opacity:0}12%{opacity:1}}
+.n-cop{position:absolute;inset:0;background:radial-gradient(120% 70% at 16% 6%,var(--ac0),transparent 62%),linear-gradient(158deg,var(--ac1),var(--red) 46%,var(--ac3))}
+.n-cop p{position:absolute;left:0;right:0;top:calc(50% + 62px);margin:0;text-align:center;color:#fff;font:700 21px/28px var(--font);letter-spacing:-.02em;animation:nape-su .5s .3s cubic-bezier(.2,.8,.3,1) both}
+/* l'icona, disegnata: due fogli di vetro, i giorni sono puntini e tre di loro si allungano e diventano turni */
+.n-simb{position:absolute;left:calc(50% - 80px);top:calc(50% - 114px);width:160px;height:160px;pointer-events:none;will-change:transform}
+.n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:linear-gradient(158deg,var(--ac1),var(--red) 50%,var(--ac3))}
+.n-simb>b{position:absolute;inset:18px}
+.n-simb svg{display:block;width:100%;height:100%;overflow:visible}.n-simb :is(.di,.pg,.pu){transform-box:fill-box;transform-origin:50% 50%}
+.n-simb .pg{fill:#fff;animation:nape-pop .52s cubic-bezier(.3,1.45,.5,1) both}
+.n-simb .di{animation:nape-gira .7s .2s cubic-bezier(.3,1.4,.5,1) both}
+.n-simb .pu{fill:color-mix(in srgb,var(--red) 42%,#fff);animation:nape-pop .36s calc(.2s + var(--d)*38ms) cubic-bezier(.3,1.5,.5,1) both}
+.n-simb .tu{stroke-dasharray:1 2;animation:nape-tira .56s calc(.4s + var(--d)*110ms) cubic-bezier(.3,1.1,.4,1) both,nape-luce .16s calc(.2s + var(--d)*76ms) both}
+.n-simb .s1{stop-color:var(--ac1)}.n-simb .s2{stop-color:var(--ac3)}
 @keyframes nape-pop{from{opacity:0;transform:scale(0)}}
-@keyframes nape-giu{from{opacity:0;transform:translateY(-120px)}}
+@keyframes nape-gira{from{opacity:0;transform:rotate(-9deg) scale(.9)}}
+@keyframes nape-tira{from{stroke-dashoffset:.995}}
+@keyframes nape-luce{from{opacity:0}}
 @keyframes nape-su{from{opacity:0;transform:translateY(12px)}}
 @media (min-width:1000px){.n-cop p{font-size:24px}}
 
