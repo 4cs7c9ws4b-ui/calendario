@@ -182,7 +182,9 @@ window.Casa=(function(){
       $$(".n-pl,.n-ics i,.n-due i,.n-ev",x).forEach(y=>M.anima(y,[{opacity:0,scale:".4"},{opacity:1,scale:"1"}],"gioia",{delay:z+90}))});
     if(G.length)po($(".n-an",e),9,.8);const t=$(".n-mh h2",e);if(t)M.lettere(t,d+20,360)}
   function cascata(p,d0){if(!p||M.RED.matches||document.hidden)return;d0=d0||0;
-    M.ferma(p);const T=$$(GUSCI+","+RIGHE,p).filter(e=>!e.closest(".mv")&&e!==p.__fermo&&inVista(e));if(!T.length)return;
+    /* dall'alto in basso e da sinistra a destra, come si vedono: nel codice l'ordine puo' essere un altro */
+    const dove=e=>{const r=e.getBoundingClientRect();return Math.round(r.top/16)*1e4+r.left};
+    M.ferma(p);const T=$$(GUSCI+","+RIGHE,p).filter(e=>!e.closest(".mv")&&e!==p.__fermo&&inVista(e)).map(e=>[dove(e),e]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(!T.length)return;
     const N=$$(NUMERI,p).filter(e=>!e.closest(".mv")&&inVista(e)).map(e=>[e,M.misN(e)]).filter(x=>x[1]&&/[1-9]/.test(x[1].t)),Q=new Map();let i=0;
     for(const e of T){const d=d0+Math.min(i,9)*44;
       if(e.matches(".lgbar")){$$(".lgc",e).slice(0,8).forEach((x,j)=>M.anima(x,[{opacity:0,translate:"18px 0"},{opacity:1,translate:"none"}],"morbida",{delay:d+20+j*40}));i++;continue}
@@ -268,7 +270,7 @@ window.Casa=(function(){
   /* un giorno: il turno e gli impegni, con la nota sempre in vista */
   const casella=(nn,t,ph)=>`<textarea class="n-nt" rows="1" maxlength="300" data-nn="${nn}" aria-label="${esc(t)}" placeholder="${ph}"></textarea>`;
   const tag=x=>{const l=P.pc(x);return l?`<span class="n-tag" style="--c:${l.c}">${esc(l.n)}</span>`:""};
-  const titoloG=k=>{const n=dist(k),d=da(k),f=P.HOL[k];return `<h2 class="n-dy" data-gio="${k}">${n===0?"Oggi":n===1?"Domani":n===-1?"Ieri":cap(P.GIORNI[d.getDay()])} <small>${n>-2&&n<2?P.GIORNI[d.getDay()]+" ":""}${d.getDate()} ${P.MESI[d.getMonth()]}</small>${f?`<em>${esc(f)}</em>`:""}</h2>`};
+  const titoloG=k=>{const n=dist(k),d=da(k),f=P.HOL[k];return `<h2 class="n-dy" data-gio="${k}"><span>${n===0?"Oggi":n===1?"Domani":n===-1?"Ieri":cap(P.GIORNI[d.getDay()])}</span> <small>${n>-2&&n<2?P.GIORNI[d.getDay()]+" ":""}${d.getDate()} ${P.MESI[d.getMonth()]}</small>${f?`<em>${esc(f)}</em>`:""}</h2>`};
   /* sotto al giorno scelto: quante ore, quanta pausa, quante di notte */
   function oreG(t){const p=Number(t.x.pausa)||0,v=(n,x)=>`<span><small>${n}</small><b>${x}</b></span>`;
     return `<div class="n-dti">${v("Ore",num(P.hours(t.x))+" h")}${v("Pausa",p?p<1?Math.round(p*60)+" min":num(p)+" h":"no")}${v("Notturne",num(P.nightH(t.x))+" h")}</div>`}
