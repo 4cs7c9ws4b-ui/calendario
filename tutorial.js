@@ -12,7 +12,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=95,RECENTI=93,RELEASE=Date.UTC(2026,11,27,21,0);
+  var VER=96,RECENTI=93,RELEASE=Date.UTC(2026,11,27,22,0);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -333,7 +333,7 @@
   var S={
     piu:{sel:"#piu",when:function(){return !LAT()},before:vai("arrivo"),tap:1,pad:6,r:40,title:"Il + sta per conto suo",text:"Da qui aggiungi turni e impegni. Toccalo: si apre un menu proprio lì.",wait:function(){return !!q("#bo")},guarda:1700},
     scorri:{sel:impSpunta,when:impSpunta,before:oggiQui,free:1,swipe:1,pad:6,r:28,title:"Scorri un impegno",text:"Verso sinistra trovi Modifica e Fatto. Se scorri fino in fondo, è subito fatto.",hint:"Scorri un po’ verso sinistra",done:function(){return !!q(".vv-sw")&&!document.querySelector(".vv-sp:active")},late:6000,after:1900},
-    barra:{sel:"#dock",when:function(){return !LAT()},before:vai("arrivo"),pad:4,r:36,title:"Una barra che fa spazio",text:"Quando scorri la pagina si fa piccola, quando risali torna. E ogni volta che salvi, te lo dico in alto."},
+    barra:{sel:"#dock",when:function(){return !LAT()},before:vai("arrivo"),pad:4,r:36,title:"Una barra che fa spazio",text:"Quando scorri si fa piccola, e in alto i tre nomi si raccolgono in una pillola di vetro. Quando risali tutto torna. E ogni volta che salvi, te lo dico in alto."},
     oggi:{sel:"#oggi .o-st",when:function(){return !LAT()},before:oggiQui,free:1,swipe:1,pad:4,r:24,title:"Oggi, e le altre settimane",text:"In alto c’è la settimana con gli orari. Scorrila di lato e vedi la prossima, tocca un giorno e la pagina passa a quel giorno.",
       hint:"Scorri la settimana verso sinistra",base:giornoQui,done:function(b){return giornoQui()!==b},late:6000,after:1500},
     frecce:{sel:'#oggi .o-fr[data-os="1"]',when:LAT,before:oggiQui,tap:1,pad:6,r:26,title:"Oggi, e le altre settimane",text:"Con le frecce passi da una settimana all’altra. Se tocchi un giorno, tutta la pagina passa a quel giorno. Prova.",wait:function(){return giornoQui()!==window.Casa.k.oggiK()},after:1200},

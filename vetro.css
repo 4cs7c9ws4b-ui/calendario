@@ -1,20 +1,41 @@
 /* il vetro della pillola in basso: vedi vetro.js */
 @media(max-width:999px){
-.dlens.vetro{overflow:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
-.dlens.vetro .vt{position:absolute;inset:0;overflow:hidden;border-radius:0;contain:strict;transition:opacity .16s}
-.dlens.vetro.stale .vt{opacity:0}.dlens.vetro.stale{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
-.dlens.vetro .vt-d{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
-.dlens.vetro #oggi::before,.dlens.vetro .iswrow::before{display:none!important}
-.dlens.vetro .n-nas{scroll-snap-type:none}
+:is(.dlens,#suv).vetro{overflow:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
+:is(.dlens,#suv).vetro .vt{position:absolute;inset:0;overflow:hidden;border-radius:0;contain:strict;transition:opacity .16s}
+:is(.dlens,#suv).vetro.stale .vt{opacity:0}:is(.dlens,#suv).vetro.stale{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+:is(.dlens,#suv).vetro .vt-d{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+:is(.dlens,#suv).vetro #oggi::before{display:none!important}
+:is(.dlens,#suv).vetro .n-nas{scroll-snap-type:none}
 /* la tinta e' leggera: dietro si legge */
-.dlens.vetro.glass::before{z-index:2;background:rgba(250,250,252,.64)!important}
-:root[data-theme="dark"] .dlens.vetro.glass::before{background:rgba(34,34,37,.62)!important}
+:is(.dlens.glass,#suv).vetro::before{z-index:2;background:rgba(250,250,252,.64)!important}
+:root[data-theme="dark"] :is(.dlens.glass,#suv).vetro::before{background:rgba(34,34,37,.62)!important}
 /* il bordo: un filo chiaro, piu' forte alle due punte, e un'ombra sottile appena dentro */
-.dlens.vetro.glass::after{content:""!important;position:absolute;inset:0;z-index:3;border-radius:inherit;background:none!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.75),inset 0 1.5px 1.5px -.5px #fff,inset 0 -1.5px 1.5px -.5px rgba(255,255,255,.9),inset 9px 0 12px -9px rgba(0,0,0,.20),inset -9px 0 12px -9px rgba(0,0,0,.20)!important}
-:root[data-theme="dark"] .dlens.vetro.glass::after{box-shadow:inset 0 0 0 .75px rgba(255,255,255,.22),inset 0 1.25px 1px -.5px rgba(255,255,255,.42),inset 0 -1.25px 1px -.5px rgba(255,255,255,.3),inset 9px 0 12px -9px rgba(255,255,255,.28),inset -9px 0 12px -9px rgba(255,255,255,.28)!important}
+:is(.dlens.glass,#suv).vetro::after{content:""!important;position:absolute;inset:0;z-index:3;border-radius:inherit;background:none!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.75),inset 0 1.5px 1.5px -.5px #fff,inset 0 -1.5px 1.5px -.5px rgba(255,255,255,.9),inset 9px 0 12px -9px rgba(0,0,0,.20),inset -9px 0 12px -9px rgba(0,0,0,.20)!important}
+:root[data-theme="dark"] :is(.dlens.glass,#suv).vetro::after{box-shadow:inset 0 0 0 .75px rgba(255,255,255,.22),inset 0 1.25px 1px -.5px rgba(255,255,255,.42),inset 0 -1.25px 1px -.5px rgba(255,255,255,.3),inset 9px 0 12px -9px rgba(255,255,255,.28),inset -9px 0 12px -9px rgba(255,255,255,.28)!important}
 html.ios #dock.tbar,html.ios body.onimp #idock.tbar{box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 10px 28px -10px rgba(0,0,0,.28)!important}
 #mini.vetro{overflow:hidden;background:rgba(250,250,252,.62)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}:root[data-theme="dark"] #mini.vetro{background:#1c1c1f!important}
-#mini .vt{position:absolute;inset:0;z-index:-2;overflow:hidden;contain:strict;opacity:.42}:root[data-theme="dark"] #mini .vt{opacity:.4}#mini .vt-d{position:absolute;inset:0;overflow:hidden;background:var(--bg)}#mini #oggi::before,#mini .iswrow::before{display:none!important}
+#mini .vt{position:absolute;inset:0;z-index:-2;overflow:hidden;contain:strict;opacity:.42}:root[data-theme="dark"] #mini .vt{opacity:.4}#mini .vt-d{position:absolute;inset:0;overflow:hidden;background:var(--bg)}#mini #oggi::before{display:none!important}
 /* la voce scelta: capsula piena, come nel video */
 .tbar>.tcap{background:rgba(60,60,67,.15)}:root[data-theme="dark"] .tbar>.tcap{background:rgba(0,0,0,.50)}
+/* in alto: scorrendo, le tre voci si raccolgono in una pillola di vetro. Niente fascia dietro: la pagina ci passa sotto e si piega */
+#suv{position:fixed;z-index:19;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12.5px);height:47px;border-radius:24px;pointer-events:none;opacity:0;transform:scale(1.12,1.1);transform-origin:0 50%;box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 10px 28px -10px rgba(0,0,0,.28);transition:opacity .22s,transform var(--t-morbida) var(--morbida)}
+:root[data-theme="dark"] #suv{box-shadow:0 0 0 .5px rgba(255,255,255,.06),0 10px 28px -10px rgba(0,0,0,.7)}
+body.n-su:not(.n-mod):not(:has(#addpage:not([hidden]))) #suv{opacity:1;transform:none}
+#suv::before{content:"";position:absolute;inset:0;border-radius:inherit}
+/* qui sopra ci sono parole da leggere: la tinta e' un filo piu' piena che in basso */
+#suv.vetro.vetro::before{background:rgba(250,250,252,.72)!important}:root[data-theme="dark"] #suv.vetro.vetro::before{background:rgba(34,34,37,.70)!important}
+/* sotto all'ora la pagina sfuma: niente bordo netto, e l'ora si legge */
+#suf{position:fixed;z-index:18;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 12px);pointer-events:none;opacity:0;transition:opacity .22s;background:linear-gradient(var(--bg) 20%,color-mix(in srgb,var(--bg) 82%,transparent) 52%,color-mix(in srgb,var(--bg) 34%,transparent) 80%,transparent)}
+body.n-su:not(.n-mod):not(:has(#addpage:not([hidden]))) #suf{opacity:1}
+html.ios.ios .page>.iswrow::before{content:none}
+html.ios.ios .page>.iswrow .isw{margin-left:-6px;transform-origin:0 50%;transition:transform var(--t-morbida) var(--morbida)}
+html.ios.ios body.n-su .page>.iswrow .isw{background:none!important;transform:translateX(15.3px) scale(.8)}
+html.ios.ios .page>.iswrow .isw>button{padding:0 10px!important}
+html.ios.ios .page>.iswrow .iswp{display:block;top:0;bottom:0;height:auto;background:none!important;box-shadow:none!important}
+html.ios.ios .page>.iswrow .iswp::before{content:"";position:absolute;inset:0 -6px;border-radius:24px;background:rgba(60,60,67,.15);opacity:0;transition:opacity .22s}:root[data-theme="dark"].ios.ios .page>.iswrow .iswp::before{background:rgba(0,0,0,.5)}
+body.n-su .page>.iswrow .iswp::before{opacity:1!important}
+html.ios.ios body.n-su .page>.iswrow .isw>button:not([aria-selected="true"]){color:color-mix(in srgb,var(--fg) 82%,var(--bg))!important}
 }
+@media(min-width:351px) and (max-width:379px){html.ios.ios .page>.iswrow .isw>button{font-size:22px!important;padding:0 8.5px!important}}
+@media(min-width:1000px){#suv,#suf{display:none}}
+@media(prefers-reduced-motion:reduce){#suv,.page>.iswrow .isw{transition:none!important}}
