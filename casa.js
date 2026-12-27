@@ -39,6 +39,8 @@ window.Casa=(function(){
     libro:'<path d="M12 6.500C10 5 7 4.500 4 5v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V20"/>',
     blocchi:'<rect x="4" y="4" width="16" height="6.500" rx="2.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2.500"/>',
     cestino:'<path d="M5 7h14M10 7V4.800h4V7M7 7l.8 12.200h8.400L17 7"/>',
+    mano:'<path d="M8 13V5.800a1.600 1.600 0 0 1 3.200 0V11M11.200 11V4.300a1.600 1.600 0 0 1 3.200 0V11M14.400 11V5.800a1.600 1.600 0 0 1 3.200 0v8.700a6 6 0 0 1-6 6c-2.300 0-3.700-.9-4.900-2.700L4 13.700a1.600 1.600 0 0 1 2.600-1.900L8 13.500"/>',
+    x:'<path d="M6 6l12 12M18 6L6 18"/>',
     su:'<path d="M4 9h16M4 15h16"/>'};
   const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||(P.ICO&&P.ICO[k])||IC.altro}</svg>`;
   /* il quadratino colorato con l'icona; p: piccolo */
@@ -172,9 +174,10 @@ window.Casa=(function(){
       K(".n-g7",1,po);K(".n-so",3);K(".n-big",1);K(".n-fg",2);K(".n-rq",1);K(".n-mm",1);K(".n-voce,.n-gior",1);K(".n-wr",1);K(".n-ln",1);K(".n-lu>div",2);K(".n-dt>span",2);
       $$(".n-br",e).forEach(b=>{K(".n-br span",1);M.cresce(b,d+90)});M.allunga($$(".n-lu i",e),d+150);M.allunga($$(".n-ln i",e),d+130);return}
     /* le schermate di sempre */
-    K(".head-row,.cal-nav,.sthd,.fhead,.when,.big,.nft",0);K(".wrow,.iwr,.irow,.line,.axis,.fday",1);K(".tile",1,po);
-    $$(".grid .cell .mk,.imgrid .imc .mk,.n-pl",e).forEach((x,i)=>M.anima(x,[{opacity:0,scale:".3"},{opacity:1,scale:"1"}],"gioia",{delay:d+60+i*11}));
-    const t=$(".cal-nav h2",e);if(t)M.lettere(t,d+20,360)}
+    K(".head-row,.sthd,.fhead,.when,.big,.nft",0);K(".wrow,.iwr,.irow,.line,.axis,.fday",1);K(".tile",1,po);
+    const G=$$(".n-d",e);G.forEach((x,i)=>{const z=d+i%7*13+(i/7|0)*30;M.anima(x,[{opacity:0,scale:".9"},{opacity:1,scale:"1"}],"morbida",{delay:z});
+      $$(".n-pl,.n-ics i,.n-due i,.n-ev",x).forEach(y=>M.anima(y,[{opacity:0,scale:".4"},{opacity:1,scale:"1"}],"gioia",{delay:z+90}))});
+    if(G.length)po($(".n-an",e),9,.8);const t=$(".n-mh h2",e);if(t)M.lettere(t,d+20,360)}
   function cascata(p,d0){if(!p||M.RED.matches||document.hidden)return;d0=d0||0;
     M.ferma(p);const T=$$(GUSCI+","+RIGHE,p).filter(e=>!e.closest(".mv")&&inVista(e));if(!T.length)return;
     const N=$$(NUMERI,p).filter(e=>!e.closest(".mv")&&inVista(e)).map(e=>[e,M.misN(e)]).filter(x=>x[1]&&/[1-9]/.test(x[1].t)),Q=new Map();let i=0;
@@ -199,7 +202,7 @@ window.Casa=(function(){
     const o={c,r,hy:y(h),sy:y(s),pl:pl&&y(s)!==null?[pl.getBoundingClientRect().left-sw.getBoundingClientRect().left-sw.clientLeft,pl.offsetWidth]:null};
     $$(":scope>.hday,:scope>.iswrow",c).forEach(e=>{e.style.visibility="hidden"});return o}
   function entra(f){const p=pagina();if(!p)return;
-    $$("textarea.n-nt",p).forEach(cresci);if(Casa.vista)Casa.vista(p);
+    $$("textarea.n-nt",p).forEach(cresci);if(Casa.vista)Casa.vista(p);if(Casa.pannelloVista)Casa.pannelloVista();if(Casa.anelli)Casa.anelli(true);
     if(!f){if(!Casa.partita){Casa.partita=true;Casa.parte?Casa.parte(p):cascata(p,80)}return}
     const c=vecchia=f.c,r=f.r;c.classList.add("mv");c.inert=true;c.setAttribute("aria-hidden","true");
     c.style.cssText=`position:fixed;margin:0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;transform-origin:50% ${(innerHeight/2-r.top).toFixed(0)}px`;
@@ -258,9 +261,12 @@ window.Casa=(function(){
   const casella=(nn,t,ph)=>`<textarea class="n-nt" rows="1" maxlength="300" data-nn="${nn}" aria-label="${esc(t)}" placeholder="${ph}"></textarea>`;
   const tag=x=>{const l=P.pc(x);return l?`<span class="n-tag" style="--c:${l.c}">${esc(l.n)}</span>`:""};
   const titoloG=k=>{const n=dist(k),d=da(k),f=P.HOL[k];return `<h2 class="n-dy" data-gio="${k}">${n===0?"Oggi":n===1?"Domani":n===-1?"Ieri":cap(P.GIORNI[d.getDay()])} <small>${n>-2&&n<2?P.GIORNI[d.getDay()]+" ":""}${d.getDate()} ${P.MESI[d.getMonth()]}</small>${f?`<em>${esc(f)}</em>`:""}</h2>`};
-  function cartaT(k,nota){const t=turno(k);
+  /* sotto al giorno scelto: quante ore, quanta pausa, quante di notte */
+  function oreG(t){const p=Number(t.x.pausa)||0,v=(n,x)=>`<span><small>${n}</small><b>${x}</b></span>`;
+    return `<div class="n-dti">${v("Ore",num(P.hours(t.x))+" h")}${v("Pausa",p?p<1?Math.round(p*60)+" min":num(p)+" h":"no")}${v("Notturne",num(P.nightH(t.x))+" h")}</div>`}
+  function cartaT(k,nota,ore){const t=turno(k);
     if(!t)return {k:"t",h:`<button type="button" class="n-bx n-vu" data-nt="${k}">Nessun turno${ic("piu")}</button>`};
-    return {k:"t",n:nota?notaDi(k):undefined,h:`<article class="n-bx${t.spento?" spento":""}" style="--c:${colT(t)}"><header><button type="button" class="n-ti" data-nt="${k}">${q(icoT(t),colT(t))}<span><b>${esc(nomeT(t))}</b><time>${lav(t)?oraT(t)+", "+num(P.hours(t.x))+" ore":P.HOL[k]&&t.t==="lib"?esc(P.HOL[k]):"Nessun turno"}</time></span></button>${lav(t)?tag(t.x):""}</header>${nota?casella("t|"+k,"Nota del turno","Scrivi una nota"):""}</article>`}}
+    return {k:"t",n:nota?notaDi(k):undefined,h:`<article class="n-bx${t.spento?" spento":""}" style="--c:${colT(t)}"><header><button type="button" class="n-ti" data-nt="${k}">${q(icoT(t),colT(t))}<span><b>${esc(nomeT(t))}</b><time>${lav(t)?oraT(t)+", "+num(P.hours(t.x))+" ore":P.HOL[k]&&t.t==="lib"?esc(P.HOL[k]):"Nessun turno"}</time></span></button>${lav(t)?tag(t.x):""}</header>${ore&&lav(t)?oreG(t):""}${nota?casella("t|"+k,"Nota del turno","Scrivi una nota"):""}</article>`}}
   const viso=()=>`<i class="n-el" title="${esc(P.hisName())}">${P.avHtml(P.fotoOther,P.hisName())}</i>`;
   const apreI=o=>`data-ni="${esc(o.id)}" data-mia="${o.mine?1:0}"${o.od?` data-od="${o.od}"`:""}`;
   function cartaI(o,nota){const x=o.x,c=colI(o),mia=o.mine;
@@ -368,7 +374,8 @@ window.Casa=(function(){
     prima:()=>P.VISTA?pref().apre:"arrivo",
     foto,entra,arrivo,aggiungi,spente,tieni,
     /* nella barra del titolo, sul computer: Personalizza, che in modifica diventa Fatto */
-    titolo(e,s){const si=P.tab!=="arrivo"&&!!Casa.inModifica&&Casa.inModifica(),h=s.p?`<button type="button" class="n-pers${si?" si":""}" data-na="${P.tab==="arrivo"?"pers":"modo"}">${ic(si?"ok":"pers")}<span>${si?"Fatto":"Personalizza"}</span></button>`:"";
+    titolo(e,s){if(s.m){Casa.titoloMese(e,s);return}
+      const si=P.tab!=="arrivo"&&!!Casa.inModifica&&Casa.inModifica(),h=s.p?`<button type="button" class="n-pers${si?" si":""}" data-na="${P.tab==="arrivo"?"pers":"modo"}">${ic(si?"ok":"pers")}<span>${si?"Fatto":"Personalizza"}</span></button>`:"";
       if(e.__h===h)return;const v=e.__h&&h&&M.visto(e);e.__h=h;if(v)M.sciogli(e.firstElementChild,()=>{e.innerHTML=h},200);else e.innerHTML=h}
   });
   return Casa})();

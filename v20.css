@@ -84,15 +84,6 @@ main{display:grid;gap:12px;padding:4px 0 32px}
 .selbar{position:absolute;left:0;right:0;top:0;height:0;border-radius:14px;z-index:0;pointer-events:none;background:var(--sel-bg);box-shadow:var(--sel-sh);will-change:transform}
 .wrow.sel,.tl.sel{background:none;box-shadow:none}
 /* calendario */
-.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cal-nav h2{margin:0;font:800 20px/1.1 var(--font);letter-spacing:-.01em}
-.todaytag{display:inline-block;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;color:var(--red);background:rgba(255,141,40,.12);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.todaytag:active{transform:scale(.95)}
-.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:12px 0 2px;text-align:center;font-size:11px;font-weight:600;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-#grid,#grid2{padding:4px 0 6px;-webkit-touch-callout:none}
-.cell{position:relative;height:48px;border:0;background:none;color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;min-width:0;font-weight:500;font-size:16px;border-radius:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.cell.blank{pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11px;color:var(--mut)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{display:inline-block;width:7px;height:7px;border-radius:50%}
@@ -227,8 +218,8 @@ main{display:grid;gap:12px;padding:4px 0 32px}
 .iconbtn{background:var(--tile);border:0;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:0}
 .fnav{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:14px;border:0;background:var(--tile);font-size:0}
 label{display:grid;gap:4px;font-size:12px;color:var(--mut);font-weight:600;min-width:0}
-.btn,.tab,.cell,.wrow,.tl,.tile,.fgrip,.iconbtn,.fnav,[data-nav]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.cell:active,.wrow:active,.tl:active{transform:none}
+.btn,.tab,.wrow,.tl,.tile,.fgrip,.iconbtn,.fnav,[data-nav]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrow:active,.tl:active{transform:none}
 /* tema: pulsante e menu */
 .thm{position:absolute;z-index:20;right:max(16px,env(safe-area-inset-right,0px));top:calc(24px + env(safe-area-inset-top,0px));width:40px;height:40px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--fg);background:var(--dock-bg);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);box-shadow:var(--dock-sh);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .thm:active{transform:scale(.9)}
@@ -285,14 +276,10 @@ body.scrubbing{touch-action:none}
 .legend.lg2 i{flex:none;width:auto;height:auto;border-radius:0;background:none;display:inline-grid;place-items:center}
 .lg2 .lg-me,.lg2 .lg-pt{width:22px!important;height:6px!important;border-radius:3px!important}
 .lg2 .lg-me{background:var(--me)!important}.lg2 .lg-pt{background:var(--pt)!important}
-.lg2 .lg-free,.lg2 .lg-hol{width:22px!important;height:22px!important;border-radius:50%!important;font:700 11px/1 var(--font);font-style:normal}
-.lg2 .lg-free{background:rgba(52,199,89,.18)!important;color:var(--mint)}
-.lg2 .lg-hol{color:var(--red);background:var(--tile)!important}
 /* v22: niente scorrimento laterale della pagina durante gli swipe */
 main{overflow-x:clip}
 .page{touch-action:pan-y}
 /* v23: calendario dritto a riposo (la lente si vede solo mentre trascini), riepilogo piu' asciutto */
-body:not(.scrubbing) #grid .cell,body:not(.scrubbing) #grid2 .cell{transform:none!important;transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .tile .who{min-height:2.5em}
 /* v24: vetro liquido rosso */
 :root{--rg-bg:linear-gradient(160deg,rgba(255,190,130,.42),rgba(255,141,40,.16) 55%,rgba(255,141,40,.30));
@@ -368,7 +355,6 @@ body:not(.scrubbing) #grid .cell,body:not(.scrubbing) #grid2 .cell{transform:non
 .legend.lg2 span:has(>.lg-pt){justify-self:end;flex-direction:row-reverse}
 #weekBoth .legend.lg2,section:has(#weekBoth) .legend.lg2{padding-left:10px;padding-right:10px}
 #weekBoth .legend.lg2+.legend,section:has(#weekBoth) .legend.lg2+.legend{padding-left:10px}
-.legend.lg2 span:has(>.lg-hol){justify-self:end;flex-direction:row-reverse}
 /* v30: Insieme, riquadro del giorno rosso come in home; dock con pillola di vetro rosso */
 .dock .pill,.dock .drop{background:var(--rg-bg)!important;box-shadow:var(--rg-sh)!important}
 
@@ -528,13 +514,11 @@ body:has(#lpm) .dlens{z-index:29}
 /* v49: titoli dei riquadri in pillole di vetro bianco, tutte uguali e allineate al contenuto */
 :root{--tp-bg:linear-gradient(160deg,rgba(255,255,255,.98),rgba(255,255,255,.72) 55%,rgba(255,255,255,.9));--tp-sh:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 1px 1px #fff,inset 0 -1px 2px rgba(0,0,0,.05),0 4px 12px -6px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.06);--tp-fg:var(--fg)}
 :root[data-theme="dark"]{--tp-bg:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.1) 55%,rgba(255,255,255,.18));--tp-sh:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 1px rgba(255,255,255,.4),0 4px 12px -6px rgba(0,0,0,.6);--tp-fg:#fff}
-#week .head-row h2,#weekBoth .head-row h2,#stats>h2,.cal-nav h2{display:inline-flex!important;align-items:center;height:28px;margin:0!important;padding:0 12px;border-radius:999px;font:800 14px/1 var(--font)!important;letter-spacing:.01em;color:var(--tp-fg)!important;text-shadow:none!important;background:var(--tp-bg)!important;box-shadow:var(--tp-sh)!important;-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);white-space:nowrap}
+#week .head-row h2,#weekBoth .head-row h2,#stats>h2{display:inline-flex!important;align-items:center;height:28px;margin:0!important;padding:0 12px;border-radius:999px;font:800 14px/1 var(--font)!important;letter-spacing:.01em;color:var(--tp-fg)!important;text-shadow:none!important;background:var(--tp-bg)!important;box-shadow:var(--tp-sh)!important;-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);white-space:nowrap}
 #stats>h2{margin:0 0 12px!important}
-.head-row,.cal-nav{display:flex!important;align-items:center!important;justify-content:space-between;margin-bottom:12px!important;padding:0!important}
-.cal-nav .todaytag,#weekBoth .head-row .total{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:800;color:#fff!important;text-transform:none;letter-spacing:.01em;
+.head-row{display:flex!important;align-items:center!important;justify-content:space-between;margin-bottom:12px!important;padding:0!important}
+#weekBoth .head-row .total{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:800;color:#fff!important;text-transform:none;letter-spacing:.01em;
   background:linear-gradient(160deg,rgba(255,184,120,.92),rgba(255,141,40,.72) 55%,rgba(235,115,20,.85))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 2px rgba(150,0,0,.25),0 6px 14px -8px rgba(255,141,40,.7)!important;text-shadow:0 1px 1px rgba(120,55,0,.25)}
-:root[data-theme="dark"] .cal-nav .todaytag{background:linear-gradient(160deg,rgba(255,184,120,.55),rgba(255,146,48,.28) 55%,rgba(255,146,48,.42))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 1px 1px rgba(255,255,255,.45),0 6px 14px -8px rgba(255,146,48,.6)!important}
-.cal-nav+.dow{margin-top:4px}
 /* v50 */
 :root{--tp-bg:linear-gradient(160deg,rgba(255,255,255,.45),rgba(255,255,255,.06) 60%,rgba(255,255,255,.22));--tp-sh:inset 0 0 0 .5px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 1px rgba(0,0,0,.03),0 3px 10px -6px rgba(0,0,0,.18);--tp-fg:var(--fg)}
 :root[data-theme="dark"]{--tp-bg:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 60%,rgba(255,255,255,.07));--tp-sh:inset 0 0 0 .5px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.22),0 3px 10px -6px rgba(0,0,0,.6);--tp-fg:#fff}
@@ -572,7 +556,7 @@ body:has(#lpm) .dlens{z-index:29}
 .gl *{animation:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}
 .gl{contain:strict}
 /* titoletti dentro le schede: stanno su uno sfondo fermo, la sfocatura non si vede ma costa a ogni fotogramma */
-.ho,#week .head-row h2,#weekBoth .head-row h2,#stats>h2,.cal-nav h2,.total,.todaytag{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.ho,#week .head-row h2,#weekBoth .head-row h2,#stats>h2,.total{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .weekrows,.tlrows{backface-visibility:hidden}
 /* intestazione: saluto centrato, data di oggi tutta dentro la pillola rossa */
 .hday{align-items:center!important;text-align:center;gap:10px!important;padding:calc(28px + env(safe-area-inset-top,0px)) 60px 14px!important}
@@ -626,7 +610,6 @@ body:has(#lpm) .dlens{z-index:29}
 .irows{display:flex;flex-direction:column;gap:8px}
 .irow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border:0;border-radius:18px;background:var(--tile);color:var(--fg);text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .irow.cp{background:linear-gradient(160deg,rgba(255,45,85,.30),rgba(255,45,85,.12) 55%,rgba(255,45,85,.22));box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 1.5px 1.5px 2px rgba(255,255,255,.7),0 6px 14px -8px rgba(255,45,85,.5)}
-.irow.iwrk{background:none;box-shadow:inset 0 0 0 1px var(--line);min-height:54px}
 .itime{flex:none;width:46px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .itime b{font:700 15px/1 var(--font);font-variant-numeric:tabular-nums}
 .itime b.allday{font:600 10.5px/1.15 var(--font);color:var(--mut);text-align:right}
@@ -698,20 +681,6 @@ body.onimp #idock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area
 #idock button[aria-current="true"] .dl{max-width:90px;margin-left:6px;opacity:1}
 #idock button[data-iv="add"]{color:var(--red)}
 /* mese */
-.imdow,.imgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.imdow span{text-align:center;font:600 12px/1 var(--font);color:var(--mut);padding-bottom:6px}
-.imc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:50px;border:0;border-radius:14px;background:none;color:var(--fg);padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .25s}
-.imc.blank{pointer-events:none}
-.imc b{font:700 16px/1 var(--font);font-variant-numeric:tabular-nums}
-.imc.hol b,.imc.today b{color:var(--red)}
-.imc.off b{color:var(--mint)}
-.imc.sel{background:var(--sel-bg);box-shadow:var(--sel-sh)}
-.imc.today.sel{background:var(--rg-bg);box-shadow:var(--rg-sh)}
-.imk{display:flex;align-items:center;gap:3px;height:5px}
-.imk i,.imleg i{width:5px;height:5px;border-radius:50%}
-.imk i.wb,.imleg i.wb{width:10px;height:3px;border-radius:2px}
-.imleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px}
-.imleg span{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--font);color:var(--mut)}
 /* hero di coppia e di insieme */
 .ihero{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:16px 18px;border:0;border-radius:28px;text-align:left;color:var(--fg);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ihero.cp{background:linear-gradient(160deg,rgba(255,45,85,.40),rgba(255,45,85,.14) 55%,rgba(255,45,85,.28));box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 1.5px 1.5px 2px rgba(255,255,255,.85),0 10px 24px -14px rgba(255,45,85,.6)}
@@ -764,7 +733,7 @@ body.onimp #idock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area
 .ish .wtime[hidden]{display:none}
 .isw.tad{margin-top:-2px}
 /* scorrimento della settimana negli impegni */
-#imppage .imgrid,#imppage .insbody{touch-action:pan-y;will-change:transform;user-select:none;-webkit-user-select:none}
+#imppage .insbody{touch-action:pan-y;will-change:transform;user-select:none;-webkit-user-select:none}
 #iweek,#imese,#iins section{overflow:hidden}
 .itoday{height:28px;padding:0 12px;border:0;border-radius:999px;background:var(--rg-bg);box-shadow:var(--rg-sh);color:var(--red);font:700 13px/1 var(--font);touch-action:manipulation}
 /* scelta categoria: bolle che scorrono dentro il loro riquadro */
@@ -809,8 +778,6 @@ body.onimp #idock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area
 .icol{display:grid;place-items:center;color:#fff}
 .icol svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* settimana impegni: un solo vetro che scivola */
-.iwglass{position:absolute;left:0;top:0;z-index:0;border-radius:16px;pointer-events:none;background:var(--sel-bg);box-shadow:var(--sel-sh);will-change:transform,width;transition:background .35s,box-shadow .35s,opacity .2s}
-.iwglass.red{background:var(--rg-bg);box-shadow:var(--rg-sh)}
 /* categorie: vetro unico che scivola e cambia colore */
 .icstrip{position:relative}
 .icb{position:relative;z-index:1}
@@ -819,12 +786,6 @@ body.onimp #idock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area
   background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,0) 45%,color-mix(in srgb,var(--g) 10%,transparent));
   box-shadow:inset 0 0 0 2.5px var(--g),inset 2px 2px 3px rgba(255,255,255,.9),inset -1px -1px 2px color-mix(in srgb,var(--g) 40%,transparent),0 8px 18px -8px var(--g)}
 /* mese: stesso vetro che scivola anche tra le righe */
-#imese .imgrid{position:relative}
-#imese .imc{position:relative;z-index:1}
-#imese .imc.sel,#imese .imc.today.sel{background:none!important;box-shadow:none!important}
-#imese .iwglass{border-radius:14px}
-#imese .imc b{transition:transform .45s cubic-bezier(.2,1.4,.35,1)}
-#imese .imc.sel b{transform:scale(1.1)}
 /* categorie squadrate */
 .icb{width:66px}
 .icb small{max-width:66px}
@@ -833,13 +794,9 @@ body.onimp #idock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area
 .icb.on .icbc{transform:scale(1.08)}
 .icglass{border-radius:22px}
 /* niente rimbalzi: solo scivolata morbida */
-#imese .imc b{transition:transform .35s cubic-bezier(.25,.8,.3,1)}
 .icbc{transition:transform .35s cubic-bezier(.25,.8,.3,1),box-shadow .3s}
 /* turni: giorni quadrati come nel calendario impegni */
-.cell{height:50px}
 /* turni: vetro unico che scivola sulla griglia del mese */
-#grid,#grid2{position:relative}
-#grid .cell,#grid2 .cell{z-index:1}
 .weekrows,.tlrows{backface-visibility:hidden}
 .weekrows,.tlrows{contain:layout style}
 #week .head-row h2,#weekBoth h2,#week .total{white-space:nowrap;overflow:hidden}
@@ -848,7 +805,7 @@ body.onimp #idock{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area
 /* pillole stile iOS: capsula di vetro neutra, solo icona e testo in arancione */
 :root{--pl-bg:linear-gradient(160deg,rgba(120,120,128,.20),rgba(120,120,128,.12) 55%,rgba(120,120,128,.18));--pl-sh:inset 0 0 0 .5px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 1px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.04)}
 :root[data-theme="dark"]{--pl-bg:linear-gradient(160deg,rgba(0,0,0,.46),rgba(0,0,0,.34) 55%,rgba(0,0,0,.42));--pl-sh:inset 0 0 0 .5px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 1px rgba(255,255,255,.04),0 1px 3px rgba(0,0,0,.35)}
-.dock .pill,.dock .drop,.isw .iswp,#idock button[aria-current="true"],.selbar,.iwglass.red,.imc.today.sel,.itoday,.ipill.red,.wband{background:var(--pl-bg)!important;box-shadow:var(--pl-sh)!important}
+.dock .pill,.dock .drop,.isw .iswp,#idock button[aria-current="true"],.selbar,.itoday,.ipill.red,.wband{background:var(--pl-bg)!important;box-shadow:var(--pl-sh)!important}
 .itoday,#idock button[aria-current="true"],.isw>button[aria-selected="true"],.isw.two>button[aria-selected="true"]{color:var(--red)!important}
 .isw.two>button[aria-selected="true"] svg,.isw>button[aria-selected="true"] svg{stroke:var(--red)}
 .dock button[aria-current="true"],.dock button[aria-current="true"] .dl,#idock button[aria-current="true"] .dl{color:var(--red)!important}
@@ -903,45 +860,19 @@ body .dlens,body.onimp .dlens{display:block!important}
 .card.next::before,.card.next::after{display:none!important}
 .card.next .when,.card.next .big,.card.next .sub,.card.next .more,.card.next b{color:#fff!important}
 .card.next .more{border-color:rgba(255,255,255,.35)!important}
-.total,.todaytag{background:var(--red)!important;box-shadow:none!important;color:#fff!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.hl::before,.hl::after,.total::before,.total::after,.todaytag::before,.todaytag::after{display:none!important}
-#grid .cell,#grid2 .cell{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;background:none!important;box-shadow:none!important}
+.total{background:var(--red)!important;box-shadow:none!important;color:#fff!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hl::before,.hl::after,.total::before,.total::after{display:none!important}
 
-:root[data-theme="dark"] .todaytag,:root[data-theme="dark"] .total,:root .todaytag,:root .total{background:var(--red)!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
-html body .todaytag,html body .card .todaytag{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html body .todaytag::before,html body .todaytag::after{display:none!important}
+:root[data-theme="dark"] .total,:root .total{background:var(--red)!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
 
 html body .hl{background:none!important;box-shadow:none!important;padding:0!important}
 html body .hl .ho{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body .hl .ho::before,html body .hl .ho::after{display:none!important}
 
 /* ===== v62: mese dei turni uguale al mese degli impegni: numeri pieni, trattini sotto, vetro che scivola, si cambia mese col dito ===== */
-#grid,#grid2{touch-action:pan-y;will-change:transform;-webkit-user-select:none;user-select:none;gap:2px!important}
 section[aria-label="Calendario"],section[aria-label="Calendario insieme"]{overflow:hidden}
-#grid .cell,#grid2 .cell{height:50px!important;justify-content:center!important;gap:5px!important;border-radius:14px!important;color:var(--fg)!important;text-shadow:none!important;padding:0!important}
-#grid .cell .mn,#grid2 .cell .mn{display:block;font:700 16px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--fg);text-shadow:none;transition:transform .35s cubic-bezier(.25,.8,.3,1),color .3s}
-#grid .cell.hol .mn,#grid2 .cell.hol .mn,#grid .cell.today .mn,#grid2 .cell.today .mn{color:var(--red)}
-#grid .cell.off .mn,#grid2 .cell.fb .mn{color:var(--mint)}
-#grid .cell.sel .mn,#grid2 .cell.sel .mn{transform:scale(1.1)}
-#grid .cell .mk,#grid2 .cell .mk{display:flex;align-items:center;justify-content:center;gap:3px;height:5px;pointer-events:none}
-#grid .cell .mk i,#grid2 .cell .mk i{display:block;width:10px;height:3px;border-radius:2px}
-#grid .mk .m{background:var(--cyan)}
-#grid .mk .p{background:var(--vio)}
-#grid .mk .f{background:var(--mint)}
-#grid2 .mk .me{background:var(--me)}
-#grid2 .mk .pt{background:var(--pt)}
-#grid .iwglass,#grid2 .iwglass{border-radius:14px}
-.mleg .lgh{font:700 12px/1 var(--font);color:var(--red)}
-.cal-nav .todaytag[hidden]{display:none!important}
-html:root body .card .cal-nav .todaytag.todaytag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:0!important;border-radius:999px;background:var(--pl-bg)!important;background-image:none!important;box-shadow:var(--pl-sh)!important;color:var(--red)!important;font:700 13px/1 var(--font)!important;text-transform:none!important;letter-spacing:0!important}
-.lg2 .lg-free,.lg2 .lg-hol{background:none!important}
 
 /* ===== v63: giorno scelto = pallino arancione pieno che scivola da un giorno all'altro, nel mese dei turni e in quello degli impegni ===== */
-#imese .imc,#grid .cell,#grid2 .cell{gap:3px!important}
-#imese .imc b,#grid .cell .mn,#grid2 .cell .mn{display:flex;align-items:center;justify-content:center;height:34px;line-height:1}
-#imese .iwglass,#grid .iwglass,#grid2 .iwglass{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
-#imese .iwglass::before,#grid .iwglass::before,#grid2 .iwglass::before{content:"";position:absolute;left:50%;top:calc(50% - 21px);width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--red)}
-#imese .imc.sel b,#grid .cell.sel .mn,#grid2 .cell.sel .mn{color:#fff!important;transition:transform .35s cubic-bezier(.25,.8,.3,1),color .2s ease .1s}
 
 /* v64: Settimana e Mese come due schermate, luoghi di lavoro tuoi, pallini dei giorni centrati */
 #dock svg .f{fill:currentColor!important;stroke:none!important}
@@ -965,8 +896,6 @@ html:root body .card .cal-nav .todaytag.todaytag{display:inline-flex;align-items
 .wrow.hid{opacity:.38}
 .irow.hid{opacity:.45}
 /* il giorno scelto sotto il mese */
-#tday .irows{gap:8px}
-#tday .itag{margin-left:auto}
 /* procedura: bottone per creare un luogo nuovo */
 .wpb.add{background:none!important;box-shadow:inset 0 0 0 1.5px var(--sep)!important;color:var(--fg)!important}
 .wpb.add svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
@@ -998,14 +927,6 @@ html:root body .card .cal-nav .todaytag.todaytag{display:inline-flex;align-items
 :root[data-theme="dark"] .iwsh.off{color:var(--mint)}
 .iwit:active,.iwd:active,.iwnone:active{opacity:.6}
 /* mese: stessa griglia per Turni e Impegni, numero e pallino sempre allo stesso punto */
-#imese .imdow,#imese .imgrid,.card .dow,#grid,#grid2{column-gap:2px!important}
-#imese .imdow span,.card .dow span{font:600 12px/1 var(--font)!important;color:var(--mut);text-align:center;padding-bottom:6px}
-#imese .imc,#grid .cell,#grid2 .cell{height:50px!important;min-height:0!important;padding:4px 0 0!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;min-width:0}
-#imese .imc b,#grid .cell .mn,#grid2 .cell .mn{flex:none;width:34px;height:34px;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;font:700 16px/1 var(--font);font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-align:center}
-#imese .imc.sel b{transform:none!important}
-#imese .imk,#grid .cell .mk,#grid2 .cell .mk{flex:none;height:5px!important;width:100%;display:flex;align-items:center;justify-content:center;gap:3px}
-#imese .iwglass::before,#grid .iwglass::before,#grid2 .iwglass::before{top:4px!important}
-#grid .cell.blank,#grid2 .cell.blank,#imese .imc.blank{visibility:hidden}
 #iweek .head-row .total{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font:800 14px/1 var(--font);letter-spacing:.01em;white-space:nowrap;color:#fff!important}
 #iweek .head-row{margin-bottom:8px!important}
 #iweek .head-row h2{white-space:nowrap;overflow:hidden}
@@ -1024,11 +945,6 @@ html:root body .card .cal-nav .todaytag.todaytag{display:inline-flex;align-items
 #week .wrow .chip.none.free.off.fer{--k:var(--fer)!important;color:var(--fer)!important}
 #week .wrow .chip.none.free.off.mal{--k:var(--mal)!important;color:var(--mal)!important}
 /* mese dei turni e degli impegni */
-#grid .mk .fe{background:var(--fer)}
-#grid .mk .ma{background:var(--mal)}
-#grid .cell.off.fer:not(.sel) .mn,#imese .imc.off.fer:not(.sel) b{color:var(--fer)!important}
-#grid .cell.off.mal:not(.sel) .mn,#imese .imc.off.mal:not(.sel) b{color:var(--mal)!important}
-.mleg .lgx[hidden]{display:none!important}
 /* impegni: etichetta del giorno a destra */
 .iwsh.off.fer{color:var(--fer)!important}
 .iwsh.off.mal{color:var(--mal)!important}
@@ -1036,8 +952,6 @@ html:root body .card .cal-nav .todaytag.todaytag{display:inline-flex;align-items
 #wcalbox{position:relative;overflow:hidden;touch-action:pan-y}
 #wcalbox .wgrid,#wcalbox .wnav{will-change:transform}
 /* ferie arancioni: nel mese hanno un pallino, cosi' non si confondono col trattino della mattina */
-#grid .cell .mk i.fe{width:5px!important;height:5px!important;border-radius:50%!important}
-.mleg .lgx[data-k="ferie"] i{width:5px!important;height:5px!important;border-radius:50%!important}
 /* Insieme: la scheda del giorno e' arancione piena come quella dei Turni, senza vetro */
 #dayBoth.next{background:var(--red)!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:0 10px 28px -14px rgba(255,141,40,.7)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #dayBoth.next::before,#dayBoth.next::after{display:none!important}
@@ -1157,7 +1071,6 @@ html.repon .ishbk{z-index:95}html.repon .ish{z-index:96}
 .isw.two.tre{grid-template-columns:repeat(3,minmax(0,1fr));max-width:360px}
 .ifwho{margin:2px 4px 0;font:500 13px/1.35 var(--font);color:var(--mut);text-align:center}
 html.solo .ifcon,html.solo .lcp{display:none!important}
-.imleg .lcp i.pt,.imk i.pt{box-sizing:border-box;background:none;border:1.5px solid var(--c)}
 .iwit .imav{flex:none;width:20px;height:20px;margin-left:auto;font-style:normal}
 .iwit .imav b{min-width:0;font-size:10px}
 #ipart .iempty{margin:0;padding:4px 6px 6px}
@@ -1244,7 +1157,7 @@ button.upr:active .uavw,a.upr:active .uavw{transform:scale(.95)}
 /* ===== v74 ===== */
 /* frecce per cambiare settimana o mese: solo con il mouse o su schermi larghi, col dito si scorre */
 .pnv{display:none;flex:none;gap:6px}
-.head-row>.total,.head-row>.itoday,.cal-nav>.todaytag{margin-left:auto}
+.head-row>.total,.head-row>.itoday{margin-left:auto}
 .pnb{width:30px;height:30px;margin:-1px 0;background:var(--tp-bg);color:var(--fg)}
 .pnb svg{width:16px;height:16px}
 .fhead .pnv{position:absolute;right:0;top:0}
@@ -1421,13 +1334,8 @@ button.upr:active .uavw,a.upr:active .uavw{transform:scale(.95)}
 /* con i tuoi colori barrette e trattini sono un po' piu' grandi e i tasti un po' piu' colorati: si riconoscono al volo */
 .tinte #week .wrow .chip{position:relative;padding-left:17px;border-left:0}
 .tinte #week .wrow .chip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:3px;background:var(--k,var(--sep))}
-.tinte #tday .ibar,.tinte .rb,.tinte .fvr>i{width:6px;border-radius:3px}
-.tinte #grid .cell .mk i{width:18px;height:5px;border-radius:3px}
-.tinte .mleg i{width:18px;height:5px;border-radius:3px}
+.tinte .rb,.tinte .fvr>i{width:6px;border-radius:3px}
 /* trattino spezzato: quell'orario non e' fra i tuoi turni */
-.tinte #grid .cell .mk i.x,.tinte .mleg i.x{background:linear-gradient(90deg,var(--c) 7px,transparent 7px 11px,var(--c) 11px)}
-.mleg .lgm[hidden]{display:none!important}
-.imleg i.wb.tt{width:18px;background:linear-gradient(90deg,var(--t-rosa) 6px,var(--t-ambra) 6px 12px,var(--t-blu) 12px)}
 .pn{transition:background-color .3s,color .3s,transform .4s cubic-bezier(.22,1,.36,1),opacity .3s}
 .tinte .pns .pn:not(.piu){background:color-mix(in srgb,var(--fc) 20%,var(--card));color:color-mix(in srgb,var(--fc) 50%,var(--fg))}
 .tinte .pns .pn.on{background:color-mix(in srgb,var(--fc) 29%,var(--card))}

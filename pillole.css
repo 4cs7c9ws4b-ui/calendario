@@ -13,6 +13,4 @@
   --pill-bg:#3A3A3C!important;--pill-sh:none!important}
 html body .btn::before,html body .btn::after{display:none!important}
 html body .btn{background:var(--red)!important;color:#fff!important}
-html body .todaytag,html body .total{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important;border:0!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html body .todaytag::before,html body .todaytag::after{display:none!important}
-html:root[data-theme] body .cal-nav .todaytag,html:root[data-theme] body .card .todaytag,html:root[data-theme] body .todaytag{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important}
+html body .total{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important;border:0!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
