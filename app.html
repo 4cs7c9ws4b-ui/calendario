@@ -23,8 +23,6 @@
 }catch(e){}})();</script>
 <div class="wrap">
 <main>
-  <p class="status" id="status" role="status">Collegamento ai turni…</p>
-  <p class="status" id="sync" role="status"></p>
   <div class="phd" id="phd" hidden></div>
 
   <div class="page" data-page="arrivo" id="arrpage" hidden><div class="hday" data-nav="0" role="button" tabindex="0"></div><div class="iswrow"></div>
@@ -105,6 +103,7 @@
   </div>
 <nav class="dock" id="dock" aria-label="Navigazione"><span class="pill" aria-hidden="true"></span><span class="drop" aria-hidden="true"></span><button type="button" data-dock="miei" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/></svg><span class="dl">Home</span></button><button type="button" data-dock="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8" cy="14" r=".9" class="f"/><circle cx="12" cy="14" r=".9" class="f"/><circle cx="16" cy="14" r=".9" class="f"/><circle cx="8" cy="17.5" r=".9" class="f"/><circle cx="12" cy="17.5" r=".9" class="f"/></svg><span class="dl">Mese</span></button><button type="button" data-dock="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="dl">Aggiungi</span></button><button type="button" data-dock="insieme" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.6"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15.5 15.2c3 0 5.5 1.7 5.5 4.8"/></svg><span class="dl">Insieme</span></button><button type="button" data-dock="riep"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span class="dl">Riepilogo</span></button></nav>
 </main>
+<div class="n-sta"><p class="status" id="status" role="status"></p><p class="status" id="sync" role="status"></p></div>
 </div>
 <script>(function(){if(!document.documentElement.classList.contains("solo"))return;var b=document.querySelector('#dock [data-dock="insieme"]');if(b)b.remove()})();</script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
@@ -315,6 +314,11 @@
   /* si puo' scrivere anche mentre l'app si collega: la modifica parte appena e' pronta */
   function puoi(){return !!(DB||CACHE)}
   /* la prima volta non c'e' ancora niente sul telefono: il tocco aspetta il collegamento */
+  /* la prima volta su questo telefono i dati arrivano a pezzi: si aspettano turni, impegni e partner (al massimo un attimo dopo i turni), cosi' la schermata entra una volta sola e gia' completa */
+  var INTERI=false,intT=0;
+  function attesa0(){return !CACHE&&!INTERI}
+  function interi(){if(INTERI)return;if(loaded.miei&&loaded.privati&&loaded.suoi)INTERI=true;
+    else if(!intT&&(loaded.miei||Object.keys(me).length||Object.keys(offMe).length))intT=setTimeout(function(){INTERI=true;presto()},900)}
   function appenaPuoi(f,n){n=n||0;if(puoi())f();else if(n<40)setTimeout(function(){appenaPuoi(f,n+1)},100)}
   /* lo stesso contenuto da' sempre lo stesso testo, in qualunque ordine arrivino i campi */
   function ord(x){return JSON.stringify(x,function(k,v){if(!v||typeof v!=="object"||Array.isArray(v))return v;var o={};Object.keys(v).sort().forEach(function(q){o[q]=v[q]});return o})}
@@ -329,8 +333,8 @@
     plSync();fLoad()}
   /* si ridisegna una volta sola anche se arrivano insieme piu' novita', e solo se qualcosa e' cambiato */
   var DIS="",disT=0;
-  function firma(){return ord([VISTA,SN.suoi,!!(CACHE||loaded.miei)])}
-  function presto(ms){clearTimeout(disT);disT=setTimeout(function(){var f=firma();cacheSave();if(f===DIS)return;DIS=f;renderAll()},ms||0)}
+  function firma(){return ord([VISTA,SN.suoi,attesa0()])}
+  function presto(ms){interi();clearTimeout(disT);disT=setTimeout(function(){var f=firma();cacheSave();if(f===DIS)return;DIS=f;renderAll()},ms||0)}
   /* salva piu' documenti insieme (o tutti o nessuno): ops = [raccolta, documento, dati], senza dati si toglie.
      what: cosa dire se Firebase lo rifiuta (niente per i lavori automatici). Il disegno parte un attimo dopo, cosi' il foglio comincia subito a scendere */
   function dbSave(ops,what){if(!ops.length)return;
@@ -362,7 +366,10 @@
   /* il messaggio in alto: solo se dopo qualche secondo l'invio non e' ancora riuscito */
   var attT=0;
   function attesa(){clearTimeout(attT);if(CODA.length)attT=setTimeout(function(){syncMsg(LENTO);attT=setInterval(sblocca,30000)},4000);else if(!$("#sync").classList.contains("ko"))syncMsg("")}
-  function syncMsg(t,ko){var el=$("#sync");if(el.textContent===t&&el.classList.contains("ko")===!!ko)return;el.textContent=t;el.classList.toggle("ko",!!ko)}
+  function syncMsg(t,ko){var el=$("#sync");if(el.textContent===t&&el.classList.contains("ko")===!!ko)return;statoDice(el,t);el.classList.toggle("ko",!!ko)}
+  /* gli avvisi sullo stato arrivano e se ne vanno senza spostare la pagina */
+  function statoDice(el,t){if(el.textContent===t)return;if(t&&el.textContent)Moto.sciogli(el,function(){el.textContent=t},200);
+    else if(t){el.textContent=t;Moto.sale(el,0,14)}else{Moto.esci(el,0,-10);el.textContent=""}}
   /* la copia per la prossima apertura; quello che e' arrivato a Firebase esce dalla coda sul telefono */
   var ctT=0;
   function cacheSave(){clearTimeout(ctT);ctT=setTimeout(function(){if(!window.__fbUid||!loaded.miei)return;
@@ -393,7 +400,7 @@
   /* ---------- pagina: i miei turni ---------- */
   function renderNext(){
     var tm=addDays(today,1),kT=iso(today),kM=iso(tm),s=me[kM],st=me[kT];
-    var head,sub,wait=!loaded.miei&&!CACHE&&!Object.keys(me).length&&!Object.keys(offMe).length;
+    var head,sub,wait=attesa0();
     if(wait){head=NOK?"Turni non disponibili":"Carico i turni…";sub=NOK?"Riapri la pagina tra poco":"Un attimo solo"}
     else if(s&&TIME.test(s.start)){head="Domani lavori alle <b>"+s.start+"</b>";sub="fino alle "+esc(s.end)+" · "+fmtH(hours(s))}
     else if(offMe[kM]){var okM=offK(offMe[kM]);head="Domani sei <b>"+(okM==="libero"?"libero":OFFS[okM])+"</b>";sub=HOL[kM]?esc(HOL[kM]):(okM==="ferie"?"Buone ferie!":okM==="malattia"?"Riposati e rimettiti presto":"Giorno di riposo")}
@@ -688,7 +695,7 @@
   function lgDoc(l,sp){return {list:l.map(function(k){return {id:k.id,nome:k.nome,col:k.col}}),spenti:sp}}
   /* la prima volta: i turni salvati con i luoghi di prima diventano luoghi tuoi, con lo stesso nome */
   function lgMigrate(){if(LGme||lgMig||!loaded.miei)return;var l=myPl();if(!l.length)return;lgMig=true;dbSave([["miei","luoghi",lgDoc(l,[])]])}
-  function renderLg(){sideSoon();var el=$("#lgbar");if(!el)return;var l=myPl(),cw=puoi();
+  function renderLg(){sideSoon();var el=$("#lgbar");if(!el)return;var l=myPl(),cw=puoi()&&!attesa0();
     var h=l.length?'<div class="lgrow">'+l.map(function(k){var on=!SPENTI[k.id];return '<button type="button" class="lgc'+(on?" on":"")+'" data-lg="'+esc(k.id)+'" aria-pressed="'+on+'" style="--pc:'+k.col+'"><i></i>'+esc(k.nome)+'</button>'}).join("")
       +(cw?'<button type="button" class="lgc add" data-lgnew="1" aria-label="Aggiungi o modifica i luoghi di lavoro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':'')+'</div>'
       :cw?'<button type="button" class="ulr lgno" data-lgnew="1"><i class="uli">'+uIc("pin")+'</i><span>Aggiungi dove lavori</span>'+uIc("va")+'</button>':'';
@@ -1575,7 +1582,7 @@
     scrubDirty=false;
     anchor(function(){renderWeek();renderWeekBoth();placeBarsNow(true);renderDayBoth()});
   }
-  function setStatus(t){$("#status").textContent=t}
+  function setStatus(t){statoDice($("#status"),t)}
   var DAYID=/^\d{4}-\d{2}-\d{2}$/;
   /* i giorni: turni, giorni senza lavoro, e quelli scritti da una rotazione o da una ripetizione */
   function toGiorni(M){var g={me:{},off:{},rot:{},rip:{}};Object.keys(M).forEach(function(k){if(!DAYID.test(k))return;var x=M[k];
@@ -2152,7 +2159,7 @@
   /* a destra della settimana degli impegni: domani e il riepilogo del mese */
   function impSide(){
     var pg=document.getElementById("imppage"),A=impMine(),tm=addDays(today,1),kM=iso(tm),L=A.filter(function(o){return o.x.data===kM}),s=me[kM],head,sub;
-    var wait=!loaded.miei&&!CACHE&&!Object.keys(impMe).length;
+    var wait=attesa0();
     function at(o){return o.x.start?"alle "+esc(o.x.start):"tutto il giorno"}
     if(wait){head=NOK?"Impegni non disponibili":"Carico gli impegni…";sub=NOK?"Riapri la pagina tra poco":"Un attimo solo"}
     else if(!L.length){head="Domani nessun impegno";sub=HOL[kM]?esc(HOL[kM]):"Giornata senza appuntamenti"}
@@ -2214,7 +2221,7 @@
     sideList(sec,ch&&!!was,dir);phSync()}
   /* sotto le pagine: dove lavori (nei Turni) o le categorie (negli Impegni) */
   function sideList(sec,anim,dir){
-    var box=SD.querySelector(".sdlg"),N={},R,imp=sec==="impegni",ds=sdDays(),cw=puoi();
+    var box=SD.querySelector(".sdlg"),N={},R,imp=sec==="impegni",ds=sdDays(),cw=puoi()&&!attesa0();
     if(imp){var C=cats(),D={};ds.forEach(function(k){D[k]=1});impMine().forEach(function(o){if(!D[o.x.data])return;var id=o.x.coppia&&C.some(function(c){return c.id==="coppia"})?"coppia":catOf(o.x.cat,o.mine).id;N[id]=(N[id]||0)+1});
       R=C.map(function(c){return {id:c.id,n:c.nome,c:c.col,on:!(Casa.spente()||{})[c.id],v:N[c.id]?String(N[c.id]):""}})}
     else{ds.forEach(function(k){var s=me[k];if(s&&s.luogo)N[s.luogo]=(N[s.luogo]||0)+hours(s)});
@@ -2274,7 +2281,7 @@
     get impMe(){return impMe},get PL(){return PL},get FAV(){return FAV},get NOT(){return NOT},get VISTA(){return VISTA},get today(){return today},
     get tab(){return tab},get TV(){return TV},get impView(){return impView},get ULT(){return ULT},get cur(){return cur},get selected(){return selected},
     get impMon(){return impMon},get impSel(){return impSel},get fotoOther(){return fotoOther},get foto(){return fotoMe},
-    get attesa(){return !loaded.miei&&!CACHE&&!Object.keys(me).length&&!Object.keys(offMe).length},get NOK(){return NOK},
+    get attesa(){return attesa0()},get NOK(){return NOK},
     HOL:HOL,MESI:MESI,GIORNI:GIORNI,GB:GB,TIME:TIME,OFFN:OFFN,ICO:ICO,
     esc:esc,iso:iso,fromIso:fromIso,addDays:addDays,mins:mins,hhmm:hhmm,fmtH:fmtH,cap:cap,longDate:longDate,hours:hours,nightH:nightH,weekKey:weekKey,lunedi:lunedi,
     dk:dk,solo:SOLO,puoi:puoi,appenaPuoi:appenaPuoi,privOk:privOk,dbSave:dbSave,impScrivi:impScrivi,buzz:buzz,
@@ -2285,7 +2292,9 @@
     renderAll:function(){renderAll()},renderViste:function(){renderViews()},meseGiorno:meseGiorno,scrubVa:scrubSelect,scrubFine:scrubSettle,
     get scrub(){return scrubDirty},menu:function(){return LPM},shortDay:shortDay,sideSoon:sideSoon,impNuovo:impNuovo,impOpen:impOpen,catsOpen:catsOpen,lgOpen:lgOpen,notteOpen:notteOpen,usersClose:usersClose,sheetOpen:sheetOpen,sheetClose:sheetClose,cpPlace:cpPlace
   });
-  try{riparti(CACHE,CACHE&&CACHE.uid);if(CACHE)setStatus("")}catch(e){CACHE=null;riparti()}
+  try{riparti(CACHE,CACHE&&CACHE.uid)}catch(e){CACHE=null;riparti()}
+  /* la prima volta su questo telefono si dice che ci si sta collegando, ma solo se ci vuole piu' di qualche secondo */
+  setTimeout(function(){if(attesa0()&&!$("#status").textContent)setStatus("Collegamento ai turni…")},2500);
   wm=weeksOf(me);wo=weeksOf(other);fromHash();
   DIS=firma();renderAll();
 

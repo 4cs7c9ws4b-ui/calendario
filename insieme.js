@@ -18,7 +18,7 @@
       :"<div><p>Il prossimo giorno libero insieme</p><h2>Ancora nessuno</h2><p>Nei turni che avete scritto finora</p></div>";
     if(b.__h===h)return;b.__h=h;
     const x=K.crea(k?`<button type="button" class="n-hero" data-na="insgg" data-k="${k}">${h}</button>`:`<section class="n-hero">${h}</section>`);
-    if(!e)b.append(x);else if(M.visto(e)){const c=M.copiaF(e);e.replaceWith(x);M.scioglie(c,240)}else e.replaceWith(x)};
+    if(!e)b.append(x);else M.rimpiazza(e,x)};
   AZ.insgg=b=>{M.vibra(6);P.selectDay(b.dataset.k)};
 
   /* ================================ il giorno scelto ================================ */

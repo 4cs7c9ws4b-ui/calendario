@@ -159,7 +159,7 @@ button.n-r:active{transform:scale(.985)}
 #imppage .n-ind{margin-bottom:12px}
 #imppage .iview{min-width:0}
 #imppage .iview[data-view="casa"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.page[data-tv="week"]>.n-mdw,.page[data-tv="month"]>.n-mdw{display:none!important}
+.page[data-tv="week"]>.n-mdw,.page[data-tv="month"]>.n-mdw,.n-att>.n-mdw{display:none!important}
 .n-home~.n-mdw{margin-top:10px;transition:transform var(--t-scatto) var(--scatto),opacity .2s}
 body.n-mod .n-home~.n-mdw{opacity:0;pointer-events:none}
 .n-mdw svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -698,6 +698,12 @@ button.n-hero>svg{width:20px;height:20px;flex:none;stroke-width:2.6;opacity:.85}
 body.n-tra .n-zon{opacity:1;scale:1}
 .n-zon.hot{background:var(--mal);color:#fff;scale:1.04!important}
 body.n-tra #dock,body.n-tra #idock,body.n-tra .dlens{opacity:0!important;pointer-events:none!important}
+/* lo stato (collegamento, rete lenta, salvataggio non riuscito): una pillola di vetro sopra la barra */
+.n-sta{position:fixed;z-index:31;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 98px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.status{box-sizing:border-box;max-width:100%;margin:0;padding:9px 16px;border-radius:20px;background:color-mix(in srgb,var(--card) 72%,transparent);box-shadow:var(--n-vetro);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);color:var(--fg);font:600 13px/17px var(--font);text-align:center;text-wrap:balance}
+.status:empty{display:none}
+.status.ko{color:var(--n-ort);font-weight:700}
+body.n-mod .n-sta{bottom:176px}
 .n-avv{left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:10px;box-sizing:border-box;width:fit-content;min-height:50px;max-width:calc(100vw - 28px);margin:0 auto;padding:4px 20px;border-radius:99px;font:600 15px/19px var(--font);transition:none}
 .n-avv:has(button){padding-right:5px}
 .n-avv span{text-wrap:balance}
@@ -800,6 +806,7 @@ body.n-tra #dock,body.n-tra #idock,body.n-tra .dlens{opacity:0!important;pointer
   .n-d.gr.su{scale:1.045;box-shadow:0 0 0 2.5px var(--gc),0 18px 34px -18px var(--gc)}
   .n-zon{left:calc(50% + var(--sdw)/2 - 160px);right:auto;bottom:12px;width:320px;height:52px}
   .n-avv{left:var(--sdw);right:0;top:auto;bottom:14px}
+  .n-sta{left:auto;right:24px;bottom:18px;align-items:flex-end}
   .n-gr.gr>.n-an{visibility:hidden}
   html.n-sel .n-gr.gr>.n-an{visibility:visible}
   .n-gr.arma .n-d.gr{cursor:copy}

@@ -81,7 +81,7 @@
       this.X=new M.Molla(0);this.Y=new M.Molla(0);this.W=new M.Molla(100,[300,30],.3);this.H=new M.Molla(100,[300,30],.3);this.s=new M.Molla(1,"scatto",.0008);this.r=new M.Molla(0,[260,20],.02);this.riempi();g.el.append(e)}
     /* se cambiano i dati o la grandezza, quello di prima si scioglie su quello nuovo e i numeri corrono */
     riempi(){const i=$(".n-in",this.el),h=this.d.h(this.z);if(h!==this.txt){const n0=$(".n-big",i),vivo=this.txt!==undefined&&M.visto(i),m0=vivo&&n0?M.misN(n0):null;let c=null;
-        if(vivo){c=i.cloneNode(true);c.classList.add("mv");c.inert=true;c.setAttribute("aria-hidden","true");$$("textarea",i).forEach((t,j)=>{$$("textarea",c)[j].value=t.value})}
+        if(vivo){c=i.cloneNode(true);c.o0=+getComputedStyle(i).opacity;c.classList.add("mv");c.inert=true;c.setAttribute("aria-hidden","true");$$("textarea",i).forEach((t,j)=>{$$("textarea",c)[j].value=t.value})}
         this.txt=h;i.innerHTML=h;if(c){i.after(c);M.scioglie(c,260);const n=$(".n-big",i);if(m0&&n&&n.textContent!==n0.textContent)M.gira(n,m0)}}
       const t=$('textarea[data-nn="app"]',i);if(t&&t!==document.activeElement&&t.value!==appunto())t.value=appunto()}
     va(p,subito){for(const [s,v] of [[this.X,p.x],[this.Y,p.y],[this.W,p.w],[this.H,p.h]])subito?s.set(v):s.to(v);
@@ -128,10 +128,10 @@
   }
   const GR={},gri=()=>GR[P.tab==="impegni"?"im":"tu"];
   /* la chiama app.html ogni volta che cambia qualcosa; la pagina puo' anche non vedersi */
-  Casa.home=t=>{const c=t==="impegni"?"im":"tu",el=$(c==="im"?"#nim":"#ntu");if(!el||!P.VISTA)return;K.contiVia();if(c==="im")categorie();
+  Casa.home=t=>{const c=t==="impegni"?"im":"tu",el=$(c==="im"?"#nim":"#ntu");if(!el||!P.VISTA)return;K.contiVia();if(c==="im")categorie();el.parentNode.classList.toggle("n-att",P.attesa);
     if(P.attesa){if(!el.firstChild)el.innerHTML=`<section class="n-hero"><div><p>${esc(P.hiWord())}</p><h2>${P.NOK?"I dati non sono disponibili":"Carico i tuoi dati…"}</h2><p>${P.NOK?"Riapri la pagina tra poco":"Un attimo solo"}</p></div></section>`;return}
     let g=GR[c];const nuovo=!g;
-    if(nuovo){el.innerHTML="";g=GR[c]=new Griglia(c,el);if(LARGA)LARGA.observe(el);if(M.visto(el)&&Casa.partita)K.cascata(el.parentNode,0);return}
+    if(nuovo){K.arrivati(el,()=>{g=GR[c]=new Griglia(c,el)});if(LARGA)LARGA.observe(el);if(M.visto(el)&&Casa.partita)K.cascata(el.parentNode,0);return}
     if(mod===c||g.t){g.rileggi();return}
     if(g.pc!==pc()||scelti(c).map(x=>x.join("-")).join()!==g.chi)g.prendi(g.pc!==pc());
     g.rileggi();g.disponi(!M.visto(el))};

@@ -43,7 +43,7 @@ window.Moto=(function(){
   const vibra=n=>{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))try{navigator.vibrate(n||6)}catch(_){}};
 
   /* ---------- mai un cambio secco: chi se ne va sfuma mentre arriva il nuovo ----------
-     copiaF lascia sul posto una copia ferma, esci la fa uscire, scambia fa entrare il nuovo, sciogli dissolve il vecchio sopra al nuovo */
+     copiaF lascia sul posto una copia ferma, esci la fa uscire, scambia fa entrare il nuovo, sciogli dissolve il vecchio sopra al nuovo, rimpiazza fa lo stesso quando cambia tutto l'elemento */
   const tutti=(s,r)=>[...(r||document).querySelectorAll(s)];
   const visto=e=>!!e&&!RED.matches&&e.isConnected&&e.getClientRects().length>0;
   function pulita(c){tutti(".mv",c).forEach(x=>x.remove());c.removeAttribute("id");tutti("[id]",c).forEach(x=>x.removeAttribute("id"));
@@ -56,7 +56,11 @@ window.Moto=(function(){
     poi(anima(c,[{opacity:c.o0,transform:"none"},{opacity:0,transform:`translate(${-(x||0)}px,${-(y||0)}px)`}],"scatto",{duration:130,easing:"ease-out",fill:"forwards"}),()=>c.remove())}
   function scambia(e,f,x,y,d){esci(e,x,y);f();if(visto(e))anima(e,[{opacity:0,transform:`translate(${x||0}px,${y||0}px)`},{opacity:1,transform:"none"}],"morbida",{delay:d===undefined?45:d})}
   function muta(e,f,s){esci(e);f();if(visto(e))anima(e,[{opacity:0,transform:`scale(${s||.5})`},{opacity:1,transform:"none"}],"gioia")}
-  const scioglie=(c,ms)=>poi(anima(c,[{opacity:1},{opacity:0}],"scatto",{duration:ms||240,easing:"cubic-bezier(.4,0,.3,1)",fill:"forwards"}),()=>c.remove());
+  const scioglie=(c,ms)=>{const o=c.o0===undefined?1:c.o0;if(o<.04){c.remove();return}
+    poi(anima(c,[{opacity:o},{opacity:0}],"scatto",{duration:ms||240,easing:"cubic-bezier(.4,0,.3,1)",fill:"forwards"}),()=>c.remove())};
+  /* n prende il posto di e: il vecchio si dissolve sopra, e se stava ancora entrando il nuovo continua la stessa entrata da dove era */
+  function rimpiazza(e,n){const c=visto(e)?copiaF(e):null,A=c?e.getAnimations().filter(a=>a.constructor===Animation&&a.currentTime!==null):[];e.replaceWith(n);
+    for(const a of A)n.animate(a.effect.getKeyframes(),a.effect.getTiming()).currentTime=a.currentTime;if(c)scioglie(c)}
   function sciogli(e,f,ms,fondo){if(!visto(e)){f();return null}const c=copiaF(e);if(fondo)c.style.background=fondo;f();scioglie(c,ms);return c}
   /* chi deve fare posto ci scivola, invece di saltarci: si leggono i posti prima e dopo */
   const posti=(L,chi)=>new Map([...L].map(x=>{const r=x.getBoundingClientRect();return [chi(x),[r.left+scrollX,r.top+scrollY]]}));
@@ -120,5 +124,5 @@ window.Moto=(function(){
     anima(x.querySelector("b"),[{opacity:0,transform:"translateY(10px) scale(.6)"},{opacity:1,transform:"none"}],"gioia",{delay:(d||0)+i*70+230})});
   const allunga=(L,d,p)=>L.forEach((e,i)=>anima(e,[{clipPath:`inset(0 100% 0 0 ${TONDO})`},{clipPath:`inset(0 0% 0 0 ${TONDO})`}],"morbida",{delay:(d||0)+i*(p===undefined?80:p)}));
 
-  return {RED,MO,CU,Molla,vivi,vivo,passi,anima,poi,sale,spunta,batte,vibra,tutti,visto,copiaF,esci,scambia,muta,scioglie,sciogli,posti,sposta,testo,ferma,lettere,misN,gira,conta,cresce,allunga};
+  return {RED,MO,CU,Molla,vivi,vivo,passi,anima,poi,sale,spunta,batte,vibra,tutti,visto,copiaF,esci,scambia,muta,scioglie,sciogli,rimpiazza,posti,sposta,testo,ferma,lettere,misN,gira,conta,cresce,allunga};
 })();

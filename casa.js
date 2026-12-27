@@ -128,7 +128,7 @@ window.Casa=(function(){
     return prV={tu:x.tu,im:x.im,pctu:x.pctu,pcim:x.pcim,apre:/^(miei|impegni)$/.test(x.apre)?x.apre:"arrivo",intro:x.intro!==0,
       spente:Array.isArray(x.spente)?x.spente.filter(v=>typeof v==="string"):[],
       arr:{gg:[2,3,7].includes(a.gg)?a.gg:ARR.gg,ord:ord.concat(B.filter(b=>!ord.includes(b))),off:Array.isArray(a.off)?L(a.off):ARR.off,note:a.note===0?0:1}}}
-  function prefVa(n){P.appenaPuoi(()=>P.dbSave([["miei","casa",Object.assign({v:1},P.VISTA.miei.casa,n)]],"Le tue preferenze non sono state salvate"))}
+  function prefVa(n){if(P.attesa)return;P.appenaPuoi(()=>P.dbSave([["miei","casa",Object.assign({v:1},P.VISTA.miei.casa,n)]],"Le tue preferenze non sono state salvate"))}
   /* le categorie spente, sempre lo stesso oggetto finche' non cambiano (app.html ci fa i confronti) */
   let spS="",spV=null;
   function spente(){if(!P.VISTA)return null;const L=pref().spente,s=L.join();if(s!==spS){spS=s;spV=L.length?Object.fromEntries(L.map(x=>[x,1])):null}return spV}
@@ -147,7 +147,7 @@ window.Casa=(function(){
     const T=vivo?M.posti(V.values(),e=>e.__k):null,prox=n=>{while(n&&(n.nodeType!==1||n.classList.contains("mv")))n=n.nextSibling;return n};let dopo=null,j=0;
     for(const p of L){let e=V.get(p.k),nuovo=!e;V.delete(p.k);
       if(!e||(e.__h!==p.h&&!scrive(e)&&!(p.agg&&vivo&&p.agg(e)))){const n=crea(p.h);
-        if(e){if(vivo&&M.visto(e)){const c=M.copiaF(e);e.replaceWith(n);M.scioglie(c,240)}else e.replaceWith(n)}
+        if(e){if(vivo)M.rimpiazza(e,n);else e.replaceWith(n)}
         e=n;nuovo=true}
       if(!scrive(e))e.__h=p.h;
       const z=prox(dopo?dopo.nextSibling:box.firstChild);if(z!==e)box.insertBefore(e,z);
@@ -155,6 +155,9 @@ window.Casa=(function(){
       if(nuovo&&vivo&&T&&!T.has(p.k))M.sale(e,j++,16);dopo=e}
     V.forEach(e=>{if(vivo)M.esci(e);e.remove()});
     if(T)M.sposta([...box.children].filter(e=>T.has(e.__k)&&!e.classList.contains("mv")),T,e=>e.__k)}
+
+  /* la prima volta: "Carico i tuoi dati…" si dissolve mentre la schermata vera entra */
+  function arrivati(box,f){const e=box.firstElementChild,c=e&&M.visto(e)?M.copiaF(e):null;box.replaceChildren();f();if(c){box.append(c);M.scioglie(c,300)}}
 
   /* ================================ la cascata ================================
      Prima salgono i riquadri vuoti, uno dopo l'altro; poi si riempiono: i titoli si scrivono lettera per lettera, i numeri girano, le barre crescono.
@@ -300,7 +303,7 @@ window.Casa=(function(){
         if(A.gg>2)F.push({k:"g2",h:'<div class="n-gio5"></div>',figli:G.slice(2).map(k=>giornoP(k,L,A))})}}
     F.push({k:"mod",h:`<button type="button" class="n-mdw" data-na="pers">${ic("pers")}Personalizza</button>`});
     /* i dati sono appena arrivati: la schermata entra adesso, come se si aprisse ora */
-    if(box.__att){box.__att=false;box.replaceChildren();accorda(box,F,true);if(M.visto(box)){$$("textarea.n-nt",box).forEach(cresci);cascata(box.parentNode,0)}return}
+    if(box.__att){box.__att=false;arrivati(box,()=>accorda(box,F,true));if(M.visto(box)){$$("textarea.n-nt",box).forEach(cresci);cascata(box.parentNode,0)}return}
     accorda(box,F,primo)}
   /* dal giorno toccato nella striscia si scende fino a lui */
   function vaiG(k){const e=$(`#narr .n-dy[data-gio="${k}"]`);if(!e){turnoApri(k);return}
@@ -384,13 +387,13 @@ window.Casa=(function(){
   Object.assign(Casa,{
     /* gli attrezzi per gli altri file */
     k:{M,P,$,$$,lim,esc,cap,IC,ic,q,iso,da,piu,oggiK,dist,dow,hm,adesso,h5,hh,num,plu,lungo,corto,nome,NUM,nImp,dateIn,turno,lav,oltre,notturno,colT,icoT,oreT,oraT,nomeT,impegni,colI,oraI,icoI,fatto,chiuso,prossimi,
-      noteTutte,notaDi,noteOps,casella,tag,viso,apreI,cresci,pref,prefVa,spenteVa,accorda,crea,cascata,dentro,inVista,pagina,cartaT,cartaI,titoloG,dice,AZ,leva,scelta,ordina,trova,GUSCI},
+      noteTutte,notaDi,noteOps,casella,tag,viso,apreI,cresci,pref,prefVa,spenteVa,accorda,arrivati,crea,cascata,dentro,inVista,pagina,cartaT,cartaI,titoloG,dice,AZ,leva,scelta,ordina,trova,GUSCI},
     avvia(p){Object.defineProperties(P,Object.getOwnPropertyDescriptors(p))},
     prima:()=>P.VISTA?pref().apre:"arrivo",
     foto,entra,arrivo,aggiungi,spente,tieni,
     /* nella barra del titolo, sul computer: Personalizza, che in modifica diventa Fatto */
     titolo(e,s){if(s.m){Casa.titoloMese(e,s);return}
-      const si=P.tab!=="arrivo"&&!!Casa.inModifica&&Casa.inModifica(),h=s.p?`<button type="button" class="n-pers${si?" si":""}" data-na="${P.tab==="arrivo"?"pers":"modo"}">${ic(si?"ok":"pers")}<span>${si?"Fatto":"Personalizza"}</span></button>`:"";
+      const si=P.tab!=="arrivo"&&!!Casa.inModifica&&Casa.inModifica(),h=s.p&&!P.attesa?`<button type="button" class="n-pers${si?" si":""}" data-na="${P.tab==="arrivo"?"pers":"modo"}">${ic(si?"ok":"pers")}<span>${si?"Fatto":"Personalizza"}</span></button>`:"";
       if(e.__h===h)return;const v=e.__h&&h&&M.visto(e);e.__h=h;if(v)M.sciogli(e.firstElementChild,()=>{e.innerHTML=h},200);else e.innerHTML=h}
   });
   return Casa})();
