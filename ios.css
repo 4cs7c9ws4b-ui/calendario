@@ -168,3 +168,4 @@ html.ios #narr .n-cap b{font-weight:600;letter-spacing:-.02em}html.ios #narr .n-
 #cquanto{max-width:none;margin:0 0 10px;background:var(--card)}#cquanto>button{height:40px;font-size:15px}#cquanto[hidden]{display:none!important}
 /* i tuoi turni: la levetta accanto a ognuno */
 .fvz{display:flex;align-items:center;padding-right:14px;border-radius:18px;background:var(--card)}.fvz .fvr{flex:1;min-width:0;background:none}.fvz .fvr>*{transition:opacity .25s}.fvz.no .fvr>*{opacity:.45}
+.n-wh>.n-fre{flex:none;overflow:visible}
