@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icona-192.png"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-title" content="Turni"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="it" class="ios"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icona-192.png"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-title" content="Turni"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Calendario turni</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000">
 <script>try{if(localStorage.getItem("turni-solo")!=="0")document.documentElement.classList.add("solo")}catch(e){document.documentElement.classList.add("solo")}</script>
@@ -6,11 +6,12 @@
 <script>(function(){var p=null;try{p=localStorage.getItem("turni-tema")}catch(e){}p=p==="light"||p==="dark"?p:"auto";window.__tema=p;var d=p==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",d)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="v20.css?v=92">
-<link rel="stylesheet" href="pillole.css?v=91">
-<link rel="stylesheet" href="tutorial.css?v=91">
-<link rel="stylesheet" href="desktop.css?v=91">
-<link rel="stylesheet" href="casa.css?v=91">
+<link rel="stylesheet" href="v20.css?v=93">
+<link rel="stylesheet" href="pillole.css?v=93">
+<link rel="stylesheet" href="tutorial.css?v=93">
+<link rel="stylesheet" href="desktop.css?v=93">
+<link rel="stylesheet" href="casa.css?v=93">
+<link rel="stylesheet" href="ios.css?v=93">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
 <script>/* l'apertura parte subito, mentre l'app si prepara; continua in apertura.js */
@@ -109,19 +110,19 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=91"></script>
-<script defer src="fb.js?v=91"></script>
-<script defer src="app-shim.js?v=91"></script>
-<script src="moto.js?v=91"></script>
-<script src="casa.js?v=91"></script>
-<script src="gesti.js?v=91"></script>
-<script src="riepilogo.js?v=91"></script>
-<script src="riquadri.js?v=91"></script>
-<script src="mese.js?v=91"></script>
-<script src="giorno.js?v=91"></script>
-<script src="insieme.js?v=91"></script>
-<script src="scorri.js?v=91"></script>
-<script src="apertura.js?v=91"></script>
+<script defer src="config.js?v=93"></script>
+<script defer src="fb.js?v=93"></script>
+<script defer src="app-shim.js?v=93"></script>
+<script src="moto.js?v=93"></script>
+<script src="casa.js?v=93"></script>
+<script src="gesti.js?v=93"></script>
+<script src="riepilogo.js?v=93"></script>
+<script src="riquadri.js?v=93"></script>
+<script src="mese.js?v=93"></script>
+<script src="giorno.js?v=93"></script>
+<script src="insieme.js?v=93"></script>
+<script src="scorri.js?v=93"></script>
+<script src="apertura.js?v=93"></script>
 
 <script>
 (function(){
@@ -381,7 +382,7 @@
      o se il collegamento non riesce, si riapre la pagina, che rimanda tutto. Mai mentre stai facendo qualcosa, e solo se il sito si raggiunge */
   function fermo(){var t=Date.now();return !document.hidden&&navigator.onLine!==false&&!window.__touching
     &&(NOK||(!DB&&performance.now()>25000)||CODA.some(function(v){return v.n>2||v.via&&t-v.via>25000}))
-    &&!document.querySelector("#ish,#ush,#lpm,#co")&&!(W&&!W.saved&&fDraft().length)}
+    &&!document.querySelector("#ish,#ush,#lpm,#co,#sto,#nov,#bo")&&!(W&&!W.saved&&fDraft().length)}
   function sblocca(){var S="turni-sblocco";if(!fermo())return;
     try{if(Date.now()-(Number(sessionStorage.getItem(S))||0)<6e5)return}catch(e){return}
     fetch("manifest.json",{cache:"no-store"}).then(function(r){if(r.ok&&fermo()){sessionStorage.setItem(S,Date.now());location.reload()}}).catch(function(){})}
@@ -2140,7 +2141,7 @@
     document.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
       if(!d||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
       if(e.target.closest&&e.target.closest("input,textarea,select,[contenteditable],.wcol,[role=dialog]"))return;
-      if(document.querySelector("#ish,#ush,#lpm,#co"))return;
+      if(document.querySelector("#ish,#ush,#lpm,#co,#sto,#nov,#bo"))return;
       var k=here();if(!k||e.repeat&&K[k].b())return;e.preventDefault();go(k,d)});
     /* trackpad: un gesto, un cambio; l'inerzia che segue non conta */
     var acc=0,done=false,end=0;
@@ -2339,10 +2340,12 @@
   })();
 })();
 </script>
-<script src="glass.js?v=91"></script>
-<script src="tema.js?v=91"></script>
-<script src="tabbar.js?v=91"></script>
-<script src="scenette.js?v=91"></script>
-<script src="tutorial.js?v=91"></script>
+<script src="glass.js?v=93"></script>
+<script src="tema.js?v=93"></script>
+<script src="tabbar.js?v=93"></script>
+<script src="scenette.js?v=93"></script>
+<script src="ios.js?v=93"></script>
+<script src="storie.js?v=93"></script>
+<script src="tutorial.js?v=93"></script>
 
 </body></html>

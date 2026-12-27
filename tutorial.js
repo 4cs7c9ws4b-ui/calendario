@@ -1,9 +1,10 @@
 /* Guida interattiva: illumina un punto dell'app e ti fa toccare le cose davvero.
    - Chi entra per la prima volta: la guida, passo passo (anche come collegare il partner).
-   - Chi usava gia' l'app: il giro delle novita', con finale a coriandoli. Ognuno vede solo quelle uscite dopo l'ultima volta.
+   - Chi usava gia' l'app: il giro delle novita'. Ognuno vede solo quelle uscite dopo l'ultima volta.
    Regola: un passo per ogni cosa da sapere, due frasi al massimo.
    OGNI NOVITA' VUOLE IL SUO PASSO: aggiungilo in novita() con v = la versione in cui esce, porta VER allo stesso numero,
    e aggiungilo anche in guida(), che e' per chi entra per la prima volta.
+   Prima dei passi ci sono le schermate di storie.js: l'elenco «Novità» e le scene per chi e' nuovo. Vanno aggiornate anche quelle.
    Si riapre dal profilo: "Come funziona" (apriTutorial) e "Novità dell'app" (apriNovita, solo quelle uscite dopo RECENTI).
    La schermata per colorare i turni ha la sua spiegazione, che si riapre anche dal "?" in alto (apriColora): i suoi passi stanno in colora().
    Le scenette nelle schede: quelle dei turni colorati sono qui sotto, quelle dell'interfaccia nuova in scenette.js. Si prova tutto davvero ma non si salva niente.
@@ -11,7 +12,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=91,RECENTI=89,RELEASE=Date.UTC(2026,11,27,9,30);
+  var VER=93,RECENTI=91,RELEASE=Date.UTC(2026,11,27,14,30);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -52,7 +53,7 @@
 
   /* chiude fogli, menu e modifica dei riquadri; dice quanto ci mettono ad andarsene */
   function closeAll(){
-    var w=prova("fine"),C=window.Casa,m=document.querySelector(".thmenu");
+    var w=prova("fine"),C=window.Casa,m=document.querySelector(".thmenu");if(window.Ios)window.Ios.chiudi();
     if(C&&C.inModifica&&C.inModifica()){C.fineModifica();w=420}
     ["ushbk","ishbk","lpbk"].forEach(function(id){var b=document.getElementById(id);if(b&&b.isConnected){b.click();w=440}});
     if(m&&!m.hidden)document.body.click();
@@ -239,7 +240,7 @@
     c.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!T||c.classList.contains("out"))return;var o=(s.btns||[{next:1}])[Number(b.dataset.k)];if(!o)return;
       if(o.fn)o.fn();if(o.skip){skip();return}
       if(o.next){c.classList.add("out");M.poi(M.anima(c,[{opacity:1,transform:qui},{opacity:0,transform:qui+" translateY(-10px) scale(.96)"}],"scatto",{duration:190,easing:"ease-in",fill:"forwards"}),function(){c.remove();luce.box=null;next()})}});
-    if(s.final){seen();setTimeout(function(){boom();confetti()},RED?0:160);buzz([12,40,20,40,30])}
+    if(s.final){seen();buzz(12)}
     setTimeout(function(){var m=c.querySelector(".main");if(m)try{m.focus({preventScroll:true})}catch(e){}},60);
   }
   function finish(){var o=T&&T.opt;if(!o||!o.parte)seen();end();if(o&&o.onEnd)o.onEnd()}
@@ -305,29 +306,6 @@
       if(t)giro(e,[{offset:0,transform:"scale(1)"},{offset:t[0]-.03,transform:"scale(1)"},{offset:t[0],transform:"scale(.93)"},{offset:t[0]+.05,transform:"scale(1)"},{offset:1,transform:"scale(1)"}])});
   }
 
-  /* ---------- finale: esplosione e coriandoli ---------- */
-  function boom(){if(RED)return;var b=document.createElement("div");b.className="co-boom";b.innerHTML="<i></i><i></i>";document.body.appendChild(b);setTimeout(function(){b.remove()},1300)}
-  function confetti(){
-    if(RED)return;
-    var c=document.createElement("canvas");c.className="co-conf";c.setAttribute("aria-hidden","true");
-    var dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
-    var x=c.getContext("2d");if(!x){c.remove();return}x.scale(dpr,dpr);
-    var COL=["#FF8D28","#FFB340","#FFD60A","#34C759","#30B0C7","#5AC8FA","#AF52DE","#FF2D55"],P=[];
-    function burst(ox,oy,n,ang,spread,sp){for(var i=0;i<n;i++){var a=ang+(Math.random()-.5)*spread,v=sp*(.35+Math.random()*.85);
-      P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:5+Math.random()*6,h:8+Math.random()*9,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:COL[(Math.random()*COL.length)|0],k:Math.random()<.22,t:0,life:130+Math.random()*90,wb:Math.random()*6.28})}}
-    burst(W/2,H*.44,150,0,6.283,15);
-    setTimeout(function(){burst(-10,H*.86,80,-1.0,.6,22);burst(W+10,H*.86,80,-2.14,.6,22)},280);
-    setTimeout(function(){burst(W*.5,-20,70,1.57,1.2,6)},620);
-    var last=performance.now(),t0=last;
-    requestAnimationFrame(function f(now){var k=Math.min(2.5,(now-last)/16.67);last=now;x.clearRect(0,0,W,H);var alive=0;
-      for(var i=0;i<P.length;i++){var p=P[i];if(p.t>p.life)continue;p.t+=k;alive++;
-        p.vy+=.3*k;p.vx*=Math.pow(.986,k);p.vy*=Math.pow(.986,k);p.wb+=.11*k;p.x+=(p.vx+Math.sin(p.wb)*.7)*k;p.y+=p.vy*k;p.r+=p.vr*k;
-        x.globalAlpha=Math.max(0,Math.min(1,(p.life-p.t)/28));x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);
-        if(p.k){x.beginPath();x.arc(0,0,p.w*.45,0,6.283);x.fill()}else{x.scale(1,Math.cos(p.t*.16+p.wb));x.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
-        x.restore()}
-      if(alive&&now-t0<7000)requestAnimationFrame(f);else c.remove()});
-  }
-
   if(window.Scenette)Object.assign(SCENE,window.Scenette);
 
   /* ---------- i passi ---------- */
@@ -349,7 +327,13 @@
   /* i tre passi si aprono da soli, uno dopo l'altro: si vede com'e' fatto il modulo, e non si salva niente */
   function unoAllaVolta(tok){[1300,2700].forEach(function(ms,i){setTimeout(function(){if(T&&T.tok===tok&&q('#ish .n-pa.ap[data-i="'+(i+1)+'"]'))tap("#ish .n-cta:not(.no)")},ms)})}
 
+  /* sul telefono si aggiunge dal + in basso a destra, sul computer dal menu a sinistra */
+  var ADD='#piu,#side [data-d="add"]';
+  function impSpunta(){return LAT()?null:q("#narr .n-gio>.n-bx:has(.n-ck)")}
   var S={
+    piu:{sel:"#piu",when:function(){return !LAT()},before:vai("arrivo"),tap:1,pad:6,r:40,title:"Il + sta per conto suo",text:"Da qui aggiungi turni e impegni. Toccalo: si apre un menu proprio lì.",wait:function(){return !!q("#bo")},guarda:1700},
+    scorri:{sel:impSpunta,when:impSpunta,before:vai("arrivo"),free:1,swipe:1,pad:6,r:28,title:"Scorri un impegno",text:"Verso sinistra trovi Modifica e Fatto. Se scorri fino in fondo, è subito fatto.",hint:"Scorri un po’ verso sinistra",done:function(){return !!q(".vv-sw")&&!document.querySelector(".vv-sp:active")},late:6000,after:1900},
+    barra:{sel:"#dock",when:function(){return !LAT()},before:vai("arrivo"),pad:4,r:36,title:"Una barra che fa spazio",text:"Quando scorri la pagina si fa piccola, quando risali torna. E ogni volta che salvi, te lo dico in alto."},
     settimana:{sel:"#narr .n-set",before:vai("arrivo"),pad:6,title:"In arrivo",text:"Appena apri l’app trovi il resoconto di oggi e, qui sotto, orari e impegni dei prossimi sette giorni."},
     nota:{sel:conNota,pad:6,title:"Scrivi cosa devi fare",text:function(){return "Sotto a turni e impegni c’è posto per una nota, che si salva da sola."+(q("#narr .n-gio2 [data-nf]")?" Quando un impegno è fatto, tocca il cerchio.":"")}},
     lato:{sel:'[data-page="arrivo"]',when:diLato,before:vai("arrivo"),area:traLeBarre,free:1,swipe:1,lungo:112,pad:0,r:30,inb:122,title:"Turni e impegni, separati",text:"Passi da uno all’altro con i tasti in alto, oppure scorrendo col dito. Prova adesso.",
@@ -363,7 +347,7 @@
     insieme:{when:hasPt,sel:DK("insieme"),tap:1,title:tuE,text:"I vostri turni, il prossimo giorno libero in comune e le ore libere: è tutto qui. Tocca Insieme.",wait:function(){return page()==="insieme"},guarda:1900},
     impegni:{sel:SW("impegni"),before:vai("miei","home"),tap:1,pad:6,title:"Gli impegni",text:"Hanno la loro Home, da mettere come vuoi, e il loro mese. Tocca Impegni.",wait:function(){return page()==="impegni"},guarda:1500},
     passi:{sel:"#ish .n-ps",before:apriImpegno,mentre:unoAllaVolta,place:"in",inb:14,pad:-6,r:24,title:"Un impegno in tre passi",text:function(){return "Che cos’è, quando, e cosa devi fare: una domanda alla volta."+(hasPt()?" In fondo scegli se "+ptn()+" può vederlo.":"")}},
-    add:{sel:DK("add"),before:vai("miei","home"),tap:1,title:"Aggiungi i tuoi turni",text:dove("Si parte da qui: tocca Aggiungi.","Si parte da qui: tocca il tasto arancione."),wait:function(){return !!q("#wcalbox")},after:520}
+    add:{sel:ADD,before:vai("miei","home"),tap:1,title:"Aggiungi i tuoi turni",text:dove("Si parte da qui: tocca il +.","Si parte da qui: tocca il tasto arancione."),wait:function(){return !!q("#wcalbox")},after:520}
   };
 
   /* la prova sulla schermata vera: quello che colori non si salva e alla fine sparisce */
@@ -413,20 +397,24 @@
   /* ---------- i percorsi ---------- */
   /* chi usava gia' l'app: solo le cose nuove. v e' la versione in cui e' uscito il passo: si vedono quelli dopo l'ultima volta */
   function novita(da){
+    /* chi aveva gia' la v91 vede l'elenco delle novita' e, se vuole, le prova: i passi sono gli stessi qui sotto */
+    if(da>=91&&window.Storie){closeAll();NUOVO=false;
+      window.Storie.novita({pc:LAT(),via:seen,prova:function(){run([S.piu,S.scorri,S.barra,
+        {card:1,final:1,ic:"ok",before:closeAll,title:"Tutto qui!",text:"Colori, turni e impegni sono quelli di prima. Questo giro lo ritrovi nel profilo, in «Novità dell’app».",btns:[{t:"Ho capito",main:1,next:1}]}],{onEnd:vai("arrivo")})}});return}
     var P=[
       {card:1,k:"Novità",sc:"nuova",title:"L’app ha un nuovo aspetto",text:"Turni e impegni sono dove li hai lasciati: cambia come li vedi. Facciamo un giro veloce.",
         btns:[{t:"Fammi vedere",main:1,next:1},{t:"Non ora",skip:1}],before:closeAll},
       V(91,cp(S.settimana,{tap:1,tapSel:"[data-ng]",at:function(e){return e.querySelectorAll("[data-ng]")[3]},text:S.settimana.text+" Toccane uno.",hint:"Tocca un giorno",guarda:1700})),
-      V(91,S.nota),V(91,S.lato),V(91,S.turni),V(91,S.home),V(91,S.riquadri),V(91,S.mese),V(91,S.trascina),V(91,S.riep),V(91,S.insieme),
+      V(91,S.nota),V(93,S.scorri),V(93,S.barra),V(93,S.piu),V(91,S.lato),V(91,S.turni),V(91,S.home),V(91,S.riquadri),V(91,S.mese),V(91,S.trascina),V(91,S.riep),V(91,S.insieme),
       /* chi era rimasto a una versione prima della 89 vede anche come si colorano i turni */
-      V(89,cp(S.add,{title:"Tocca Aggiungi",text:da>=85?"Da qui scegli i colori dei turni.":"Inserire i turni ora è molto più veloce."})),
+      V(89,cp(S.add,{title:"Aggiungi i turni",text:da>=85?"Da qui scegli i colori dei turni.":"Inserire i turni ora è molto più veloce."})),
       V(85,cp(B.giorni,{before:function(){prova("inizio");return 60}})),
       V(85,B.ripete),
       V(86,{sel:"#cpens .clu",before:function(){prova("inizio");return 60},pad:6,r:24,title:"Scegli dove lavori",text:"Tocca il luogo mentre colori: l’app lo ricorda per la prossima volta."}),
       V(89,cp(B.tuoi,{title:"Un colore per ogni turno",text:"Tocca «Modifica», poi il turno, e scegli il colore. Lo ritrovi in tutto il calendario."})),
       V(91,S.impegni),V(91,S.passi),
       V(91,{sel:".hav",before:function(){var w=chiudi();return Math.max(w,vai(window.Casa.k.P.tab)())},pad:6,title:"Il resto è nel profilo",text:"Dalla tua foto, con «Personalizza», scegli da quale schermata si apre l’app e se vuoi l’animazione all’inizio."}),
-      {card:1,final:1,ic:"party",before:closeAll,title:"Spero ti piaccia!",text:"Turni salvati, rotazione, colori e luoghi sono sempre in «Aggiungi», come prima. Queste novità le rivedi dal profilo.",btns:[{t:"Grazie!",main:1,next:1}]}
+      {card:1,final:1,ic:"party",before:closeAll,title:"Spero ti piaccia!",text:"Turni salvati, rotazione, colori e luoghi li cambi sempre da dove aggiungi i turni. Queste novità le rivedi dal profilo.",btns:[{t:"Grazie!",main:1,next:1}]}
     ].filter(function(s){return !s.v||s.v>da});
     /* niente da mostrare qui (per esempio una novita' solo per il computer): si segna come vista */
     if(!P.some(function(s){return !s.card&&(!s.when||s.when())})){seen();return}
@@ -435,20 +423,23 @@
 
   /* chi entra per la prima volta */
   function guida(){
+    /* prima le scene, poi si prova davvero. Sul computer si parte dalla scheda, perche' le scene fanno vedere il telefono */
+    if(window.Storie&&!LAT()){closeAll();window.Storie.guida({poi:function(){passi(true)},via:seen})}else passi(false)}
+  function passi(viste){
     var colora=false;NUOVO=true;
-    run([
+    run((viste?[]:[
       {card:1,sc:"nuova",title:"Ciao"+(nm()?" "+nm():"")+"!",text:"Vediamo l’essenziale in un paio di minuti. Quando un punto si illumina, toccalo.",
-        btns:[{t:"Iniziamo",main:1,next:1},{t:"Salta",skip:1}],before:closeAll},
+        btns:[{t:"Iniziamo",main:1,next:1},{t:"Salta",skip:1}],before:closeAll}]).concat([
       S.add,B.turno,B.giorni,B.ripete,B.tuoi,
-      S.settimana,S.lato,S.turni,
+      S.settimana,S.scorri,S.barra,S.lato,S.turni,
       cp(S.home,{tap:0,text:"Ogni riquadro ti dice una cosa: la settimana, le ore, le notti. Con «Personalizza» scegli quali vedere, dove e quanto grandi."}),
       S.mese,S.trascina,S.riep,S.insieme,S.impegni,S.passi,
       cp({sel:".hav",before:function(){var w=chiudi();return Math.max(w,vai(window.Casa.k.P.tab)())},pad:6,title:"Il resto è nel profilo",text:"Dalla tua foto trovi «Personalizza», le ore notturne, l’account e, quando vuoi, di nuovo questa guida."},
         hasPt()?{}:{title:"Vuoi collegare il partner?",text:"Vedrete i turni l’uno dell’altro. Puoi farlo quando vuoi: tocca la tua foto, poi «Account».",
           btns:[{t:"Collega ora",fn:function(){seen();location.href="account.html#guida"}},{t:"Avanti",main:1,next:1}]}),
-      {card:1,final:1,ic:"party",before:closeAll,title:"Tutto pronto!",text:"Per i dettagli sui turni c’è il «?» in alto, nella pagina Aggiungi.",
+      {card:1,final:1,ic:"party",before:closeAll,title:"Tutto pronto!",text:"Per i dettagli sui turni c’è il «?» in alto, nella pagina dove li colori.",
         btns:[{t:"Coloro i miei turni",main:1,fn:function(){colora=true},next:1},{t:"Dopo",next:1}]}
-    ],{onEnd:function(){if(!colora){vai("arrivo")();return}var w=vai("miei","home")();setTimeout(function(){tap(DK("add"))},w+60)}});
+    ]),{onEnd:function(){if(!colora){vai("arrivo")();return}var w=vai("miei","home")();setTimeout(function(){tap(ADD)},w+60)}});
   }
 
   /* dal "?" in alto: solo la schermata per colorare i turni */
@@ -494,7 +485,7 @@
     return;
   }
   function decide(){
-    if(!window.__fbUid||visto()>=VER||T||document.getElementById("co"))return;
+    if(!window.__fbUid||visto()>=VER||T||document.querySelector("#co,#sto,#nov"))return;
     var me=window.__fbMe||{},cr=me.creato,ms=cr?(cr.toMillis?cr.toMillis():cr.seconds?cr.seconds*1000:0):0;
     if(lsGet(kOld())||visto()||(ms&&ms<RELEASE))novita(visto());else guida();
   }
