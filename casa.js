@@ -194,7 +194,7 @@ window.Casa=(function(){
   /* il secondo selettore, dove due schermate sono due facce della stessa (Giorni e Ore libere): resta fermo anche lui */
   const SECONDO=":scope>.n-ins>.n-seg";
   let vecchia=null;
-  function foto(){if(M.RED.matches||document.hidden)return null;const p=pagina();if(!p||!p.getClientRects().length)return null;
+  function foto(){if(Casa.scorre||M.RED.matches||document.hidden)return null;const p=pagina();if(!p||!p.getClientRects().length)return null;
     if(vecchia){vecchia.remove();vecchia=null}
     const r=p.getBoundingClientRect(),c=p.cloneNode(true),A=$$("*",p),B=$$("*",c),h=$(".hday",p),s=$(".iswrow",p),sw=s&&$(".isw",s),pl=s&&$(".iswp",s),g=$(SECONDO,p),y=e=>e&&e.getClientRects().length?e.getBoundingClientRect().top:null;
     A.forEach((x,i)=>{if(x.tagName==="TEXTAREA")B[i].value=x.value;else if(x.classList.contains("lgrow")&&x.scrollLeft)B[i].__x=x.scrollLeft});

@@ -107,7 +107,7 @@
       this.bl=S.map(([id,z])=>{const b=V.get(id);V.delete(id);if(!b)return new Riq(this,id,z);if(b.z!==z&&b.d.z.includes(z)){b.z=z;b.riempi()}return b});
       V.forEach(b=>{if(subito||!M.visto(this.el)){M.vivi.delete(b);b.el.remove()}else b.svanisci()});this.disponi(subito)}
     get N(){return this.pc?4:2}
-    largo(){return this.el.clientWidth||$("main").clientWidth}
+    largo(){return this.el.clientWidth||$("main>.page:not([hidden])").clientWidth}
     alt(b){return this.pc?b.z==="l"?2*this.RH+16:this.RH:b.d.a?b.d.a(b.z):126}
     /* sul computer le righe si allargano per riempire lo schermo */
     righe(){if(!this.pc)return;const d=K.dito();if(d&&d.b)return;this.RH=152;const n=Math.max(1,Math.round((this.impagina(this.bl).H+16)/168));this.RH=lim(Math.floor((innerHeight-(mod?268:112)-(n-1)*16)/n),mod?126:152,236)}

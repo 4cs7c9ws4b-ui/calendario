@@ -113,6 +113,7 @@
 <script src="mese.js?v=89"></script>
 <script src="giorno.js?v=89"></script>
 <script src="insieme.js?v=89"></script>
+<script src="scorri.js?v=89"></script>
 
 <script>
 (function(){
@@ -194,7 +195,7 @@
   /* il saluto sta sempre su una riga e il nome si legge intero: prima si stringe un po', poi si accorcia */
   var hgC=null;
   function hgFit(w,nm){
-    var m=document.querySelector("main"),av=(m?m.clientWidth:360)-118,f1=fn1(nm),L=nm?[w+" "+nm,w+" "+f1,"Ciao "+f1]:[w],i,t=L[0],f=24;
+    var m=document.querySelector("main"),av=(m?m.clientWidth-2*parseFloat(getComputedStyle(m).paddingLeft):360)-118,f1=fn1(nm),L=nm?[w+" "+nm,w+" "+f1,"Ciao "+f1]:[w],i,t=L[0],f=24;
     if(!hgC)hgC=document.createElement("canvas").getContext("2d");hgC.font="700 24px "+getComputedStyle(document.body).fontFamily;
     for(i=0;i<L.length;i++){t=L[i];f=Math.min(24,Math.floor(av/(hgC.measureText(t).width/24*.99)*2)/2);if(f>=19)break}
     return {t:t,f:Math.max(18,f)}}
@@ -495,10 +496,12 @@
   function renderAll(){if(W&&!W.saved)setTimeout(fRefresh,0);SEEDED={};greet();
     wm=weeksOf(me);wo=weeksOf(other);
     swRender();
-    DIRTY={miei:1,insieme:1,impegni:1};paint();
+    DIRTY={arrivo:1,miei:1,insieme:1,impegni:1};paint();
     seedLater();
   }
   function paint(){if(DIRTY[tab]||/^(arrivo|impegni|liberi|riepilogo)$/.test(tab)){paintPage(tab);placeBarsNow(true)}prepSoon()}
+  /* disegna una schermata anche se non si vede */
+  function dipingi(t){FORCE=t;try{paintPage(t)}finally{FORCE=""}}
   function paintPage(t){DIRTY[t]=0;
     if(t==="arrivo")Casa.arrivo();else if(t==="riepilogo")Casa.riepilogo();
     else if(t==="miei"){renderLg();Casa.home("miei");renderNext();renderStats();renderWeek();Casa.mese("tu");Casa.giorno("tu")}
@@ -508,7 +511,7 @@
   var prT=0;
   function prepSoon(){clearTimeout(prT);prT=setTimeout(function run(){
     if(window.__touching||window.__scrub||document.getElementById("co")){prepSoon();return}
-    var f=function(){["miei","insieme"].forEach(function(t){if(!DIRTY[t]||t===tab||(t==="insieme"&&document.documentElement.classList.contains("solo")))return;FORCE=t;try{paintPage(t)}finally{FORCE=""}})};
+    var f=function(){["miei","insieme","arrivo","impegni"].forEach(function(t){if(!DIRTY[t]||t===tab||(t==="insieme"&&document.documentElement.classList.contains("solo")))return;dipingi(t)})};
     if(window.requestIdleCallback)requestIdleCallback(f,{timeout:2000});else f()},900)}
   /* misura in anticipo il pannello piu' alto del mese, cosi' la pagina non si muove cambiando giorno */
   var seedT=0;
@@ -1828,7 +1831,7 @@
   function impFormHtml(){var F=IF,ro=F.ro,dis=ro?" disabled":"";
     return '<header class="n-fh"><button type="button" class="n-rb1" data-ichiudi="1" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="ut">'+(F.id?(ro?(F.coppia?"Impegno di coppia":"Impegno di "+esc(fn1(hisName()))):"Modifica impegno"):"Nuovo impegno")+'</p></header><div class="n-ps">'+ifScelta()
       +ifPasso(1,'<div class="ifl"><div class="icbox"><div class="icstrip" id="icstrip"><i class="icglass" aria-hidden="true"></i>'+stripHtml()+'</div></div><div class="icsel" id="icsel">'+selPillHtml()+'</div><div class="iced" id="iced" hidden></div></div>'
-        +'<label class="ifl"><span>Come si chiama</span><input id="ift" type="text" maxlength="60" enterkeyhint="next" autocomplete="off" placeholder="Es. Cena fuori" value="'+esc(F.titolo)+'"'+dis+'></label><div class="n-su" id="ifsu">'+ifSugg()+'</div>')
+        +'<label class="ifl"><span>Come si chiama</span><input id="ift" type="text" maxlength="60" enterkeyhint="next" autocomplete="off" placeholder="Es. Cena fuori" value="'+esc(F.titolo)+'"'+dis+'></label><div class="n-sug" id="ifsu">'+ifSugg()+'</div>')
       +ifPasso(2,'<label class="ifl"><span>Giorno</span><input id="ifd" type="date" value="'+esc(F.data)+'"'+dis+'></label>'
         +'<div class="isw two tad" role="tablist" aria-label="Orario"><i class="iswp" aria-hidden="true"></i><button type="button" data-ad="0" aria-selected="'+!F.allday+'"'+dis+'>A un orario</button><button type="button" data-ad="1" aria-selected="'+F.allday+'"'+dis+'>Tutto il giorno</button></div>'
         +'<div class="wtime iwt"'+(F.allday?' hidden':'')+'><div class="wtc"><small>Inizio</small>'+wheelHtml("IS",F.start||"18:00")+'</div><div class="wtc"><small>Fine</small>'+wheelHtml("IE",F.end||"19:00")+'</div></div>'+ifRip()
@@ -2266,7 +2269,7 @@
     HOL:HOL,MESI:MESI,GIORNI:GIORNI,GB:GB,TIME:TIME,OFFN:OFFN,ICO:ICO,
     esc:esc,iso:iso,fromIso:fromIso,addDays:addDays,mins:mins,hhmm:hhmm,fmtH:fmtH,cap:cap,longDate:longDate,hours:hours,nightH:nightH,weekKey:weekKey,lunedi:lunedi,
     dk:dk,solo:SOLO,puoi:puoi,appenaPuoi:appenaPuoi,privOk:privOk,dbSave:dbSave,impScrivi:impScrivi,buzz:buzz,
-    offK:offK,hid:hid,pc:pc,tDi:tDi,tCol:tCol,myPl:myPl,cats:cats,catOf:catOf,catIc:catIc,impOn:impOn,impAll:impAll,impSett:impSett,impSenza:impSenza,repData:repData,fCol:fCol,fDove:fDove,wheelHtml:wheelHtml,wheelRead:wheelRead,fWheels:fWheels,freeBoth:freeBoth,evaluated:evaluated,fwins:fwins,
+    offK:offK,hid:hid,pc:pc,tDi:tDi,tCol:tCol,myPl:myPl,cats:cats,catOf:catOf,catIc:catIc,impOn:impOn,impAll:impAll,impSett:impSett,impSenza:impSenza,repData:repData,fCol:fCol,fDove:fDove,wheelHtml:wheelHtml,wheelRead:wheelRead,fWheels:fWheels,freeBoth:freeBoth,evaluated:evaluated,fwins:fwins,dipingi:dipingi,
     fn1:fn1,myName:myName,hisName:hisName,hiWord:hiWord,avHtml:avHtml,
     showTab:function(t){showTab(t)},swGo:function(t){swGo(t)},swPlace:swPlace,tvSet:function(v,a){tvSet(v,a);pillTo(dockSel,false);dockSync()},ivGo:ivGo,ivMette:function(v){impView=v;ivSync()},
     selectDay:selectDay,mese:function(y,m){cur={y:y,m:m}},giorno:function(k){var d=fromIso(k);selected=k;cur={y:d.getFullYear(),m:d.getMonth()}},impGiorno:function(k){var d=fromIso(k);impSel=k;impMon={y:d.getFullYear(),m:d.getMonth()}},

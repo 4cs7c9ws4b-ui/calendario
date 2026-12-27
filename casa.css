@@ -32,7 +32,7 @@
 
 /* scorrendo, il saluto se ne va e il selettore resta in alto: allora diventa di vetro */
 .page>.iswrow{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20}
-.page>.iswrow::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:calc(-70px - env(safe-area-inset-top,0px));bottom:-12px;background:linear-gradient(var(--bg) calc(100% - 26px),transparent);opacity:0;transition:opacity .25s;pointer-events:none}
+.page>.iswrow::before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--ml,0px));right:calc(-1*var(--mr,0px));top:calc(-70px - env(safe-area-inset-top,0px));bottom:-12px;background:linear-gradient(var(--bg) calc(100% - 26px),transparent);opacity:0;transition:opacity .25s;pointer-events:none}
 .page>.iswrow .isw{transition:background-color .3s,box-shadow .3s}
 body.n-su .page>.iswrow::before{opacity:1}
 body.n-su .page>.iswrow .isw{background:color-mix(in srgb,var(--card) 66%,transparent);box-shadow:var(--n-vetro);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8)}
@@ -623,6 +623,16 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 
 .n-pie{margin:12px 8px 0;font:500 14px/19px var(--font);color:var(--n-mut)}
 
+/* ---------- da una schermata all'altra col dito (scorri.js): di quella vera si sposta tutto tranne testata e selettore ---------- */
+@media (max-width:999px){
+  /* sul telefono il contenitore arriva ai bordi dello schermo: chi esce di lato non viene tagliato prima */
+  main{--ml:max(16px,env(safe-area-inset-left,0px));--mr:max(16px,env(safe-area-inset-right,0px));margin:0 calc(-1*var(--mr)) 0 calc(-1*var(--ml));padding-left:var(--ml);padding-right:var(--mr)}
+  .page>#lgbar .lgrow,#ncat .lgrow{margin:0 calc(-1*var(--mr)) 0 calc(-1*var(--ml));padding:0 var(--mr) 0 var(--ml);border-radius:0;scroll-padding:0 var(--mr) 0 var(--ml)}
+}
+.n-lato{position:fixed!important;margin:0;pointer-events:none;will-change:transform}
+.n-lato>.hday,.n-lato>.iswrow{visibility:hidden}
+.n-corre>:not(.hday):not(.iswrow){translate:var(--x,0) 0;will-change:translate}
+
 /* ---------- Insieme (insieme.js) ---------- */
 .n-ins{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
 button.n-hero{width:100%;text-align:left;transition:transform var(--t-scatto) var(--scatto)}
@@ -741,10 +751,10 @@ body.n-tra #dock,body.n-tra #idock,body.n-tra .dlens{opacity:0!important;pointer
 .n-pa .icbox,.n-pa .isw.two{background:var(--tile)}
 .n-pa .isw.two{width:100%;max-width:none;box-sizing:border-box}
 .n-pa .isw.two>button[aria-selected="true"]{color:var(--fg)}
-.n-su{display:flex;gap:7px;margin:0 -12px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
-.n-su::-webkit-scrollbar{display:none}
-.n-su:empty{display:none}
-.n-su .n-ch{flex:none}
+.n-sug{display:flex;gap:7px;margin:0 -12px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.n-sug::-webkit-scrollbar{display:none}
+.n-sug:empty{display:none}
+.n-sug .n-ch{flex:none}
 .n-pa .icf{margin:0 4px;font-size:14px}
 .n-pa .icf:empty{display:none}
 .n-ff{display:flex;flex:none;flex-direction:column;gap:8px}
