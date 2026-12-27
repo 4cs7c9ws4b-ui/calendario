@@ -629,21 +629,22 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .n-pie{margin:12px 8px 0;font:500 14px/19px var(--font);color:var(--n-mut)}
 
 /* ---------- l'apertura (apertura.js): se l'app non risponde entro due secondi e mezzo la scena se ne va da sola ---------- */
-#nape{position:fixed;inset:0;z-index:500;overflow:hidden;touch-action:none;animation:nape-via .3s 2.5s both}
+#nape{position:fixed;inset:0;z-index:500;overflow:hidden;touch-action:none;animation:nape-via .3s 3s both}
 @keyframes nape-via{to{opacity:0;visibility:hidden}}
-.n-cop{position:absolute;inset:0;background:radial-gradient(120% 70% at 16% 6%,var(--ac0),transparent 62%),linear-gradient(158deg,var(--ac1),var(--red) 46%,var(--ac3))}
-.n-cop p{position:absolute;left:0;right:0;top:calc(50% + 56px);margin:0;text-align:center;color:#fff;font:700 21px/28px var(--font);letter-spacing:-.02em;animation:nape-su .5s .22s cubic-bezier(.2,.8,.3,1) both}
-/* il calendario dell'icona, disegnato: 135 per 141 come nell'icona, qui largo 68 */
-.n-simb{position:absolute;left:calc(50% - 52px);top:calc(50% - 78px);width:104px;height:104px;pointer-events:none;will-change:transform}
-.n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:linear-gradient(158deg,var(--ac1),var(--red) 50%,var(--ac3))}
-.n-simb>b{position:absolute;left:18px;top:14px;width:68px;height:71px}
-.n-simb u{position:absolute;left:0;right:0;top:5.500px;bottom:0;border-radius:10.500px;background:linear-gradient(#FFE3C8 17px,#fff 17px);animation:nape-pop .46s cubic-bezier(.3,1.5,.5,1) both}
-.n-simb em{position:absolute;top:0;left:17.600px;width:5.500px;height:13px;border-radius:3px;background:#fff;animation:nape-giu .34s .12s cubic-bezier(.3,1.5,.5,1) both}
-.n-simb em+em{left:44.800px;animation-delay:.18s}
-.n-simb s{position:absolute;left:calc(8px + var(--c)*14.960px);top:calc(27px + var(--r)*13.750px);width:7.500px;height:7.500px;border-radius:50%;background:#FFC68F;animation:nape-pop .36s calc(.16s + (var(--c) + var(--r))*.036s) cubic-bezier(.3,1.5,.5,1) both}
-.n-simb .og{margin:-3.500px 0 0 -3.500px;width:14.500px;height:14.500px;background:#FF7A1A;animation-duration:.44s;animation-delay:.36s}
-@keyframes nape-pop{from{opacity:0;transform:scale(0)}}
-@keyframes nape-giu{from{opacity:0;transform:translateY(-20px)}}
+.n-cop{position:absolute;inset:0;background:radial-gradient(90% 60% at 14% 10%,#7DF0DF,transparent 72%),radial-gradient(90% 60% at 92% 94%,#2438D6,transparent 74%),linear-gradient(160deg,#19C6D8,#0A66E8)}
+.n-cop p{position:absolute;left:0;right:0;top:calc(50% + 66px);margin:0;text-align:center;color:#fff;font:700 21px/28px var(--font);letter-spacing:-.02em;animation:nape-su .5s .5s cubic-bezier(.2,.8,.3,1) both}
+/* il simbolo e' quello dell'icona: prima una linea fa il giro, poi si riempie di vetro, poi arrivano le lineette una alla volta */
+.n-simb{position:absolute;left:calc(50% - 104px);top:calc(50% - 148px);width:208px;height:208px;pointer-events:none;will-change:transform}
+.n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(90% 60% at 14% 10%,#7DF0DF,transparent 72%),radial-gradient(90% 60% at 92% 94%,#2438D6,transparent 74%),linear-gradient(160deg,#19C6D8,#0A66E8)}
+.n-simb>b,.n-simb :is(img,svg){position:absolute;inset:0;display:block;width:100%;height:100%}
+.n-simb img{animation:nape-vetro .7s .34s cubic-bezier(.2,.8,.3,1) both}
+.n-simb path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2}
+.n-simb .bo{stroke:#fff;stroke-width:7;animation:nape-tira .72s cubic-bezier(.45,.05,.2,1) both,nape-cede .4s .72s both}
+.n-simb .li{stroke-width:46;animation:nape-tira .42s calc(.42s + var(--d)*78ms) cubic-bezier(.3,.9,.3,1) both,nape-luce .1s calc(.42s + var(--d)*78ms) both}
+@keyframes nape-tira{from{stroke-dashoffset:.995}}
+@keyframes nape-luce{from{opacity:0}}
+@keyframes nape-cede{to{opacity:0}}
+@keyframes nape-vetro{from{opacity:0}}
 @keyframes nape-su{from{opacity:0;transform:translateY(12px)}}
 @media (min-width:1000px){.n-cop p{font-size:24px}}
 

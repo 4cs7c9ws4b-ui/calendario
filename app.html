@@ -18,9 +18,8 @@
 <script>/* l'apertura parte subito, mentre l'app si prepara; continua in apertura.js */
 (function(){try{
   if(sessionStorage.getItem("turni-apre")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours(),d="",i;if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
-  for(i=0;i<12;i++)d+='<s'+(i===6?' class="og"':'')+' style="--c:'+i%4+';--r:'+(i>>2)+'"></s>';
-  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><u></u><em></em><em></em>'+d+'</b></div></div>');
+  var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours();if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
+  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><img src="vetro.webp" alt=""><svg viewBox="0 0 1024 1024"><path class="bo" pathLength="1" d="M512 218L627 219L670 221L701 225L726 231L747 238L765 248L780 259L793 272L804 287L814 305L821 326L827 351L831 382L833 425L834 540L833 655L831 698L827 729L821 754L814 775L804 793L793 808L780 821L765 832L747 842L726 849L701 855L670 859L627 861L512 862L397 861L354 859L323 855L298 849L277 842L259 832L244 821L231 808L220 793L210 775L203 754L197 729L193 698L191 655L190 540L191 425L193 382L197 351L203 326L210 305L220 287L231 272L244 259L259 248L277 238L298 231L323 225L354 221L397 219Z"/><path class="li" pathLength="1" style="--d:0" d="M400 176V264"/><path class="li" pathLength="1" style="--d:1" d="M624 176V264"/><path class="li" pathLength="1" style="--d:2" d="M332 452H388"/><path class="li" pathLength="1" style="--d:3" d="M484 452H708"/><path class="li" pathLength="1" style="--d:4" d="M332 564H556"/><path class="li" pathLength="1" style="--d:5" d="M652 564H708"/><path class="li" pathLength="1" style="--d:6" d="M332 676H388"/></svg></b></div></div>');
   document.querySelector("#nape p").textContent=((h>=5&&h<13?"Buongiorno":h>=13&&h<18?"Buon pomeriggio":"Buonasera")+" "+String(c.nome||"").split(" ")[0]).trim()
 }catch(e){}})();</script>
 <div class="wrap">
