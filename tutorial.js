@@ -12,7 +12,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=94,RECENTI=93,RELEASE=Date.UTC(2026,11,27,21,0);
+  var VER=95,RECENTI=93,RELEASE=Date.UTC(2026,11,27,21,0);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -423,6 +423,7 @@ V(94,S.oggi),V(94,S.frecce),V(94,S.giorno),V(93,S.scorri),V(93,S.barra),V(93,S.p
       V(94,B.modifica),V(94,B.leve),
       V(91,S.impegni),V(91,S.passi),
       V(91,{sel:".hav",before:function(){var w=closeAll();return Math.max(w,vai(window.Casa.k.P.tab)())},pad:6,title:"Il resto è nel profilo",text:"Dalla tua foto, con «Personalizza», scegli il colore, da quale schermata si apre l’app e se vuoi l’animazione all’inizio."}),
+      {v:95,card:1,ic:"spark",before:closeAll,title:"Anche l’icona è nuova",text:"Se hai l’app sulla schermata Home, toglila e rimettila per vederla. Non perdi niente: turni e impegni restano nel tuo account.",btns:[{t:"Avanti",main:1,next:1}]},
       {card:1,final:1,ic:"party",before:closeAll,title:"Spero ti piaccia!",text:"Turni salvati, rotazione, colori e luoghi li cambi sempre da dove aggiungi i turni. Queste novità le rivedi dal profilo.",btns:[{t:"Grazie!",main:1,next:1}]}
     ].filter(function(s){return !s.v||s.v>da});
     /* niente da mostrare qui (per esempio una novita' solo per il computer): si segna come vista */

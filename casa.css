@@ -631,11 +631,11 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 /* ---------- l'apertura (apertura.js): se l'app non risponde entro due secondi e mezzo la scena se ne va da sola ---------- */
 #nape{position:fixed;inset:0;z-index:500;overflow:hidden;touch-action:none;animation:nape-via .3s 3s both}
 @keyframes nape-via{to{opacity:0;visibility:hidden}}
-.n-cop{position:absolute;inset:0;background:radial-gradient(90% 60% at 14% 10%,#7DF0DF,transparent 72%),radial-gradient(90% 60% at 92% 94%,#2438D6,transparent 74%),linear-gradient(160deg,#19C6D8,#0A66E8)}
+.n-cop{position:absolute;inset:0;background:radial-gradient(90% 60% at 20% 10%,#5A6476,transparent 74%),radial-gradient(80% 50% at 90% 94%,#2E3E66,transparent 74%),linear-gradient(160deg,#23262F,#0B0C10)}
 .n-cop p{position:absolute;left:0;right:0;top:calc(50% + 66px);margin:0;text-align:center;color:#fff;font:700 21px/28px var(--font);letter-spacing:-.02em;animation:nape-su .5s .5s cubic-bezier(.2,.8,.3,1) both}
 /* il simbolo e' quello dell'icona: prima una linea fa il giro, poi si riempie di vetro, poi arrivano le lineette una alla volta */
 .n-simb{position:absolute;left:calc(50% - 104px);top:calc(50% - 148px);width:208px;height:208px;pointer-events:none;will-change:transform}
-.n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(90% 60% at 14% 10%,#7DF0DF,transparent 72%),radial-gradient(90% 60% at 92% 94%,#2438D6,transparent 74%),linear-gradient(160deg,#19C6D8,#0A66E8)}
+.n-simb>i{position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(90% 60% at 20% 10%,#5A6476,transparent 74%),radial-gradient(80% 50% at 90% 94%,#2E3E66,transparent 74%),linear-gradient(160deg,#23262F,#0B0C10)}
 .n-simb>b,.n-simb :is(img,svg){position:absolute;inset:0;display:block;width:100%;height:100%}
 .n-simb img{animation:nape-vetro .7s .34s cubic-bezier(.2,.8,.3,1) both}
 .n-simb path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2}
