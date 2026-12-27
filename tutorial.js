@@ -12,7 +12,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=96,RECENTI=93,RELEASE=Date.UTC(2026,11,27,22,0);
+  var VER=97,RECENTI=93,RELEASE=Date.UTC(2026,11,27,22,30);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -81,7 +81,7 @@
     tip.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!T)return;
       if(b.classList.contains("co-skip")){skip();return}
       var k=Number(b.dataset.k),s=T.s,o=s&&s.btns&&s.btns[k];
-      if(!o){if(b.dataset.next)next();return}
+      if(!o){if(b.dataset.next&&T&&T.vista===T.tok)next();return}
       if(o.fn)o.fn();if(o.skip){skip();return}if(o.next)next()});
     luce.box=null;requestAnimationFrame(function(){if(co)co.classList.add("on")});
   }
@@ -146,7 +146,8 @@
 
   function show(s,el){
     var era=T.s&&tip.classList.contains("in")?tip.getBoundingClientRect():null;
-    T.s=s;T.el=el;T.last=T.tk=null;T.raggio=parseFloat(getComputedStyle(el).borderTopLeftRadius)||0;
+    /* un secondo tocco su Avanti, mentre arriva il passo dopo, non lo salta */
+    T.vista=T.tok;T.s=s;T.el=el;T.last=T.tk=null;T.raggio=parseFloat(getComputedStyle(el).borderTopLeftRadius)||0;
     co.classList.remove("scheda");co.classList.toggle("tap",!!s.tap);co.classList.toggle("free",!!s.free);co.classList.toggle("swipe",!!s.swipe);
     swp.style.setProperty("--sw",(s.lungo||56)+"px");parti();
     var c=count(),n=tip.querySelector(".co-n"),btn="";n.lastChild.textContent=" di "+c[1];
@@ -340,6 +341,7 @@
     giorno:{sel:'#nog [data-w="imp"]',when:function(){return !!q('#nog [data-w="imp"]')},before:oggiQui,pad:6,r:30,title:"Gli impegni del giorno",text:function(){return "Da qui ne aggiungi uno, già nel giorno giusto."+(impUno()?" Quando ne hai finito uno, tocca il cerchio.":"")}},
     tua:{sel:"[data-na=modo]",before:oggiQui,tap:1,pad:6,title:"In Oggi vedi quello che vuoi",text:"Turni, impegni, ore, notti, giorni liberi, note: scegli tu i riquadri. Tocca «Personalizza».",wait:function(){return window.Casa.inModifica()},after:900},
     colore:{sel:"#ish .n-tin",before:function(){var w=closeAll();setTimeout(function(){if(T)window.Casa.k.AZ.gusti()},w);return w+(RED?320:900)},tries:26,free:1,pad:10,r:26,title:"Il colore lo scegli tu",text:"L’arancione è quello di sempre. Se ne tocchi un altro cambia tutta l’app. Lo ritrovi nel profilo, in «Personalizza»."},
+    icona:{sel:"#ish .n-ico",before:function(){if(document.querySelector("#ish .n-ico"))return 0;var w=closeAll();setTimeout(function(){if(T)window.Casa.k.AZ.gusti()},w);return w+(RED?320:900)},tries:26,free:1,pad:12,r:26,title:"Anche l’icona la scegli tu",text:"Scura o arancione. Sulla schermata Home cambia quando togli l’app e la rimetti."},
     turni:{sel:SW("miei"),before:oggiQui,tap:1,pad:6,title:"Turni e impegni, separati",text:function(){return "Ognuno ha le sue pagine: da qui passi da uno all’altro"+(diLato()?", oppure scorri di lato i riquadri":"")+". Tocca Turni."},wait:function(){return page()==="miei"},guarda:1500},
     home:{sel:"[data-na=modo]",before:vai("miei","home"),tap:1,pad:6,title:"Questa è la tua Home",text:"Ogni riquadro ti dice una cosa: la settimana, le ore, le notti. Tocca «Personalizza» e la metti come vuoi.",wait:function(){return window.Casa.inModifica()},after:900},
     riquadri:{sel:"#nvas",free:1,pad:6,title:"Sposta, togli, aggiungi",text:"Trascina i riquadri dove vuoi, col meno li togli, dall’angolo cambi misura. Da qui ne aggiungi altri, con un tocco.",nt:"Fatto"},
@@ -406,14 +408,14 @@
   function novita(da){
     /* chi aveva gia' la v91 vede l'elenco delle novita' e, se vuole, le prova: i passi sono gli stessi qui sotto */
     if(da>=91&&window.Storie){closeAll();NUOVO=false;
-      window.Storie.novita({da:da,pc:LAT(),via:seen,prova:function(){run([S.oggi,S.frecce,S.giorno,V(93,S.scorri),V(93,S.piu),V(93,S.barra),S.tua,S.riquadri,S.colore,
+      window.Storie.novita({da:da,pc:LAT(),via:seen,prova:function(){run([S.oggi,S.frecce,S.giorno,V(93,S.scorri),V(93,S.piu),V(93,S.barra),S.tua,S.riquadri,S.colore,S.icona,
         cp(S.add,{title:"Due novità sui turni"}),B.tutta,B.modifica,B.leve,
         {card:1,final:1,ic:"ok",before:closeAll,title:"Tutto qui!",text:"I tuoi turni e i tuoi impegni non sono cambiati. Questo giro lo ritrovi nel profilo, in «Novità dell’app».",btns:[{t:"Ho capito",main:1,next:1}]}
         ].filter(function(s){return !s.v||s.v>da}),{onEnd:oggiQui})}});return}
     var P=[
       {card:1,k:"Novità",sc:"nuova",title:"L’app ha un nuovo aspetto",text:"Turni e impegni sono dove li hai lasciati: cambia come li vedi. Facciamo un giro veloce.",
         btns:[{t:"Fammi vedere",main:1,next:1},{t:"Non ora",skip:1}],before:closeAll},
-V(94,S.oggi),V(94,S.frecce),V(94,S.giorno),V(93,S.scorri),V(93,S.barra),V(93,S.piu),V(94,S.tua),V(94,S.riquadri),V(94,S.colore),V(91,S.turni),V(91,cp(S.home,{tap:0,text:"Funziona come Oggi: ogni riquadro ti dice una cosa, e con «Personalizza» la metti come vuoi."})),V(91,S.mese),V(91,S.trascina),V(91,S.riep),V(91,S.insieme),
+V(94,S.oggi),V(94,S.frecce),V(94,S.giorno),V(93,S.scorri),V(93,S.barra),V(93,S.piu),V(94,S.tua),V(94,S.riquadri),V(94,S.colore),V(97,S.icona),V(91,S.turni),V(91,cp(S.home,{tap:0,text:"Funziona come Oggi: ogni riquadro ti dice una cosa, e con «Personalizza» la metti come vuoi."})),V(91,S.mese),V(91,S.trascina),V(91,S.riep),V(91,S.insieme),
       /* chi era rimasto a una versione prima della 89 vede anche come si colorano i turni */
       V(94,cp(S.add,{title:"Aggiungi i turni",text:da>=85?"Da qui scegli i colori dei turni.":"Inserire i turni ora è molto più veloce."})),
       V(85,cp(B.giorni,{before:function(){prova("inizio");return 60}})),
@@ -423,7 +425,6 @@ V(94,S.oggi),V(94,S.frecce),V(94,S.giorno),V(93,S.scorri),V(93,S.barra),V(93,S.p
       V(94,B.modifica),V(94,B.leve),
       V(91,S.impegni),V(91,S.passi),
       V(91,{sel:".hav",before:function(){var w=closeAll();return Math.max(w,vai(window.Casa.k.P.tab)())},pad:6,title:"Il resto è nel profilo",text:"Dalla tua foto, con «Personalizza», scegli il colore, da quale schermata si apre l’app e se vuoi l’animazione all’inizio."}),
-      {v:95,card:1,ic:"spark",before:closeAll,title:"Anche l’icona è nuova",text:"Se hai l’app sulla schermata Home, toglila e rimettila per vederla. Non perdi niente: turni e impegni restano nel tuo account.",btns:[{t:"Avanti",main:1,next:1}]},
       {card:1,final:1,ic:"party",before:closeAll,title:"Spero ti piaccia!",text:"Turni salvati, rotazione, colori e luoghi li cambi sempre da dove aggiungi i turni. Queste novità le rivedi dal profilo.",btns:[{t:"Grazie!",main:1,next:1}]}
     ].filter(function(s){return !s.v||s.v>da});
     /* niente da mostrare qui (per esempio una novita' solo per il computer): si segna come vista */
@@ -441,7 +442,7 @@ V(94,S.oggi),V(94,S.frecce),V(94,S.giorno),V(93,S.scorri),V(93,S.barra),V(93,S.p
       {card:1,sc:"nuova",title:"Ciao"+(nm()?" "+nm():"")+"!",text:"Vediamo l’essenziale in un paio di minuti. Quando un punto si illumina, toccalo.",
         btns:[{t:"Iniziamo",main:1,next:1},{t:"Salta",skip:1}],before:closeAll}]).concat([
       S.add,B.turno,B.giorni,B.tutta,B.ripete,B.tuoi,
-      S.oggi,S.frecce,S.giorno,S.scorri,S.barra,cp(S.tua,{tap:0,text:"Turni, impegni, ore, notti, giorni liberi, note: con «Personalizza» scegli i riquadri, li sposti e li ingrandisci."}),S.colore,S.turni,
+      S.oggi,S.frecce,S.giorno,S.scorri,S.barra,cp(S.tua,{tap:0,text:"Turni, impegni, ore, notti, giorni liberi, note: con «Personalizza» scegli i riquadri, li sposti e li ingrandisci."}),S.colore,S.icona,S.turni,
       cp(S.home,{tap:0,text:"Ogni riquadro ti dice una cosa: la settimana, le ore, le notti. Con «Personalizza» scegli quali vedere, dove e quanto grandi."}),
       S.mese,S.trascina,S.riep,S.insieme,S.impegni,S.passi,
       cp({sel:".hav",before:function(){var w=closeAll();return Math.max(w,vai(window.Casa.k.P.tab)())},pad:6,title:"Il resto è nel profilo",text:"Dalla tua foto trovi «Personalizza», le ore notturne, l’account e, quando vuoi, di nuovo questa guida."},
