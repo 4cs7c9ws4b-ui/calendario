@@ -13,7 +13,7 @@
   /* quello che ora sta nel menu e nel titolo */
   html body #dock,html body.onimp #idock,html body .dlens,html body.onimp .dlens{display:none!important}
   html body .page>.hday,html body .page>.iswrow,#lgbar,#imppage #iact{display:none!important}
-  #week .head-row,#iweek .head-row,#iins .head-row,.fhead{display:none!important}
+  #week .head-row,#iweek .head-row,#iins .head-row{display:none!important}
 
   /* ---------- menu ---------- */
   .side{position:fixed;left:20px;top:20px;bottom:20px;z-index:25;display:flex!important;flex-direction:column;gap:16px;box-sizing:border-box;width:var(--sdw);padding:18px 14px 14px;border-radius:28px;background:var(--card);color:var(--fg);user-select:none;-webkit-user-select:none}
@@ -93,10 +93,10 @@
   [data-page="miei"][data-tv="week"] #stats .statmore .sh{display:inline}
 
   /* ---------- Insieme: a sinistra il giorno e il mese, a destra la settimana ---------- */
-  [data-page="insieme"]{grid-template-rows:auto 1fr}
-  [data-page="insieme"]>#dayBoth{grid-column:1;grid-row:1}
-  [data-page="insieme"]>.n-cal{grid-column:1;grid-row:2}
-  [data-page="insieme"]>#weekBoth{grid-column:2;grid-row:1/span 2}
+  [data-page="insieme"]{grid-template-rows:auto auto 1fr}
+  [data-page="insieme"]>#dayBoth{grid-column:1;grid-row:2}
+  [data-page="insieme"]>.n-cal{grid-column:1;grid-row:3}
+  [data-page="insieme"]>#weekBoth{grid-column:2;grid-row:2/span 2}
   /* Aggiungi resta una colonna centrata, come un modulo */
   [data-page="aggiungi"]{grid-template-columns:minmax(0,680px)!important;justify-content:center}
 
@@ -113,9 +113,9 @@
   #inxt .big b{font-weight:800;overflow-wrap:anywhere}
 
   /* ---------- resoconto e modulo ---------- */
-  .rep>*{max-width:760px}
-  .reptt{margin:10px auto 0}
-  .rs{transition:box-shadow .2s,transform .3s cubic-bezier(.22,1,.36,1),background-color .2s}
+  
+  
+  
   button,[role="button"],[data-dock],[data-iv]{cursor:pointer}
   .card{transition:box-shadow .25s}
 }
@@ -136,6 +136,6 @@
 
 
 
-  .rf:not(.on):hover{color:var(--fg)}
-  .rs:hover,.wnb:hover,.repnot button:hover{filter:brightness(.97)}
+  
+  .wnb:hover{filter:brightness(.97)}
 }

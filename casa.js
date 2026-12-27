@@ -179,7 +179,7 @@ window.Casa=(function(){
       $$(".n-pl,.n-ics i,.n-due i,.n-ev",x).forEach(y=>M.anima(y,[{opacity:0,scale:".4"},{opacity:1,scale:"1"}],"gioia",{delay:z+90}))});
     if(G.length)po($(".n-an",e),9,.8);const t=$(".n-mh h2",e);if(t)M.lettere(t,d+20,360)}
   function cascata(p,d0){if(!p||M.RED.matches||document.hidden)return;d0=d0||0;
-    M.ferma(p);const T=$$(GUSCI+","+RIGHE,p).filter(e=>!e.closest(".mv")&&inVista(e));if(!T.length)return;
+    M.ferma(p);const T=$$(GUSCI+","+RIGHE,p).filter(e=>!e.closest(".mv")&&e!==p.__fermo&&inVista(e));if(!T.length)return;
     const N=$$(NUMERI,p).filter(e=>!e.closest(".mv")&&inVista(e)).map(e=>[e,M.misN(e)]).filter(x=>x[1]&&/[1-9]/.test(x[1].t)),Q=new Map();let i=0;
     for(const e of T){const d=d0+Math.min(i,9)*44;
       if(e.matches(".lgbar")){$$(".lgc",e).slice(0,8).forEach((x,j)=>M.anima(x,[{opacity:0,translate:"18px 0"},{opacity:1,translate:"none"}],"morbida",{delay:d+20+j*40}));i++;continue}
@@ -191,15 +191,17 @@ window.Casa=(function(){
      Prima di cambiare si fa una foto della pagina: resta dov'era e sfuma, mentre quella nuova entra a cascata.
      La foto tiene classi e id, se no cambierebbe aspetto; sta in fondo a main, cosi' chi cerca un elemento trova sempre quello vero */
   const pagina=()=>$("main>.page:not([hidden]):not(.mv)");
+  /* il secondo selettore, dove due schermate sono due facce della stessa (Giorni e Ore libere): resta fermo anche lui */
+  const SECONDO=":scope>.n-ins>.n-seg";
   let vecchia=null;
   function foto(){if(M.RED.matches||document.hidden)return null;const p=pagina();if(!p||!p.getClientRects().length)return null;
     if(vecchia){vecchia.remove();vecchia=null}
-    const r=p.getBoundingClientRect(),c=p.cloneNode(true),A=$$("*",p),B=$$("*",c),h=$(".hday",p),s=$(".iswrow",p),sw=s&&$(".isw",s),pl=s&&$(".iswp",s),y=e=>e&&e.getClientRects().length?e.getBoundingClientRect().top:null;
+    const r=p.getBoundingClientRect(),c=p.cloneNode(true),A=$$("*",p),B=$$("*",c),h=$(".hday",p),s=$(".iswrow",p),sw=s&&$(".isw",s),pl=s&&$(".iswp",s),g=$(SECONDO,p),y=e=>e&&e.getClientRects().length?e.getBoundingClientRect().top:null;
     A.forEach((x,i)=>{if(x.tagName==="TEXTAREA")B[i].value=x.value;else if(x.classList.contains("lgrow")&&x.scrollLeft)B[i].__x=x.scrollLeft});
     /* chi si stava ancora muovendo resta com'e' in questo istante */
     const V=new Set(p.getAnimations?p.getAnimations({subtree:true}).map(a=>a.effect&&a.effect.target):[]);
     if(V.size)A.forEach((x,i)=>{if(!V.has(x))return;const q=getComputedStyle(x),z=B[i].style;z.opacity=q.opacity;z.transform=q.transform;if(q.translate)z.translate=q.translate;if(q.scale)z.scale=q.scale});
-    const o={c,r,hy:y(h),sy:y(s),pl:pl&&y(s)!==null?[pl.getBoundingClientRect().left-sw.getBoundingClientRect().left-sw.clientLeft,pl.offsetWidth]:null};
+    const o={c,r,hy:y(h),sy:y(s),g:g&&y(g)!==null?[y(g),$(".iswp",g).style.cssText]:null,pl:pl&&y(s)!==null?[pl.getBoundingClientRect().left-sw.getBoundingClientRect().left-sw.clientLeft,pl.offsetWidth]:null};
     $$(":scope>.hday,:scope>.iswrow",c).forEach(e=>{e.style.visibility="hidden"});return o}
   function entra(f){const p=pagina();if(!p)return;
     $$("textarea.n-nt",p).forEach(cresci);if(Casa.vista)Casa.vista(p);if(Casa.pannelloVista)Casa.pannelloVista();if(Casa.anelli)Casa.anelli(true);
@@ -212,7 +214,10 @@ window.Casa=(function(){
     [[".hday",f.hy],[".iswrow",f.sy]].forEach(([s,y0])=>{const e=$(":scope>"+s,p);if(!e||y0===null||!e.getClientRects().length)return;const dy=lim(y0-e.getBoundingClientRect().top,-96,96);
       if(Math.abs(dy)>1)M.anima(e,[{transform:`translateY(${dy}px)`},{transform:"none"}],"morbida")});
     if(f.pl)pillola(p,f.pl);
-    cascata(p,60)}
+    const g=f.g&&$(SECONDO,p),d=g&&f.g[0]-g.getBoundingClientRect().top;p.__fermo=g;
+    if(g){$(SECONDO,c).style.visibility="hidden";if(Math.abs(d)>1&&Math.abs(d)<200)M.anima(g,[{transform:`translateY(${d}px)`},{transform:"none"}],"morbida");
+      const i=$(".iswp",g);i.style.cssText=f.g[1]+";transition:none";i.offsetWidth;i.style.transition="";P.cpPlace(g,false)}
+    cascata(p,60);p.__fermo=null}
   /* la pillola del selettore parte da dov'era e scivola sulla voce nuova */
   function pillola(p,da0){const r=$(":scope>.iswrow",p),i=r&&$(".iswp",r);if(!i||!r.getClientRects().length)return;
     r.__va=1;i.style.transition="none";i.style.transform=`translateX(${da0[0].toFixed(1)}px)`;i.style.width=da0[1]+"px";i.offsetWidth;i.style.transition="";

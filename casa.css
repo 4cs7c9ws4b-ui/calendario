@@ -393,7 +393,7 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .n-nav>span{display:flex;gap:8px}
 .n-rb1{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);transition:transform var(--t-scatto) var(--scatto)}
 .n-rb1:active,.n-ogg:active,.n-pil:active{transform:scale(.92)}
-.n-rb1 svg{width:20px!important;height:20px!important;stroke-width:2.6!important}
+.n-rb1 svg{width:20px!important;height:20px!important;fill:none;stroke:currentColor;stroke-width:2.6!important;stroke-linecap:round;stroke-linejoin:round}
 .n-ogg{height:36px;padding:0 14px;border-radius:99px;background:var(--pl-bg);color:var(--red);font:700 14px/1 var(--font)}
 .n-ogg[hidden]{display:none}
 .n-rse{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -621,6 +621,35 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
   button.n-tt:hover{filter:brightness(.97)}
 }
 
+.n-pie{margin:12px 8px 0;font:500 14px/19px var(--font);color:var(--n-mut)}
+
+/* ---------- Insieme (insieme.js) ---------- */
+.n-ins{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+button.n-hero{width:100%;text-align:left;transition:transform var(--t-scatto) var(--scatto)}
+button.n-hero:active{transform:scale(.98)}
+button.n-hero>svg{width:20px;height:20px;flex:none;stroke-width:2.6;opacity:.85}
+#dayBoth{margin-bottom:14px}
+#dayBoth>.n-dy{margin:4px 4px 11px!important}
+.n-in2{display:grid;gap:8px}
+.n-in3{display:flex;flex-wrap:wrap;gap:7px;margin:0 2px 2px}
+.n-in3:empty{display:none}
+.n-pe{--c:var(--me);padding:11px 14px 13px;border-radius:18px;background:var(--tile)}
+.n-pe.pt{--c:var(--pt)}
+.n-pe p{display:flex;align-items:center;gap:8px;min-width:0;font:600 15px/22px var(--font)}
+.n-pe p>b{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:16px;letter-spacing:-.015em;white-space:nowrap}
+.n-pe p>span:last-child{margin-left:auto;color:var(--n-mut);white-space:nowrap}
+.n-pe .n-tag{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n-pl5{position:relative;height:10px;margin-top:8px;border-radius:99px;background:var(--card);overflow:hidden}
+.n-pl5 i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--c)}
+#freepage>.n-nav{margin-bottom:10px}
+#freepage .n-ghd{margin-bottom:8px}
+#freepage .n-num{font:inherit}
+@media (min-width:1000px){
+  [data-page="insieme"]>.n-ins,#freepage>.n-ins{grid-column:1/-1;margin:0}
+  [data-page="insieme"]>#dayBoth{margin:0}
+  #freepage>.n-nav{display:none}
+}
+
 /* ---------- in mano: quello che trascini, dove lo lasci, e l'avviso con Annulla (giorno.js) ---------- */
 .n-gh{left:0;top:0;z-index:75;display:flex;align-items:center;gap:11px;box-sizing:border-box;height:62px;max-width:min(270px,72vw);padding:0 18px 0 11px;border-radius:24px;pointer-events:none;transition:none!important;will-change:transform}
 .n-gh>div{min-width:0}
@@ -687,6 +716,51 @@ body.n-tra #dock,body.n-tra #idock,body.n-tra .dlens{opacity:0!important;pointer
 .n-lks{display:flex;justify-content:center;gap:4px 22px;margin:-4px 0 -10px}
 .n-lks button,.n-lk{height:44px;margin:0;padding:0 8px;border:0;background:none;color:var(--n-ort);font:600 15px/1 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .n-lks .via{color:var(--mal)}
+
+/* ---------- l'impegno a tre passi (il modulo e' in app.html) ---------- */
+.ish.iform{gap:12px;height:calc(100vh - 90px);height:calc(100dvh - env(safe-area-inset-top,0px) - 14px);max-height:none;box-sizing:border-box;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));overflow:hidden}
+.n-fh{position:relative;display:flex;flex:none;align-items:center;justify-content:center;min-height:44px}
+.n-fh .n-rb1{position:absolute;left:2px;top:0}
+.n-fh .ut{font:700 20px/26px var(--font);letter-spacing:-.025em}
+.n-fh svg{fill:none;stroke:currentColor;stroke-linecap:round}
+.n-ps{display:flex;flex:1;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -14px;padding:0 14px 6px;scrollbar-width:none}
+.n-ps::-webkit-scrollbar{display:none}
+.n-ps>*{flex:none}
+.n-pa{padding:0}
+.n-ph{display:flex;align-items:center;gap:11px;width:100%;min-height:60px;margin:0;padding:0 16px 0 14px;border:0;background:none;color:var(--fg);font:700 17px/22px var(--font);letter-spacing:-.02em;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.n-ph b{flex:none}
+.n-ph .n-gi{display:flex;flex:0 1 auto;align-items:center;gap:8px;min-width:0;font-size:15px;opacity:0;translate:0 5px;transition:opacity .2s,translate var(--t-morbida) var(--morbida)}
+.n-ph .n-gi.on{opacity:1;translate:none}
+.n-ph .n-gi i{flex:none;width:10px;height:10px;border-radius:50%}
+.n-ph .n-gi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n-pa .n-ap>div{display:flex;flex-direction:column;gap:12px;padding:0 12px}
+.n-pa .n-ap>div::after{content:"";height:2px}
+.iform .ifl>span{padding:0 4px;font:600 13.5px/17px var(--font);letter-spacing:0;text-transform:none;color:var(--n-mut)}
+.n-pa .ifl input{height:52px;border-radius:17px;background:var(--tile);font-size:16.5px}
+.n-pa .ifl .n-nt{min-height:112px;margin:0}
+.n-pa .icbox,.n-pa .isw.two{background:var(--tile)}
+.n-pa .isw.two{width:100%;max-width:none;box-sizing:border-box}
+.n-pa .isw.two>button[aria-selected="true"]{color:var(--fg)}
+.n-su{display:flex;gap:7px;margin:0 -12px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.n-su::-webkit-scrollbar{display:none}
+.n-su:empty{display:none}
+.n-su .n-ch{flex:none}
+.n-pa .icf{margin:0 4px;font-size:14px}
+.n-pa .icf:empty{display:none}
+.n-ff{display:flex;flex:none;flex-direction:column;gap:8px}
+.n-ff .umsg:empty{display:none}
+.n-ff .umsg{color:var(--n-ort);font-weight:600}
+.n-ff .ifbtns{gap:10px;margin:0}
+.n-ff .n-cta{flex:1;width:auto}
+.n-ff .n-cta[hidden]{display:none}
+.n-ff .n-cta.no{flex:0 1 34%}
+.n-ff .idel{height:54px;padding:0 24px;font-size:16px;color:var(--mal)}
+@media (min-width:1000px){
+  html:not(.n-pan) .ish.iform{height:min(800px,100vh - 48px)}
+  .n-pa .n-ap>div{padding:0 10px}
+}
+
+#wnota .n-nt{min-height:74px;margin:0;background:var(--card)}
 
 /* ---------- computer: il pannello per aggiungere, e il menu che si stringe. --pn va da 0 a 1 (giorno.js) ---------- */
 @media (min-width:1000px){

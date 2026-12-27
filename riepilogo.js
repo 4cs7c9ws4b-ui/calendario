@@ -49,7 +49,7 @@
     return `<div class="n-gca"><div><div class="n-tot"><span class="n-num">${num(n)}</span><small>${u}</small></div><p>${s}</p></div>${f==="not"&&P.puoi()?'<button type="button" class="n-pil" data-notte="1">Cambia orario</button>':""}</div>`}
   /* tutti i giorni si leggono a settimane, ognuna con le sue ore; i filtri fanno una lista sola */
   function lista(){const L=mese().L.filter(passa[RI.f]);if(!L.length)return '<div class="n-bx n-vuo">Nessun giorno da mostrare</div>';
-    if(RI.f!=="tutti"&&RI.f!=="lav")return `<div class="n-gse una" style="--r:${Math.ceil(L.length/2)}">${L.map(riga).join("")}</div>`;
+    if(RI.f!=="tutti"&&RI.f!=="lav")return `<div class="n-gse una" style="--r:${Math.ceil(L.length/2)}">${L.map(riga).join("")}</div>${RI.f==="not"?'<p class="n-pie">Se fai una pausa, si toglie prima dalle ore di giorno.</p>':""}`;
     const W={};L.forEach(r=>{const w=P.weekKey(r.k);(W[w]=W[w]||[]).push(r)});
     return `<div class="n-gsw">${Object.values(W).map(w=>{const a=w[0].d.getDate(),b=w[w.length-1].d.getDate(),V=w.filter(r=>r.t==="lav"&&!r.off);
       return `<section class="n-gse"><header class="n-ghd"><b>${a===b?"":a+" – "}${b} ${P.MESI[w[0].d.getMonth()]}</b><span>${V.length?plu(V.length,"turno","turni")+", ":""}<b>${num(V.reduce((x,r)=>x+r.h,0))} h</b></span></header>${w.map(riga).join("")}</section>`}).join("")}</div>`}
@@ -101,7 +101,8 @@
   Casa.riepApri=f=>{RI.v=f?"gg":"tot";if(f)RI.f=f;const b=box();if(b.firstChild){b.replaceChildren();b.__h=""}P.showTab("riepilogo")};
 
   Object.assign(AZ,{
-    gg:b=>{RI.f=b.dataset.f;vista("gg")},
+    /* dal Riepilogo cambia vista, dalle altre schermate ci porta */
+    gg:b=>{if(P.tab!=="riepilogo"){Casa.riepApri(b.dataset.f);return}RI.f=b.dataset.f;vista("gg")},
     dett:b=>{const d=b.nextElementSibling,v=!d.classList.contains("ap");d.classList.toggle("ap",v);b.setAttribute("aria-expanded",String(v));$$("button",d).forEach((x,i)=>{x.tabIndex=v?0:-1;if(v)M.anima(x,[{opacity:0,scale:".6"},{opacity:1,scale:"1"}],"gioia",{delay:40+Math.min(i,12)*22})});M.vibra(4)},
     algiorno:b=>K.alGiorno(b.dataset.k),
     filtro:b=>filtra(b.dataset.f),
