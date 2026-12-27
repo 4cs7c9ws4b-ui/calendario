@@ -1,19 +1,18 @@
 /* versione per il computer, da 1000px in su: menu a sinistra, titolo grande, schede su due colonne.
    Sotto i 1000px il menu e il titolo non esistono e l'app resta quella del telefono */
-.side,.phd,#inxt,.ist{display:none!important}
+.side,.phd,#inxt,[data-view="agenda"]>.ist{display:none!important}
 @media (min-width:1000px){
-  html{--sdw:256px}
+  html{--pn:0;--sdw:calc(256px - 180px*var(--pn))}
   body{padding-bottom:24px}
   .wrap{max-width:none!important;margin:0!important;padding-left:calc(var(--sdw) + 48px)!important;padding-right:28px!important}
   main{max-width:1320px;margin:0 auto;padding-top:0!important;gap:0!important}
-  main>.status:not(:empty){margin:16px 0 0}
   .page{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-items:start}
   .page>*{grid-column:1/-1;min-width:0}
   .page>.card{align-self:start}
   /* quello che ora sta nel menu e nel titolo */
   html body #dock,html body.onimp #idock,html body .dlens,html body.onimp .dlens{display:none!important}
   html body .page>.hday,html body .page>.iswrow,#lgbar,#imppage #iact{display:none!important}
-  #week .head-row,#iweek .head-row,#imese .head-row,#iins .head-row,[data-page="miei"] .cal-nav,.fhead{display:none!important}
+  #week .head-row,#iweek .head-row,#iins .head-row{display:none!important}
 
   /* ---------- menu ---------- */
   .side{position:fixed;left:20px;top:20px;bottom:20px;z-index:25;display:flex!important;flex-direction:column;gap:16px;box-sizing:border-box;width:var(--sdw);padding:18px 14px 14px;border-radius:28px;background:var(--card);color:var(--fg);user-select:none;-webkit-user-select:none}
@@ -73,10 +72,7 @@
   [data-page="miei"][data-tv="week"]>#week{grid-column:1;grid-row:1/span 2}
   [data-page="miei"][data-tv="week"]>#next{grid-column:2;grid-row:1}
   [data-page="miei"][data-tv="week"]>#stats{display:block!important;grid-column:2;grid-row:2}
-  /* Mese: il riepilogo in alto, poi il calendario con il giorno scelto a destra */
-  [data-page="miei"][data-tv="month"]>#stats{grid-column:1/-1;grid-row:1}
-  [data-page="miei"][data-tv="month"]>section[aria-label="Calendario"]{grid-column:1;grid-row:2}
-  [data-page="miei"][data-tv="month"]>#tday{grid-column:2;grid-row:2}
+  /* Mese: solo il calendario grande (casa.css); i totali stanno nel titolo */
   #next.card.next,#inxt.card.next{padding:18px 20px!important;box-shadow:0 6px 12px -8px rgba(255,141,40,.6)!important}
   #next.card.next .when,#inxt .when{font-size:14px;font-weight:600;line-height:18px}
   #next.card.next .big,#inxt .big{margin:6px 0 10px!important;font-size:24px;line-height:28px;letter-spacing:-.02em}
@@ -90,46 +86,35 @@
   /* riepilogo: gli stessi riquadri per i turni e per gli impegni */
   #stats .tiles,.itls{gap:12px}
   #stats .tile,.itl{padding:14px 10px 13px}
-  #stats .tile .who,.itl .who{font-size:12.5px}
-  #stats .tile .num,.itl .num{font-size:24px}
+  #stats .tile .num,.itl .num{font-size:24px;line-height:28px}
   [data-page="miei"][data-tv="week"] #stats .tiles,[data-view="agenda"] .itls{grid-template-columns:repeat(2,minmax(0,1fr))}
   [data-page="miei"][data-tv="week"] #stats .statmore .lg{display:none}
   [data-page="miei"][data-tv="week"] #stats .statmore .sh{display:inline}
 
   /* ---------- Insieme: a sinistra il giorno e il mese, a destra la settimana ---------- */
-  [data-page="insieme"]{grid-template-rows:auto 1fr}
-  [data-page="insieme"]>#dayBoth{grid-column:1;grid-row:1}
-  [data-page="insieme"]>section[aria-label="Calendario insieme"]{grid-column:1;grid-row:2}
-  [data-page="insieme"]>#weekBoth{grid-column:2;grid-row:1/span 2}
+  [data-page="insieme"]{grid-template-rows:auto auto 1fr}
+  [data-page="insieme"]>#dayBoth{grid-column:1;grid-row:2}
+  [data-page="insieme"]>.n-cal{grid-column:1;grid-row:3}
+  [data-page="insieme"]>#weekBoth{grid-column:2;grid-row:2/span 2}
   /* Aggiungi resta una colonna centrata, come un modulo */
   [data-page="aggiungi"]{grid-template-columns:minmax(0,680px)!important;justify-content:center}
 
   /* ---------- Impegni: la stessa cosa ---------- */
   #imppage{grid-template-columns:minmax(0,1fr)!important}
-  #imppage .iview[data-view="agenda"]:not([hidden]),#imppage .iview[data-view="mese"]:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:18px;align-items:start}
+  #imppage .iview[data-view="agenda"]:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:18px;align-items:start}
   #imppage .iview>*{min-width:0}
   #imppage .iview:not([hidden]){gap:18px}
   #imppage #iweek{grid-column:1;grid-row:1/span 2}
   #imppage #inxt{display:block!important;grid-column:2;grid-row:1}
-  #imppage .ist{display:block!important}
   #imppage [data-view="agenda"]>.ist{grid-column:2;grid-row:2}
-  #imppage [data-view="mese"]>.ist{grid-column:1/-1;grid-row:1}
-  #imppage #imese{grid-column:1;grid-row:2}
-  #imppage #imday{grid-column:2;grid-row:2}
-  .ist .sthd{margin:0 0 10px}
-  .ist .sthd h2,#tday .head-row h2{display:inline-flex;align-items:center;height:28px;margin:0;padding:0 12px;border-radius:999px;font:800 14px/1 var(--font);letter-spacing:.01em;white-space:nowrap;color:var(--tp-fg);background:var(--tp-bg);box-shadow:var(--tp-sh)}
-  .itls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-  .itl{min-width:0;border-radius:14px;background:var(--tile);text-align:center}
-  .itl .who{margin:0;font-weight:600;line-height:1.2;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .itl .num{margin:5px 0 0;font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
   #inxt .nft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
   #inxt.card.next .nft>span{margin:0!important;padding:0;border:0;font-size:inherit;font-weight:500;opacity:1}
   #inxt .big b{font-weight:800;overflow-wrap:anywhere}
 
   /* ---------- resoconto e modulo ---------- */
-  .rep>*{max-width:760px}
-  .reptt{margin:10px auto 0}
-  .rs{transition:box-shadow .2s,transform .3s cubic-bezier(.22,1,.36,1),background-color .2s}
+  
+  
+  
   button,[role="button"],[data-dock],[data-iv]{cursor:pointer}
   .card{transition:box-shadow .25s}
 }
@@ -150,6 +135,6 @@
 
 
 
-  .rf:not(.on):hover{color:var(--fg)}
-  .rs:hover,.wnb:hover,.repnot button:hover{filter:brightness(.97)}
+  
+  .wnb:hover{filter:brightness(.97)}
 }
