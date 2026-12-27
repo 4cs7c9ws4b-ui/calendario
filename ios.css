@@ -170,3 +170,18 @@ html.ios #narr .n-cap b{font-weight:600;letter-spacing:-.02em}html.ios #narr .n-
 .fvz{display:flex;align-items:center;padding-right:14px;border-radius:18px;background:var(--card)}.fvz .fvr{flex:1;min-width:0;background:none}.fvz .fvr>*{transition:opacity .25s}.fvz.no .fvr>*{opacity:.45}
 .n-wh>.n-fre{flex:none;overflow:visible}
 .n-nas:has(.n-wr7){flex:1;min-height:0;margin-top:4px}.n-nas>div:has(>.n-wr7){display:flex;flex-direction:column}
+
+/* ===== i giorni da colorare: dentro ogni riquadro l'ora di inizio e di fine ===== */
+#wcalbox .wd{height:64px}
+#wcalbox .wd.ore b{bottom:7px;display:grid;gap:1px;font:700 12px/13px var(--font);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#wcalbox .wd u{text-decoration:none}
+#wcalbox .wd.has.ore b{opacity:1;transform:none;color:color-mix(in srgb,var(--sc) 62%,var(--fg))}
+#wcalbox .wd.has.ore::after{display:none}
+#wcalbox .wd.ore i,#wcalbox .wd:is(.fv,.pv,.via) i{transform:translateY(-18px) scale(.82)}
+#wcalbox .wd:is(.fv,.pv,.via):not(.ore) b{bottom:14px}
+#wcalbox .wd.pv.ore b{opacity:.62}
+#wcalbox .wd.today.ore i::before{width:25px;height:25px}
+@media (max-width:999px) and (max-height:740px){#wcalbox .wd{height:58px}#wcalbox .wd.ore b{bottom:5px}#wcalbox .wd.ore i,#wcalbox .wd:is(.fv,.pv,.via) i{transform:translateY(-16px) scale(.76)}}
+@media (max-width:374px){#wcalbox .wd.ore b{font-size:10.5px;letter-spacing:-.05em}}
+@media (min-width:1000px){#wcalbox .wd{height:68px}#wcalbox .wd.ore b{font-size:13px;line-height:14px}}
+#wcalbox .wd.lu1::after{right:4px;top:5px;width:6px;height:6px}

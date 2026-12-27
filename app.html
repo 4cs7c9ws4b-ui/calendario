@@ -976,7 +976,8 @@
     /* il tasto che ha cambiato colore riparte da quello di prima e ci arriva sfumando */
     b.querySelectorAll("[data-pn]").forEach(function(t){var v=C[t.dataset.pn],n=t.style.getPropertyValue("--fc");if(v&&v!==n){N.push([t,n]);t.style.setProperty("--fc",v)}});
     b.querySelector(".pns").scrollLeft=x;cRing(true);if(N.length){N.forEach(function(q){q[0].style.setProperty("--fc",q[1])});cRing(false)}}
-  /* un giorno: numero, sigla del turno e, se e' gia' salvato, il puntino */
+  /* un giorno: il numero e, sotto, l'ora di inizio e di fine; per libero, ferie e malattia la sigla o, se e' gia' salvato, il puntino */
+  function cOre(s,e){return s&&e?"<u>"+s.replace(/^0/,"")+"</u><u>"+e.replace(/^0/,"")+"</u>":""}
   function cCell(d){var k=iso(d);return '<button type="button" class="wd'+(HOL[k]?" fest":d.getDay()===0?" dom":"")+(k===iso(today)?" today":"")+'" data-wd="'+k+'"><i>'+d.getDate()+'</i><b></b></button>'}
   function cInner(){var f=new Date(W.vy,W.vm,1),i,h,n=new Date(W.vy,W.vm+1,0).getDate();
     function ar(n,l,p){return '<button type="button" class="wnb" data-wgo="'+n+'" aria-label="'+l+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg></button>'}
@@ -988,13 +989,13 @@
   function cSalvo(k){var o=offMe[k];return me[k]?tCol(me[k]):o?{libero:"var(--mint)",ferie:"var(--fer)",malattia:"var(--mal)"}[offK(o)]:""}
   /* colora le caselle secondo la bozza; le lettere chiare sono i giorni che lo schema aggiunge */
   function cPaintAll(g,onda){if(!g)return;var L=fLets(),P=W.pl,n=0,piu=myPl().length>1;[].forEach.call(g.querySelectorAll(".wd"),function(b){
-      var k=b.dataset.wd,id=W.fav[k],pv=!id&&P?P.next[k]:"",f=(id||pv)&&fGet(id||pv),s=cSalvo(k),c=b.classList,via=id==="togli",x=b.lastChild,t=f?L(f):"",lu=piu&&f&&!f.off&&!via?PL[f.l]:null;
+      var k=b.dataset.wd,id=W.fav[k],pv=!id&&P?P.next[k]:"",f=(id||pv)&&fGet(id||pv),s=cSalvo(k),c=b.classList,via=id==="togli",x=b.lastChild,o=via?"":f?f.off?"":cOre(f.s,f.e):me[k]?cOre(me[k].start,me[k].end):"",t=o||(f?L(f):""),lu=piu&&f&&!f.off&&!via?PL[f.l]:null;
       if(onda&&pv&&!c.contains("pv"))b.style.setProperty("--i",Math.min(n++,30));else if(!pv)b.style.removeProperty("--i");
       c.toggle("fv",!!id&&!via);c.toggle("pv",!!pv);c.toggle("via",via);c.toggle("has",!!s&&!id&&!pv);c.toggle("tu",!!f&&!f.off&&!via);
       if(f)b.style.setProperty("--fc",fCol(f));if(s)b.style.setProperty("--sc",s);else b.style.removeProperty("--sc");
       /* con piu' luoghi, il pallino nell'angolo dice dove */
       c.toggle("lu1",!!lu);if(lu)b.style.setProperty("--lc",lu.c);
-      if(t&&x.textContent!==t)x.textContent=t;
+      if(f||s)c.toggle("ore",!!o);if(t&&x.__t!==t){x.__t=t;x.innerHTML=t}
       b.setAttribute("aria-pressed",String(!!id));b.setAttribute("aria-label",cap(longDate(fromIso(k)))+(via?", da togliere":f?", "+f.nome+(lu?" a "+lu.n:"")+(pv?" se continua":""):s?", "+(me[k]?"turno "+me[k].start+" "+me[k].end:OFFN[offK(offMe[k])]):""))})}
   function cStep(n,t,b){return '<div class="cst"><i>'+n+'</i><b>'+t+'</b>'+b+'</div>'}
   function cHtml(){return cStep(1,"Scegli un turno",'<button type="button" data-fved="1">Modifica</button>')+'<div id="cpens"></div>'
