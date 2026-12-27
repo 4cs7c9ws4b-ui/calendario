@@ -11,7 +11,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=91,RECENTI=89,RELEASE=Date.UTC(2026,11,27,10,0);
+  var VER=91,RECENTI=89,RELEASE=Date.UTC(2026,11,27,9,30);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);

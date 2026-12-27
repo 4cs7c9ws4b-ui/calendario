@@ -1585,8 +1585,10 @@
   function setStatus(t){statoDice($("#status"),t)}
   var DAYID=/^\d{4}-\d{2}-\d{2}$/;
   /* i giorni: turni, giorni senza lavoro, e quelli scritti da una rotazione o da una ripetizione */
+  /* gli orari scritti nel database si usano solo se sono orari: anche quelli del partner finiscono in pagina */
+  function orari(x){return [x.start,x.end].some(function(t){return t!=null&&!/^[\d:]{0,5}$/.test(t)})?Object.assign({},x,{start:"",end:""}):x}
   function toGiorni(M){var g={me:{},off:{},rot:{},rip:{}};Object.keys(M).forEach(function(k){if(!DAYID.test(k))return;var x=M[k];
-    if(x.libero)g.off[k]=x.tipo==="ferie"||x.tipo==="malattia"?x.tipo:true;else g.me[k]=x;
+    if(x.libero)g.off[k]=x.tipo==="ferie"||x.tipo==="malattia"?x.tipo:true;else g.me[k]=orari(x);
     if(x.rot)g.rot[k]=1;if(typeof x.rip==="string")g.rip[k]=x.rip});return g}
   function toFoto(M){var x=M.profilo;return x&&typeof x.foto==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(x.foto)?x.foto:""}
   /* giorni senza lavoro: libero (verde), ferie (azzurro), malattia (rosso) */
@@ -1645,7 +1647,7 @@
   function icSvg(k){return '<svg viewBox="0 0 24 24">'+ICO[k]+'</svg>'}
   var CATDEF=[{id:"palestra",nome:"Palestra",col:"#34C759"},{id:"famiglia",nome:"Famiglia",col:"#AF52DE"},{id:"coppia",nome:"Coppia",col:"#FF2D55"},{id:"amici",nome:"Amici",col:"#FF9F0A"},{id:"salute",nome:"Salute",col:"#007AFF"},{id:"altro",nome:"Altro",col:"#8E8E93"}];
   var IMPID=/^imp_[a-z0-9]{4,24}$/;
-  function toImp(M){var m={};Object.keys(M).forEach(function(k){var x=M[k];if(IMPID.test(k)&&DAYID.test(x.data||"")&&typeof x.titolo==="string")m[k]=x});return m}
+  function toImp(M){var m={};Object.keys(M).forEach(function(k){var x=M[k];if(IMPID.test(k)&&DAYID.test(x.data||"")&&typeof x.titolo==="string")m[k]=orari(x)});return m}
   /* gli impegni «Solo io» stanno in una raccolta a parte ("privati") che le regole di Firebase fanno leggere solo a te.
      PRIV: true se le regole la permettono, false se non ci sono ancora (allora restano insieme agli altri, come prima), null se non si sa */
   var impPub={},impPriv={},PRIV=null,privBusy=false;
