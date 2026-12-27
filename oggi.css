@@ -4,13 +4,12 @@
 /* ============ le schermate: il nome grande e' anche il modo di cambiarla ============ */
 html.ios.ios .page>.hday.hhome{position:absolute!important;z-index:21;top:0;right:var(--ml,16px);left:auto;width:auto!important;padding:0!important;margin:0!important;min-height:0;height:56px}
 html.ios .hday.hhome .hcol{display:none}
-html.ios.ios .hday.hhome .hav{position:absolute;top:10px;right:0;width:38px!important;height:38px!important}
-html.ios.ios .thm{top:7px;right:calc(var(--ml,16px) + 44px)}
+html.ios.ios .hday.hhome .hav{position:absolute;top:16px;right:0;width:40px!important;height:40px!important}
+/* foto, tema e i tre nomi hanno lo stesso centro: 36px dall'alto */
+html.ios.ios .thm{top:16px;width:40px;height:40px;right:calc(var(--ml,16px) + 48px)}
 html.ios .page>.iswrow{margin:0;height:56px;align-items:center;justify-content:flex-start}
 html.ios.ios .page>.iswrow .isw{width:auto!important;padding:0!important;gap:0!important;background:none!important;display:flex}
-html.ios .page>.iswrow .iswp{display:none}
 html.ios.ios .page>.iswrow .isw>button{flex:none!important;height:48px;padding:0 7px!important;font:700 min(25px,6.5vw)/1 var(--font)!important;letter-spacing:-.03em!important;color:color-mix(in srgb,var(--fg) 50%,var(--bg))!important;transition:color .25s}
-html.ios.ios .page>.iswrow .isw>button:first-of-type{padding-left:4px!important}
 html.ios.ios .page>.iswrow .isw>button[aria-selected="true"]{color:var(--fg)!important;font-weight:800!important}
 }
 html.ios #narr{display:none!important}
@@ -87,7 +86,7 @@ html.ios #narr{display:none!important}
 @media(max-width:999px){body.n-mod #oggi{opacity:0;pointer-events:none}body.n-mot #oggi{transition:opacity .22s,transform var(--t-morbida) var(--morbida)}body.n-mod #oggi{transform:translateY(calc(var(--su,58px)*-.4))}body.n-mod #nog{transform:translateY(calc(-1*var(--su,58px)))}}
 
 @media(prefers-reduced-motion:reduce){#oggi *,#oggi::before{transition:none!important}}
-@media(max-width:350px){html.ios.ios .page>.iswrow .isw>button{font-size:17.5px!important;padding:0 5px!important}}
+@media(max-width:350px){html.ios.ios .page>.iswrow .isw>button{font-size:17.5px!important;padding:0 8px!important}}
 
 .o-g em{display:block;font-style:normal}.o-g u{display:none;text-decoration:none}.o-fr{display:none}
 /* i prossimi giorni, e il resoconto */

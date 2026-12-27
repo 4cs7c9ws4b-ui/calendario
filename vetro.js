@@ -1,4 +1,4 @@
-/* La pillola in basso come nell'Orologio di iOS: vetro quasi trasparente, e quello che passa dietro si piega vicino al bordo.
+/* Le pillole di vetro, quella in basso e quella in alto (#suv), come nell'Orologio di iOS: vetro quasi trasparente, e quello che passa dietro si piega vicino al bordo.
    Safari non sa piegare lo sfondo vero, quindi sotto al vetro c'e' una copia della pagina, ferma al suo posto, e si piega quella.
    La copia segue la pagina mentre scorri (in alto, in basso e di lato) e si rifa' quando la pagina cambia. */
 (function(){
@@ -9,7 +9,7 @@
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const cx=Math.max(r,Math.min(W-r,x+.5)),dx=x+.5-cx,dy=y+.5-r,d=Math.hypot(dx,dy)||1e-6,t=Math.max(0,Math.min(1,(d/r-(1-FASCIA))/FASCIA)),s=1-Math.sqrt(1-t*t*.985),i=(y*W+x)*4;
       I.data[i]=Math.round(127.5-dx/d*s*127.5);I.data[i+1]=Math.round(127.5-dy/d*s*127.5);I.data[i+2]=128;I.data[i+3]=255}
     g.putImageData(I,0,0);return {u:c.toDataURL(),s:D/q*2}}
-  window.Vetro=function(w,_,largo){
+  window.Vetro=function(w,_,largo){const su=w.id==="suv";
     const id="vetro"+ ++N,svg=document.createElementNS(NS,"svg");svg.setAttribute("aria-hidden","true");svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
     const lg=document.createElement("div"),dn=document.createElement("div");lg.className="gl vt";dn.className="vt-d";lg.append(dn);if(largo){lg.style.width=largo+"px";lg.style.right="auto"}w.prepend(lg);document.body.append(svg);w.classList.add("live","vetro");
     let L=null,mis="",t=0,corre=0,copia=null,P=[];
@@ -25,7 +25,7 @@
           const l0=n.getBoundingClientRect().left;for(const f of n.children){const r=f.getBoundingClientRect(),o=r.left-l0+x;if(o>x+2*W||o+r.width<x-W)continue;const d=clona(f);d.style.position="absolute";d.style.left=o+"px";d.style.top=r.top-n.getBoundingClientRect().top+"px";d.style.width=r.width+"px";d.style.margin="0";g.append(d)}
           c.append(g);R.push([n,g,x]);return c}
         if(/^(SCRIPT|TEXTAREA)$/.test(n.tagName))return n.tagName==="TEXTAREA"?Object.assign(c,{value:n.value}):document.createTextNode("");
-        if(n.classList.contains("mv")||n.hidden)return document.createTextNode("");
+        if(n.classList.contains("mv")||n.hidden||su&&n.classList.contains("iswrow"))return document.createTextNode("");
         for(const f of n.childNodes)c.append(clona(f));return c};
       const c=clona(p);S.forEach(e=>{delete e.__vt});c.inert=true;c.removeAttribute("id");c.querySelectorAll("input,select,textarea,button,a").forEach(b=>{b.tabIndex=-1;b.removeAttribute("name")});
       if(p.id)c.id=p.id;c.style.cssText+=`;position:absolute;margin:0;left:0;top:0;width:${p.offsetWidth}px;height:${p.offsetHeight}px;transform-origin:0 0`;dn.replaceChildren(c);copia=c;L=p;P=R;w.classList.remove("stale");segui()}
@@ -43,5 +43,8 @@
     if(window.ResizeObserver)new ResizeObserver(()=>{filtro();segui()}).observe(w);
     rifai();[400,1200].forEach(n=>setTimeout(rifai,n));return {sync:segui,build:rifai}};
   /* scorrendo la barra si stringe in un tondo: anche quello e' vetro */
-  addEventListener("load",()=>{const m=document.getElementById("mini");if(m&&innerWidth<1000)Vetro(m,true,62)});
+  addEventListener("load",()=>{const m=document.getElementById("mini");if(m&&innerWidth<1000)Vetro(m,true,62);
+    /* quella in alto sta dietro a Oggi, Turni e Impegni: si vede quando scorri, larga quanto le tre voci */
+    const s=document.createElement("div"),largo=()=>{const i=[...MAIN.querySelectorAll(".page:not(.mv)>.iswrow>.isw")].find(x=>x.offsetWidth);if(i)s.style.width=(i.offsetWidth*.8+18.6).toFixed(1)+"px"};s.id="suv";s.setAttribute("aria-hidden","true");const f=document.createElement("div");f.id="suf";f.setAttribute("aria-hidden","true");document.body.append(f,s);largo();
+    addEventListener("resize",largo);if(document.fonts)document.fonts.ready.then(largo);if(innerWidth<1000)Vetro(s)});
 })();

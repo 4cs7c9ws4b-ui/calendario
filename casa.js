@@ -221,7 +221,7 @@ window.Casa=(function(){
     /* chi si stava ancora muovendo resta com'e' in questo istante */
     const V=new Set(p.getAnimations?p.getAnimations({subtree:true}).map(a=>a.effect&&a.effect.target):[]);
     if(V.size)A.forEach((x,i)=>{if(!V.has(x))return;const q=getComputedStyle(x),z=B[i].style;z.opacity=q.opacity;z.transform=q.transform;if(q.translate)z.translate=q.translate;if(q.scale)z.scale=q.scale});
-    const o={c,r,hy:y(h),sy:y(s),g:g&&y(g)!==null?[y(g),$(".iswp",g).style.cssText]:null,pl:pl&&y(s)!==null?[pl.getBoundingClientRect().left-sw.getBoundingClientRect().left-sw.clientLeft,pl.offsetWidth]:null};
+    const o={c,r,hy:y(h),sy:y(s),g:g&&y(g)!==null?[y(g),$(".iswp",g).style.cssText]:null,pl:pl&&y(s)!==null?[(pl.getBoundingClientRect().left-sw.getBoundingClientRect().left)/(sw.getBoundingClientRect().width/sw.offsetWidth||1)-sw.clientLeft,pl.offsetWidth]:null};
     $$(":scope>.hday,:scope>.iswrow",c).forEach(e=>{e.style.visibility="hidden"});return o}
   function entra(f){const p=pagina();if(!p)return;
     $$("textarea.n-nt",p).forEach(cresci);if(Casa.vista)Casa.vista(p);if(Casa.pannelloVista)Casa.pannelloVista();if(Casa.anelli)Casa.anelli(true);
