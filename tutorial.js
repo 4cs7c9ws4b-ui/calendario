@@ -12,7 +12,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=97,RECENTI=93,RELEASE=Date.UTC(2026,11,27,22,30);
+  var VER=98,RECENTI=93,RELEASE=Date.UTC(2026,11,28,5,0);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -341,7 +341,7 @@
     giorno:{sel:'#nog [data-w="imp"]',when:function(){return !!q('#nog [data-w="imp"]')},before:oggiQui,pad:6,r:30,title:"Gli impegni del giorno",text:function(){return "Da qui ne aggiungi uno, già nel giorno giusto."+(impUno()?" Quando ne hai finito uno, tocca il cerchio.":"")}},
     tua:{sel:"[data-na=modo]",before:oggiQui,tap:1,pad:6,title:"In Oggi vedi quello che vuoi",text:"Turni, impegni, ore, notti, giorni liberi, note: scegli tu i riquadri. Tocca «Personalizza».",wait:function(){return window.Casa.inModifica()},after:900},
     colore:{sel:"#ish .n-tin",before:function(){var w=closeAll();setTimeout(function(){if(T)window.Casa.k.AZ.gusti()},w);return w+(RED?320:900)},tries:26,free:1,pad:10,r:26,title:"Il colore lo scegli tu",text:"L’arancione è quello di sempre. Se ne tocchi un altro cambia tutta l’app. Lo ritrovi nel profilo, in «Personalizza»."},
-    icona:{sel:"#ish .n-ico",before:function(){if(document.querySelector("#ish .n-ico"))return 0;var w=closeAll();setTimeout(function(){if(T)window.Casa.k.AZ.gusti()},w);return w+(RED?320:900)},tries:26,free:1,pad:12,r:26,title:"Anche l’icona la scegli tu",text:"Scura o arancione. Sulla schermata Home cambia quando togli l’app e la rimetti."},
+    icona:{sel:"#ish .n-ico",before:function(){if(document.querySelector("#ish .n-ico"))return 0;var w=closeAll();setTimeout(function(){if(T)window.Casa.k.AZ.gusti()},w);return w+(RED?320:900)},tries:26,free:1,pad:12,r:26,title:"Anche l’icona la scegli tu",text:"Scura, o in uno degli otto colori. Sulla schermata Home cambia quando togli l’app e la rimetti."},
     turni:{sel:SW("miei"),before:oggiQui,tap:1,pad:6,title:"Turni e impegni, separati",text:function(){return "Ognuno ha le sue pagine: da qui passi da uno all’altro"+(diLato()?", oppure scorri di lato i riquadri":"")+". Tocca Turni."},wait:function(){return page()==="miei"},guarda:1500},
     home:{sel:"[data-na=modo]",before:vai("miei","home"),tap:1,pad:6,title:"Questa è la tua Home",text:"Ogni riquadro ti dice una cosa: la settimana, le ore, le notti. Tocca «Personalizza» e la metti come vuoi.",wait:function(){return window.Casa.inModifica()},after:900},
     riquadri:{sel:"#nvas",free:1,pad:6,title:"Sposta, togli, aggiungi",text:"Trascina i riquadri dove vuoi, col meno li togli, dall’angolo cambi misura. Da qui ne aggiungi altri, con un tocco.",nt:"Fatto"},
@@ -415,7 +415,7 @@
     var P=[
       {card:1,k:"Novità",sc:"nuova",title:"L’app ha un nuovo aspetto",text:"Turni e impegni sono dove li hai lasciati: cambia come li vedi. Facciamo un giro veloce.",
         btns:[{t:"Fammi vedere",main:1,next:1},{t:"Non ora",skip:1}],before:closeAll},
-V(94,S.oggi),V(94,S.frecce),V(94,S.giorno),V(93,S.scorri),V(93,S.barra),V(93,S.piu),V(94,S.tua),V(94,S.riquadri),V(94,S.colore),V(97,S.icona),V(91,S.turni),V(91,cp(S.home,{tap:0,text:"Funziona come Oggi: ogni riquadro ti dice una cosa, e con «Personalizza» la metti come vuoi."})),V(91,S.mese),V(91,S.trascina),V(91,S.riep),V(91,S.insieme),
+V(94,S.oggi),V(94,S.frecce),V(94,S.giorno),V(93,S.scorri),V(93,S.barra),V(93,S.piu),V(94,S.tua),V(94,S.riquadri),V(94,S.colore),V(98,S.icona),V(91,S.turni),V(91,cp(S.home,{tap:0,text:"Funziona come Oggi: ogni riquadro ti dice una cosa, e con «Personalizza» la metti come vuoi."})),V(91,S.mese),V(91,S.trascina),V(91,S.riep),V(91,S.insieme),
       /* chi era rimasto a una versione prima della 89 vede anche come si colorano i turni */
       V(94,cp(S.add,{title:"Aggiungi i turni",text:da>=85?"Da qui scegli i colori dei turni.":"Inserire i turni ora è molto più veloce."})),
       V(85,cp(B.giorni,{before:function(){prova("inizio");return 60}})),
