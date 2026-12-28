@@ -9,7 +9,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=99,RELEASE=Date.UTC(2026,11,28,9,20);
+  var VER=100,RELEASE=Date.UTC(2026,11,28,9,20);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -352,7 +352,7 @@
   /* da: l'ultima versione vista, 0 per vedere tutto e poi provare */
   function guida(da){
     closeAll();
-    window.Storie.guida(da,da?{si:"Inizia",via:seen}:{si:"Prova a colorare i turni",no:lsGet(kOld())?"Chiudi":"Entra nell’app",via:seen,poi:provaColora});
+    window.Storie.guida(da,da?{si:da<99?"Inizia":"Ho capito",via:seen}:{si:"Prova a colorare i turni",no:lsGet(kOld())?"Chiudi":"Entra nell’app",via:seen,poi:provaColora});
   }
   /* dopo le scene: la schermata vera dei turni, in cinque passi */
   function provaColora(){

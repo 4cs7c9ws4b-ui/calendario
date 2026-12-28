@@ -97,7 +97,7 @@ window.Storie=(function(){
     /* i riquadri si scambiano, poi il colore, poi l'icona */
     tua:{ms:10500,h:()=>{const L=window.Tinta.L,n=nuovo(),I=["notte","ara","viola","blu","ver"];
         return app(`<div class="rq">${[["Ore","142"],["Notti","4"],["Liberi","9"],["Impegni","6"]].map(([k,v])=>`<div class="bx"><i></i><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=99" alt=""></i>`).join("")}</div></div>`)},
+          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=100" alt=""></i>`).join("")}</div></div>`)},
       via(x){const Q=x.$$(".rq>div"),id=nuovo(),c=window.Tinta.L.find(l=>l[0]===id)[2],un=(s,k)=>x.$(`${s} [data-c="${k}"]`),da=un(".cl",window.Tinta.ora()),al=un(".cl",id),i0=un(".ic",window.Icona.ora())||un(".ic","notte"),i1=un(".ic",i0.dataset.c===id?"ara":id);
         Q.forEach((e,i)=>x.sale(e,100+i*70));x.sale(x.$(".pz"),420);
         const d=Q[1].offsetLeft-Q[0].offsetLeft,t=1500,su="0 18px 30px -12px rgba(0,0,0,.45)",giu="0 0 0 rgba(0,0,0,0)";Q[0].style.zIndex=3;
@@ -118,7 +118,8 @@ window.Storie=(function(){
   const nuovo=()=>window.Tinta.ora()==="blu"?"viola":"blu";
 
   const pt=()=>((window.__fbPartner||{}).nome||"").split(" ")[0],nm=()=>((window.__fbMe||{}).nome||"").split(" ")[0];
-  /* i passi: s la scena, v la versione in cui e' cambiata, t il titolo, p cosa fa, c il consiglio. Da vuol dire: solo le scene piu' nuove di quella versione */
+  /* i passi: s la scena, v la versione in cui e' cambiata, t il titolo, p cosa fa, c il consiglio,
+     n le parole al posto di quelle per chi aveva gia' visto la guida e vede solo la novita'. Da vuol dire: solo le scene piu' nuove di quella versione */
   function passi(da){const D=pc(),n=nm(),p=pt(),insieme=!!p&&!document.documentElement.classList.contains("solo");
     return [
       {s:"oggi",v:99,t:(n?"Ciao "+n+", la":"La")+"\u00a0tua\u00a0giornata è\u00a0qui",p:"In «Oggi» trovi il turno, la settimana e gli impegni, tutto in una pagina.",
@@ -129,10 +130,11 @@ window.Storie=(function(){
         c:"Con «Lun – Ven» ne colori cinque insieme. Se il turno si ripete, l’app ti propone di continuare da sola."},
       {s:"sposta",v:99,t:"Cambi un turno? Trascinalo",p:D?"Nel mese, prendilo col mouse e lascialo sul giorno nuovo.":"Nel mese, tienilo premuto e portalo sul giorno nuovo.",
         c:"Hai sbagliato giorno? «Annulla» rimette tutto com’era."},
-      {s:"tua",v:99,t:"Falla come piace a te",p:"Scegli i riquadri da vedere, il colore e l’icona dell’app.",
+      {s:"tua",v:100,n:{t:"Icone di vetro, tutte nuove",p:"Più luminose e trasparenti, in nove colori: scegli quella che ti piace.",
+          c:(D?"Clicca":"Tocca")+" la tua foto, poi «Personalizza». Sulla schermata Home cambia quando togli l’app e la rimetti."},t:"Falla come piace a te",p:"Scegli i riquadri da vedere, il colore e l’icona dell’app.",
         c:D?"Clicca la tua foto, poi «Personalizza»: è tutto lì.":"Tocca la tua foto, poi «Personalizza»: è tutto lì."}
     ].concat(insieme?[{s:"insieme",v:99,t:"Quando siete liberi insieme",p:"In «Insieme» vedi i tuoi turni e quelli di "+p+", uno sopra l’altro.",c:"L’app trova da sola il prossimo giorno libero per tutti e due."}]
-      :!da&&!p?[{s:"insieme",v:99,t:"In due è più comodo",p:"Collega il tuo partner e vedete i turni l’uno dell’altro.",c:(D?"Clicca":"Tocca")+" la tua foto, poi «"+((window.__fbMe||{}).modo==="coppia"?"Collega il tuo partner":"Account")+"». Puoi farlo quando vuoi."}]:[]).filter(x=>x.v>(da||0))}
+      :!da&&!p?[{s:"insieme",v:99,t:"In due è più comodo",p:"Collega il tuo partner e vedete i turni l’uno dell’altro.",c:(D?"Clicca":"Tocca")+" la tua foto, poi «"+((window.__fbMe||{}).modo==="coppia"?"Collega il tuo partner":"Account")+"». Puoi farlo quando vuoi."}]:[]).filter(x=>x.v>(da||0)).map(x=>da>=99&&x.n?Object.assign({},x,x.n):x)}
 
   function apri(L,fine){if(S)chiudi();const o=document.createElement("div");o.id="sto";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Come funziona l’app");
     o.innerHTML=`<div class="top"><button type="button" class="sk">Salta</button></div><div class="st"></div><div class="tx" aria-live="polite"></div><div class="bar" aria-hidden="true">${L.map(()=>"<i><u></u></i>").join("")}</div><div class="pie"><button type="button" class="via">Continua</button>${fine.no?`<button type="button" class="no" style="visibility:hidden">${fine.no}</button>`:""}</div>`;
