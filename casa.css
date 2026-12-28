@@ -631,6 +631,13 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 /* ---------- l'apertura (apertura.js): se l'app non risponde entro due secondi e mezzo la scena se ne va da sola ---------- */
 :root{--ico:radial-gradient(90% 60% at 20% 10%,#5A6476,transparent 74%),radial-gradient(80% 50% at 90% 94%,#2E3E66,transparent 74%),linear-gradient(160deg,#23262F,#0B0C10)}
 html.ico-ara{--ico:radial-gradient(80% 52% at 14% 8%,#FFB85C,transparent 74%),radial-gradient(90% 56% at 92% 95%,#DE3412,transparent 74%),linear-gradient(160deg,#FF8D28,#EE5200)}
+html.ico-cor{--ico:radial-gradient(80% 52% at 14% 8%,#FFA688,transparent 74%),radial-gradient(90% 56% at 92% 95%,#B81848,transparent 74%),linear-gradient(160deg,#FF6459,#E2342F)}
+html.ico-rosa{--ico:radial-gradient(80% 52% at 14% 8%,#FF94B4,transparent 74%),radial-gradient(90% 56% at 92% 95%,#A00D6C,transparent 74%),linear-gradient(160deg,#FF3D7C,#E0145E)}
+html.ico-viola{--ico:radial-gradient(80% 52% at 14% 8%,#DA9CFF,transparent 74%),radial-gradient(90% 56% at 92% 95%,#4824B4,transparent 74%),linear-gradient(160deg,#AA52E8,#7C2EC8)}
+html.ico-ind{--ico:radial-gradient(80% 52% at 14% 8%,#9FA8FF,transparent 74%),radial-gradient(90% 56% at 92% 95%,#2A1C94,transparent 74%),linear-gradient(160deg,#6764F2,#4239CC)}
+html.ico-blu{--ico:radial-gradient(80% 52% at 14% 8%,#74C8FF,transparent 74%),radial-gradient(90% 56% at 92% 95%,#1B34B4,transparent 74%),linear-gradient(160deg,#1C86FF,#0A5AE2)}
+html.ico-ver{--ico:radial-gradient(80% 52% at 14% 8%,#86E08C,transparent 74%),radial-gradient(90% 56% at 92% 95%,#045E5A,transparent 74%),linear-gradient(160deg,#28B254,#0E8642)}
+html.ico-gra{--ico:radial-gradient(80% 52% at 14% 8%,#ABB3C0,transparent 74%),radial-gradient(90% 56% at 92% 95%,#2C3242,transparent 74%),linear-gradient(160deg,#717886,#4A505C)}
 #nape{position:fixed;inset:0;z-index:500;overflow:hidden;touch-action:none;animation:nape-via .3s 3s both}
 @keyframes nape-via{to{opacity:0;visibility:hidden}}
 .n-cop{position:absolute;inset:0;background:var(--ico)}

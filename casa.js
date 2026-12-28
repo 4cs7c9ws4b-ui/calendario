@@ -126,7 +126,7 @@ window.Casa=(function(){
   function pref(){const d=P.VISTA&&P.VISTA.miei&&P.VISTA.miei.casa||null;if(prV&&prD===d)return prV;prD=d;
     if(d){Tinta.segui(d.tinta);Icona.segui(d.icona)}
     const x=d||{},a=x.arr||{},B=ARR.ord,L=l=>(Array.isArray(l)?l:[]).filter((b,i,z)=>B.includes(b)&&z.indexOf(b)===i),ord=L(a.ord);
-    return prV={og:x.og,pcog:x.pcog,tinta:typeof x.tinta==="string"?x.tinta:"ara",icona:x.icona==="ara"?"ara":"notte",tu:x.tu,im:x.im,pctu:x.pctu,pcim:x.pcim,apre:/^(miei|impegni)$/.test(x.apre)?x.apre:"arrivo",intro:x.intro!==0,
+    return prV={og:x.og,pcog:x.pcog,tinta:typeof x.tinta==="string"?x.tinta:"ara",icona:Icona.buona(x.icona),tu:x.tu,im:x.im,pctu:x.pctu,pcim:x.pcim,apre:/^(miei|impegni)$/.test(x.apre)?x.apre:"arrivo",intro:x.intro!==0,
       spente:Array.isArray(x.spente)?x.spente.filter(v=>typeof v==="string"):[],
       arr:{gg:[2,3,7].includes(a.gg)?a.gg:ARR.gg,ord:ord.concat(B.filter(b=>!ord.includes(b))),off:Array.isArray(a.off)?L(a.off):ARR.off,note:a.note===0?0:1}}}
   function prefVa(n){if(P.attesa)return;P.appenaPuoi(()=>P.dbSave([["miei","casa",Object.assign({v:1},P.VISTA.miei.casa,n)]],"Le tue preferenze non sono state salvate"))}
@@ -372,7 +372,7 @@ window.Casa=(function(){
     v=(k,i,c,t,s)=>`<button type="button" class="n-sc" data-v="${k}">${q(i,c)}<span><b>${t}</b><small>${s}</small></span>${ic("dx")}</button>`;
     const sh=P.sheetOpen("n-fo n-sce",`<p class="ut">Come vuoi tu</p>${v("arrivo","pers","var(--n-or)","Oggi","I riquadri: aggiungi, togli, sposta")}${v("miei","lavoro","var(--n-or)","Home dei turni","I riquadri: aggiungi, togli, sposta")}${v("impegni","mese","var(--n-or)","Home degli impegni","I riquadri: aggiungi, togli, sposta")}
       <div class="ifl"><span>Colore principale</span><div class="n-tin" role="radiogroup" aria-label="Colore principale">${Tinta.L.map(c=>`<button type="button" role="radio" data-tin="${c[0]}" aria-checked="${c[0]===p.tinta}" aria-label="${c[1]}" title="${c[1]}" style="--c:${c[2]}">${ic("ok")}</button>`).join("")}</div></div>
-      <div class="ifl"><span>Icona dell’app</span><div class="n-ico" role="radiogroup" aria-label="Icona dell’app">${Icona.L.map(c=>`<button type="button" role="radio" data-ico="${c[0]}" aria-checked="${c[0]===p.icona}"><span><img src="${c[2]}?v=97" alt="" width="64" height="64"></span>${c[1]}</button>`).join("")}</div><p class="n-icn">Sulla schermata Home cambia quando togli l’app e la rimetti dal sito. Turni e impegni restano salvati.</p></div>
+      <div class="ifl"><span>Icona dell’app</span><div class="n-ico" role="radiogroup" aria-label="Icona dell’app">${Icona.L.map(c=>`<button type="button" role="radio" data-ico="${c[0]}" aria-checked="${c[0]===p.icona}"><span><img src="${Icona.file(c[0])}?v=98" alt="" width="64" height="64"></span>${c[1]}</button>`).join("")}</div><p class="n-icn">Sulla schermata Home cambia quando togli l’app e la rimetti dal sito. Turni e impegni restano salvati.</p></div>
       <div class="ifl"><span>L’app si apre su</span>${scelta("apre",[["arrivo","Oggi"],["miei","Turni"],["impegni","Impegni"]],p.apre,"L’app si apre su")}</div>
       <div class="n-ord n-uno"><div class="n-o"><span>Animazione quando apri l’app</span>${leva(p.intro,'data-pl="intro"',"Animazione quando apri l’app")}</div></div>`,"Personalizza",e=>{
         const n=e.target.closest("[data-tin]");if(n){$$("[data-tin]",n.parentNode).forEach(x=>x.setAttribute("aria-checked",String(x===n)));P.buzz();Tinta.segui(n.dataset.tin);M.batte(n,.8);prefVa({tinta:n.dataset.tin});return}
