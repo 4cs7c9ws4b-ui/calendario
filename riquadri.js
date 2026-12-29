@@ -89,19 +89,25 @@
     res:{n:"Il tuo resoconto",i:"riep",c:"var(--n-or)",z:["m"],a:()=>118,h(){const r=K.resoconto();return `<div class="o-rs"><div><p>Il tuo resoconto</p><h2>${r.a}</h2><p>${r.c}</p></div>${r.tot?K.anello(r.tot-r.n,r.tot):""}</div>`},va:()=>Casa.riepApri()},
     ore,lib,con,pros,riq,pt:Object.assign({},pt,{n:"Oggi in coppia"}),not,fest,dome,fer,mal,luo,app,cat,fat,cop,
     mes:Object.assign({},W.tu.mes,{n:"Mese dei turni",h:()=>giorniV(W.tu.mes.h())}),mim:Object.assign({},W.im.mes,{n:"Mese degli impegni",h:()=>giorniV(W.im.mes.h())})};
+  /* il calendario unico ha una Home sola: il suo catalogo lo scrive unico.js */
+  if(window.UNO)Casa.riq={W,testa,ridisegna:()=>GR.un&&GR.un.disponi()};
+  W.un={};
   /* la prima volta: poche cose, quelle che servono tutti i giorni */
-  const BASE={og:["due-m","imp-m","dmn-m","ore-s","con-s"],tu:["sett-l","ore-s","not-s"],im:["sett-m","riq-l"],pcog:["gio-l","imp-m","due-m","ore-m","con-s","lib-s","mes-l","res-m","ngg-m"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","pt-m","luo-s","lib-s"],pcim:["pros-m","sett-m","riq-l","con-s","app-s","cat-m"]};
+  const BASE={un:["gio-m","ora-m","lib-m","fil-m","due-m","set-m","pla-s","ore-s"],pcun:["gio-m","ora-m","fil-m","lib-m","due-m","set-m","pla-s","ore-s"],og:["due-m","imp-m","dmn-m","ore-s","con-s"],tu:["sett-l","ore-s","not-s"],im:["sett-m","riq-l"],pcog:["gio-l","imp-m","due-m","ore-m","con-s","lib-s","mes-l","res-m","ngg-m"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","pt-m","luo-s","lib-s"],pcim:["pros-m","sett-m","riq-l","con-s","app-s","cat-m"]};
   const SOLO={tu:["sett-l","ore-s","not-s","mes-l"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","luo-s","lib-s"]};
   const posto=c=>(pc()?"pc":"")+c,ci=(c,id)=>W[c][id]&&!(W[c][id].due&&P.solo()),nomeW=d=>typeof d.n==="function"?d.n():d.n;
   /* quelli scelti: [[id, grandezza]] */
-  function scelti(c,base){const p=posto(c),B=P.solo()&&SOLO[p]||BASE[p],x=base?null:K.pref()[p],V=new Set();
+  /* chi si era gia' scelto i riquadri di Oggi li ritrova: quelli che nella Home nuova non ci sono si mettono in fondo. Qui si legge e basta, si salva solo se la cambi */
+  const DAOG={due:"due",pt:"due",dmn:"dmn",ore:"orm",lib:"rip",con:"con",gio:"pgg",mes:"mes",mim:"mes",res:"res",ngg:"ngg",not:"not",fest:"fest",dome:"dome",fer:"fer",mal:"mal",luo:"luo",app:"app",cat:"cat",fat:"fat",cop:"cop",riq:"pgg",pros:"per"};
+  const diPrima=(p,B)=>{const o=K.pref()[p==="pcun"?"pcog":"og"];return !Array.isArray(o)?B:B.concat(o.map(s=>String(s).split("-")).filter(([id])=>DAOG[id]&&!B.some(b=>b.split("-")[0]===DAOG[id])).map(([id,z])=>DAOG[id]+"-"+z))};
+  function scelti(c,base){const p=posto(c),B0=P.solo()&&SOLO[p]||BASE[p],B=c==="un"&&!base?diPrima(p,B0):B0,x=base?null:K.pref()[p],V=new Set();
     return (Array.isArray(x)?x:B).map(s=>String(s).split("-")).filter(([id])=>ci(c,id)&&!V.has(id)&&V.add(id))}
 
   /* ================================ un riquadro in movimento ================================ */
   let mod=null;
   class Riq{
     constructor(g,id,z){this.g=g;this.id=id;const d=this.d=W[g.c][id];this.z=d.z.includes(z)?z:d.z[0];const e=this.el=document.createElement("div"),n=esc(nomeW(d));
-      e.className="n-w"+(d.or?" or":"");e.dataset.w=id;e.tabIndex=0;e.setAttribute("role","group");e.setAttribute("aria-label",n);
+      e.className="n-w"+(d.or?" or":"")+(d.cl?" "+d.cl:"");e.dataset.w=id;e.tabIndex=0;e.setAttribute("role","group");e.setAttribute("aria-label",n);
       e.innerHTML=`<div class="n-in"></div><button type="button" class="n-tgl" data-na="wvia" tabindex="-1" aria-label="Togli ${n}"><i>${ic("meno")}</i></button>${d.z.length>1?'<button type="button" class="n-ang" data-na="wmis" tabindex="-1" aria-label="Cambia grandezza"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M34.500 9.500A25 25 0 0 1 9.500 34.500"/></svg></button>':""}`;
       e.style.setProperty("--rt",-(id.charCodeAt(0)*7+id.length*31)%260+"ms");
       this.X=new M.Molla(0);this.Y=new M.Molla(0);this.W=new M.Molla(100,[300,30],.3);this.H=new M.Molla(100,[300,30],.3);this.s=new M.Molla(1,"scatto",.0008);this.r=new M.Molla(0,[260,20],.02);this.riempi();g.el.append(e)}
@@ -136,9 +142,9 @@
       V.forEach(b=>{if(subito||!M.visto(this.el)){M.vivi.delete(b);b.el.remove()}else b.svanisci()});this.disponi(subito)}
     get N(){return this.pc?4:2}
     largo(){return this.el.clientWidth||$("main>.page:not([hidden])").clientWidth}
-    alt(b){return this.pc?b.z==="l"?2*this.RH+16:this.RH:b.d.a?b.d.a(b.z):126}
+    alt(b){if(this.c==="un"){const d=b.d;if(d.mis&&b.el){const w=(b.z==="s"?this.U:2*this.U+GAP())+"px",k=w+b.z+b.txt;if(b.mk!==k){const m=$(".n-in:not(.mv)>.u-m",b.el);b.el.style.setProperty("--wt",w);if(m&&m.offsetHeight){b.mh=m.offsetHeight;b.mk=k}}if(b.mh)return b.mh}return d.a?d.a(b.z):this.pc&&b.z!=="s"?b.z==="l"?316:150:126}return this.pc?b.z==="l"?2*this.RH+16:this.RH:b.d.a?b.d.a(b.z):126}
     /* sul computer le righe si allargano per riempire lo schermo */
-    righe(){if(!this.pc)return;if(this.c==="og"){this.RH=178;return}const d=K.dito();if(d&&d.b)return;this.RH=152;const n=Math.max(1,Math.round((this.impagina(this.bl).H+16)/168));this.RH=lim(Math.floor((innerHeight-(mod?268:112)-(n-1)*16)/n),mod?126:152,236)}
+    righe(){if(!this.pc)return;if(this.c==="og"||this.c==="un"){this.RH=178;return}const d=K.dito();if(d&&d.b)return;this.RH=152;const n=Math.max(1,Math.round((this.impagina(this.bl).H+16)/168));this.RH=lim(Math.floor((innerHeight-(mod?268:112)-(n-1)*16)/n),mod?126:152,236)}
     /* ogni riquadro va nel primo posto libero piu' in alto; i buchi si riempiono con quelli piccoli */
     impagina(L){const N=this.N,G=GAP(),U=(this.largo()-G*(N-1))/N,y=Array(N).fill(0),bu=[],R={};this.U=U;
       for(const b of L){const w=b.z==="s"?1:2,h=this.alt(b);let c=0,Y=0;
@@ -153,15 +159,15 @@
     rileggi(){const f=document.activeElement;for(const b of this.bl){const d=b.el.contains(f)&&f!==b.el;if(d&&f.matches("textarea"))continue;const n=d&&f.dataset.nf;b.riempi();if(n&&!f.isConnected){const c=$(`.n-in:not(.mv) [data-nf="${n}"]`,b.el);if(c)c.focus({preventScroll:true})}}}
   }
   /* le tre Home: Oggi, Turni, Impegni */
-  const DOVE={og:"#nog",tu:"#ntu",im:"#nim"},diT=t=>t==="impegni"?"im":t==="arrivo"?"og":"tu";
+  const DOVE={un:"#nun",og:"#nog",tu:"#ntu",im:"#nim"},diT=t=>t==="impegni"?"im":t==="arrivo"?window.UNO?"un":"og":"tu";
   const GR={},gri=()=>GR[diT(P.tab)];
   /* hai scelto un altro giorno: cambiano solo i riquadri del giorno */
-  Casa.ogGiorno=()=>{const g=GR.og;if(!g)return;const f=document.activeElement;if(f&&f.dataset&&f.dataset.nn&&g.el.contains(f))f.blur();g.bl.forEach(b=>{if(b.d.gg)b.riempi()});g.disponi(!M.visto(g.el))};
+  Casa.ogGiorno=()=>{const g=GR.un||GR.og;if(!g)return;const f=document.activeElement;if(f&&f.dataset&&f.dataset.nn&&g.el.contains(f))f.blur();g.bl.forEach(b=>{if(b.d.gg)b.riempi()});g.disponi(!M.visto(g.el))};
   /* la chiama app.html ogni volta che cambia qualcosa; la pagina puo' anche non vedersi */
   Casa.home=t=>{const c=diT(t),el=$(DOVE[c]);if(!el||!P.VISTA||c==="og"&&P.attesa)return;K.contiVia();if(c==="im")categorie();el.parentNode.classList.toggle("n-att",P.attesa);
     if(P.attesa){if(!el.firstChild)el.innerHTML=`<section class="n-hero"><div><p>${esc(P.hiWord())}</p><h2>${P.NOK?"I dati non sono disponibili":"Carico i tuoi dati…"}</h2><p>${P.NOK?"Riapri la pagina tra poco":"Un attimo solo"}</p></div></section>`;return}
     let g=GR[c];const nuovo=!g;
-    if(nuovo){K.arrivati(el,()=>{g=GR[c]=new Griglia(c,el)});if(LARGA)LARGA.observe(el);if(M.visto(el)&&Casa.partita)K.cascata(el.parentNode,0);return}
+    if(nuovo){K.arrivati(el,()=>{g=GR[c]=new Griglia(c,el)});if(LARGA)LARGA.observe(el);if(M.visto(el)&&Casa.partita)K.cascata(c==="un"?el.closest(".page"):el.parentNode,0);return}
     if(mod===c||g.t){g.rileggi();return}
     if(g.pc!==pc()||scelti(c).map(x=>x.join("-")).join()!==g.chi)g.prendi(g.pc!==pc());
     g.rileggi();g.disponi(!M.visto(el))};
@@ -176,6 +182,7 @@
   function categorie(){const el=$("#ncat");if(!el)return;const s=Casa.spente()||{},L=P.cats(),cw=P.puoi(),k=L.map(c=>c.id+c.nome+c.col).join("|")+cw;
     if(el.__k!==k){el.__k=k;el.innerHTML=`<div class="lgrow">${L.map(c=>`<button type="button" class="lgc on" data-ncat="${esc(c.id)}" style="--pc:${c.col}"><i></i>${esc(c.nome)}</button>`).join("")}${cw?'<button type="button" class="lgc nuo" data-ncats="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuova</button>':""}</div>`}
     $$("[data-ncat]",el).forEach(b=>{const on=!s[b.dataset.ncat];b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))})}
+  Casa.categorie=categorie;
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-ncat],[data-ncats]");if(!t||t.closest(".mv"))return;
     if(t.dataset.ncats||mod){P.catsOpen(t.dataset.ncat);return}
     const id=t.dataset.ncat,on=t.getAttribute("aria-pressed")!=="true";t.classList.toggle("on",on);t.setAttribute("aria-pressed",String(on));K.spenteVa(id)});
@@ -183,19 +190,19 @@
   /* ================================ personalizza ================================
      in alto una barra di vetro, in basso il vassoio con i riquadri che non hai messo */
   const barra=()=>{let b=$("#nbar");if(!b){b=K.crea('<div id="nbar" class="n-bar n-ve"><div><b></b><small>Trascina, ingrandisci o togli</small></div><button type="button" class="n-ok1" data-na="fine">Fatto</button></div>');document.body.append(b)}return b};
-  const vaso=()=>{let v=$("#nvas");if(!v){v=K.crea(`<div id="nvas" class="n-vas n-ve"><div class="n-vh"><h3></h3><button type="button" data-na="wbase">Ripristina</button></div><div class="n-vs"></div><div class="n-via">${ic("cestino")}<span>Togli da qui</span></div></div>`);document.body.append(v);K.blocca(v)}return v};
+  const vaso=()=>{let v=$("#nvas");if(!v){v=K.crea(`<div id="nvas" class="n-vas n-ve"><div class="n-vh"><h3></h3><button type="button" data-na="wbase">Ripristina</button></div><div class="n-vs"></div>${window.UNO?`<div class="u-tin" role="radiogroup" aria-label="Colore principale"><span>Colore</span>${Tinta.L.map(c=>`<button type="button" role="radio" data-utin="${c[0]}" aria-checked="${c[0]===Tinta.ora()}" aria-label="${c[1]}" style="--c:${c[2]}"><i>${ic("ok")}</i></button>`).join("")}</div>`:""}<div class="n-via">${ic("cestino")}<span>Togli da qui</span></div></div>`);document.body.append(v);K.blocca(v)}return v};
   function vassoio(entra){const g=gri(),v=vaso(),t=$(".n-vs",v),R={};$$(".n-pz",t).forEach(e=>{R[e.dataset.w]=e.getBoundingClientRect().left});const L=Object.keys(W[g.c]).filter(k=>ci(g.c,k)&&!g.trova(k)),x=t.scrollLeft;
     v.classList.toggle("vuo",!L.length);$("h3",v).textContent=L.length?"Tocca o trascina per aggiungere":"Li hai messi tutti";
-    t.innerHTML=L.map(k=>`<button type="button" class="n-pz" data-na="wmetti" data-w="${k}">${q(W[g.c][k].i,W[g.c][k].c)}<span>${{pros:"Prossimo",riq:"Riquadri",con:"Conto",lib:"Liberi",ore:"Ore",fat:"Fatti",imp:"Impegni",ngg:"Nota",gio:"Giorni",res:"Resoconto",mim:"Mese impegni",mes:"Mese"}[k]||esc(nomeW(W[g.c][k]))}</span></button>`).join("");t.scrollLeft=x;
+    t.innerHTML=L.map(k=>`<button type="button" class="n-pz" data-na="wmetti" data-w="${k}">${q(W[g.c][k].i,W[g.c][k].c)}<span>${{pros:"Prossimo",riq:"Riquadri",con:"Conto",lib:"Liberi",ore:"Ore",fat:"Fatti",imp:"Impegni",ngg:"Nota",gio:"Giorni",res:"Resoconto",mim:"Mese impegni",mes:"Mese",pla:"Lavoro",per:"Per te",pgg:"Giorni",due:"In coppia",orm:"Ore del mese",rip:"Riposi",dmn:"Domani",set:"Settimana",fil:"Programma",pt:"In coppia"}[k]||esc(nomeW(W[g.c][k]))}</span></button>`).join("");t.scrollLeft=x;
     $$(".n-pz",t).forEach((e,i)=>{const p=R[e.dataset.w];if(entra)M.anima(e,[{opacity:0,transform:"translateY(40px) scale(.6)"},{opacity:1,transform:"none"}],"gioia",{delay:90+Math.min(i,7)*34});
       else if(p===undefined)M.spunta(e,0,.3);else{const d=p-e.getBoundingClientRect().left;if(Math.abs(d)>1)M.anima(e,[{transform:`translateX(${d}px)`},{transform:"none"}])}})}
   function modo(v){const g=gri();if(!!mod===v||(v&&(!g||!(P.tab==="miei"?P.TV==="home":P.tab==="arrivo"?true:P.tab==="impegni"&&P.impView==="casa"))))return;
     if(v&&!P.puoi()){P.appenaPuoi(()=>modo(true));return}
     mod=v?g.c:null;const H=document.body.classList;H.add("n-mot");H.toggle("n-mod",v);clearTimeout(modo.t);modo.t=setTimeout(()=>H.remove("n-mot"),600);
-    const b=barra(),t=vaso();$("b",b).textContent={og:"La tua pagina Oggi",tu:"Home dei turni",im:"Home degli impegni"}[g.c];b.inert=!v;t.inert=!v;
+    const b=barra(),t=vaso();$("b",b).textContent={un:"La tua Home",og:"La tua pagina Oggi",tu:"Home dei turni",im:"Home degli impegni"}[g.c];b.inert=!v;t.inert=!v;
     /* in Oggi la settimana e il turno si fanno da parte: i riquadri salgono sotto alla barra */
-    if(v&&g.c==="og"&&!pc())document.body.style.setProperty("--su",Math.max(58,g.el.getBoundingClientRect().top+scrollY-$(".n-bar").offsetHeight-34)+"px");
-    const pg=g.el.closest(".page");$$(":scope>.hday,:scope>.iswrow",pg).forEach(e=>{e.inert=v&&!pc()});if(g.c==="og")$("#oggi").inert=v;
+    if(v&&/^(og|un)$/.test(g.c)&&!pc())document.body.style.setProperty("--su",Math.max(58,g.el.getBoundingClientRect().top+scrollY-$(".n-bar").offsetHeight-34)+"px");
+    const pg=g.el.closest(".page");$$(":scope>.hday,:scope>.iswrow",pg).forEach(e=>{e.inert=v&&!pc()});if(g.c==="og")$("#oggi").inert=v;if(g.c==="un")$(".s-str",pg).inert=v;
     if(v){vassoio(true);if(!pc()&&scrollY>4&&!K.dito())window.scrollTo({top:0,behavior:M.RED.matches?"auto":"smooth"})}
     g.disponi();g.bl.forEach(x=>{if(!x.su){x.s.v+=v?-1.3:1;M.vivo(x)}$$(".n-tgl,.n-ang",x.el).forEach(y=>{y.tabIndex=v?0:-1})});
     if(!v){if(document.activeElement&&document.activeElement.blur&&g.el.contains(document.activeElement))document.activeElement.blur();g.scrivi()}
@@ -232,7 +239,7 @@
   function posa(g){const b=g.b,w=g.gr;b.su=false;if(b.gh)b.gh.classList.add("giu");vaso().classList.remove("del","hot");document.documentElement.classList.remove("n-pre");b.X.tipo([250,24]);b.Y.tipo([250,24]);b.r.to(0);b.s.to(1);
     if(!w.bl.includes(b)){if(g.nuovo){b.svanisci();w.disponi();vassoio()}else togli(b);return}
     w.disponi();if(g.nuovo)vassoio();w.salva();M.vibra(8)}
-  const cerca=t=>{const e=t.closest(".n-w");if(!e||e.classList.contains("copia"))return null;const g=GR[e.closest("#nim")?"im":e.closest("#nog")?"og":"tu"];return g&&g.trova(e.dataset.w)};
+  const cerca=t=>{const e=t.closest(".n-w");if(!e||e.classList.contains("copia"))return null;const g=GR[e.closest("#nun")?"un":e.closest("#nim")?"im":e.closest("#nog")?"og":"tu"];return g&&g.trova(e.dataset.w)};
   Casa.gesti.push(
     /* un pezzo del vassoio */
     (e,t)=>{const z=t.closest(".n-pz");if(!z||!mod)return null;return {muovi(dx,dy){if(this.on)return;if(this.t?dy<-8&&-dy>Math.abs(dx)*.6:Math.hypot(dx,dy)>6){const b=nasce(gri(),z.dataset.w,this.cx,this.cy);this.nuovo=true;z.style.opacity=0;solleva(this,b,true)}},fine(){if(this.on)posa(this)}}},

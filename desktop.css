@@ -45,6 +45,7 @@
   .sdi[aria-pressed="false"]>i{background:transparent}
   .sdi[aria-pressed="false"]>span,.sdi[aria-pressed="false"]>small{opacity:.45;text-decoration:line-through}
   .sdt{margin:0;padding:0 14px 6px;font:600 13px/17px var(--font);color:var(--mut)}
+  .sdt:not(:first-child){margin-top:10px}
   .sdlg .sdi{min-height:40px}
   .sdft{position:relative;display:flex;align-items:center;gap:10px}
   .sdadd{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 12px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 15px/1 var(--font);white-space:nowrap;transition:transform .3s cubic-bezier(.3,1.4,.5,1),filter .2s}

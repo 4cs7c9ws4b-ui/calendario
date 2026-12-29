@@ -955,7 +955,8 @@ section[aria-label="Calendario"],section[aria-label="Calendario insieme"]{overfl
 @media (max-width:389px){#stats .sthd{gap:6px}#stats .sthd h2{padding:0 10px;font-size:13px!important}#stats .statmore{font-size:12px}}
 @media (max-width:374px){#stats .sthd h2{height:26px;padding:0 9px;font-size:12px!important}#stats .statmore{font-size:11.5px;letter-spacing:-.01em}}
 #stats .statmore .sh{display:none}
-@media (max-width:339px){#stats .statmore .lg{display:none}#stats .statmore .sh{display:inline}#stats .tile .num{font-size:14px!important}#stats .tile .who{font-size:9.5px}}
+@media (max-width:379px){#stats .statmore .lg{display:none}#stats .statmore .sh{display:inline}}
+@media (max-width:339px){#stats .tile .num{font-size:14px!important}#stats .tile .who{font-size:9.5px}}
 @media (max-width:374px){#stats .tiles{gap:5px}#stats .tile .who{font-size:10px}#stats .tile .num{font-size:16px}}
 
 /* resoconto: filtri in una barra con la pillola che scivola, come la barra in basso */

@@ -41,7 +41,7 @@
       ops=[[nid,n],[id,P.impSenza(x,od)]];prima=[[nid,null],[id,x]]}
     else ops=[[id,n]];
     if(fatto&&k<=oggiK())n.fatti=[k];else delete n.fatti;
-    P.impGiorno(k);fai(P.impScrivi(ops),"Lo spostamento non è stato salvato",(sett?"Spostato solo questo ":"Spostato ")+aG(k),()=>P.impScrivi(prima))}
+    P.impGiorno(k);if(window.UNO)P.giorno(k);fai(P.impScrivi(ops),"Lo spostamento non è stato salvato",(sett?"Spostato solo questo ":"Spostato ")+aG(k),()=>P.impScrivi(prima))}
   function togliI(id,od){const x=P.impMe[id];if(!x)return;const sett=!!od&&P.impSett(x);
     fai(P.impScrivi([[id,sett?P.impSenza(x,od):null]]),"L’impegno non è stato tolto",sett?"Tolto solo quello del "+P.shortDay(od):"Impegno tolto",()=>P.impScrivi([[id,x]]))}
 
@@ -69,7 +69,7 @@
   const griglia=c=>$(CAL[c].g),giorni=c=>$$(":scope>.n-d",griglia(c)),dentro=(e,x,y,m)=>{const r=e.getBoundingClientRect();return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m};
   /* cosa si prende da una casella del mese, o dalla scheda sotto: el e' il pezzo toccato, su(k) lo porta su un giorno, via() lo toglie */
   function presa(c,el,k){
-    if(c==="im"){const id=el.dataset.id||el.dataset.ni,od=el.dataset.od,o=trova(id,od);return o&&{c,k,el,i:icoI(o),col:colI(o),n:o.x.titolo,s:oraI(o.x),su:z=>spostaI(id,od,z),via:()=>togliI(id,od)}}
+    if(c==="im"||el.dataset.id||el.dataset.ni){const id=el.dataset.id||el.dataset.ni,od=el.dataset.od,o=trova(id,od);return o&&{c,k,el,i:icoI(o),col:colI(o),n:o.x.titolo,s:oraI(o.x),su:z=>spostaI(id,od,z),via:()=>togliI(id,od)}}
     const t=turno(k);return t&&doc(k)?{c,k,el,i:icoT(t),col:colT(t),n:K.nomeB(t),s:lav(t)&&t.s?h5(t.s)+"–"+h5(t.e):"",su:z=>spostaT(k,z),via:()=>Casa.togliTurno(k)}:null}
   /* g e' il gesto in corso, o quello che hai preso */
   function prendi(g,o){g.on=true;g.o=o;g.mano=new Mano(g,o);g.t0=performance.now();g.h=g.z=g.v=null;o.el.classList.add("n-preso");H.classList.add("n-pre");griglia(o.c).closest(".n-cal").classList.add("tra");if(o.via)zonaVa(true);M.vibra(12);
@@ -119,7 +119,7 @@
       fine(via){clearTimeout(tm);if(this.sc)scorri(c,false);else if(this.mano)posa(this,via);
         else if(p){p.dito=false;const x=p.x.x,v=via?0:this.vx,l=x+v*.12;p.vai(via?0:l<-p.w*.32?1:l>p.w*.32?-1:0,v)}}}});
   /* sotto al calendario: si tiene premuta la scheda e si porta su un giorno */
-  Casa.gesti.push((e,t)=>{const b=t.closest(".n-sot .n-ti");if(!b||e.pointerType==="mouse"||t.closest(".mv")||!P.puoi())return null;const c=b.closest("#imday")?"im":"tu",o=presa(c,b,CAL[c].k());
+  Casa.gesti.push((e,t)=>{const b=t.closest(".n-sot .n-ti,.s-mese .u-r>button[data-nt],.s-mese .u-r.mio>button");if(!b||e.pointerType==="mouse"||t.closest(".mv")||!P.puoi())return null;const c=b.closest("#imday")?"im":"tu",o=presa(c,b,CAL[c].k());
     return o&&{ms:300,tieni(){o.el=$(".n-q",b)||b;prendi(this,o)},muovi(dx,dy){if(!this.on&&Math.hypot(dx,dy)>9)this.fermo=true},fine(via){if(this.on)posa(this,via)}}});
   $$(".n-gv,.n-sot").forEach(K.blocca);
   /* il menu del telefono, tenendo premuto, non deve aprirsi sopra a quello che hai in mano */
@@ -190,8 +190,8 @@
   const GUIDA={tu:["Trascina il turno su un giorno, oppure toccalo e poi tocca i giorni.","Ora tocca i giorni, uno dopo l’altro.","Tocca un turno qui sopra per cambiarlo, o trascinalo su un altro giorno."],
     im:["Trascina l’impegno su un giorno, oppure toccalo e poi tocca il giorno.","Ora tocca il giorno.","Tocca un impegno qui sopra per metterlo in questo giorno."]};
   function pezzi(){const {c,k}=PN;
-    if(c==="tu")return [passo(1,"Che turno è?",cheTurno(true)),passo(2,"In quali giorni?",'<p class="n-hin"></p><button type="button" class="n-lk" data-na="colora">Colora più giorni o falli ripetere</button>'),
-      passo(3,"Vuoi una nota?",casella("t|","Nota del turno","Facoltativa"))];
+    if(c==="tu")return (window.Unico&&k?[{k:"ud"+k,h:Unico.pannello(k)}]:[]).concat([passo(1,"Che turno è?",cheTurno(true)),passo(2,"In quali giorni?",'<p class="n-hin"></p><button type="button" class="n-lk" data-na="colora">Colora più giorni o falli ripetere</button>'),
+      passo(3,"Vuoi una nota?",casella("t|","Nota del turno","Facoltativa"))]);
     const L=[passo(1,"Che impegno è?",`<div class="n-tls">${P.cats().map(x=>tasto([x.id,x.nome,"",P.catIc(x),x.col])).join("")}<button type="button" class="n-tl pl" data-na="categorie" style="--c:var(--n-or)">${ic("piu")}<b>Nuova</b></button></div>`),passo(2,"In quale giorno?",'<p class="n-hin"></p>')];
     return k?L.concat({k:"dy"+k,h:titoloG(k)},K.carteG("im",k).map(x=>Object.assign({},x,{k:x.k+k}))):L}
   /* rilegge il pannello: cambia solo quello che serve */
@@ -203,6 +203,7 @@
     const ok=[!!(arm||(c==="tu"&&f.v)),!!d,c==="tu"&&!!d&&!!notaDi(k)];$$(".n-nu",s).forEach((e,i)=>{if(e.classList.contains("ok")!==ok[i]){e.classList.toggle("ok",ok[i]);if(!fermo)M.batte(e,.7)}});
     const p=$('[data-i="2"] .n-hin',s),y=GUIDA[c][arm?1:k?2:0];if(p.textContent!==y){if(fermo||!p.textContent)p.textContent=y;else M.sciogli(p,()=>{p.textContent=y},200)}
     const g=$('[data-i="2"] .n-gi',s),t=k?(dist(k)===0?"Oggi":dist(k)===1?"Domani":K.cap(P.GB[da(k).getDay()])+" "+da(k).getDate()):"";if(g.textContent!==t){if(fermo||!g.textContent)g.textContent=t;else M.scambia(g,()=>{g.textContent=t},0,6);if(t&&!fermo)M.spunta(g,0,.7)}
+    if(c==="tu"&&window.UNO){const h=$("header h2",PN.el),y=k?K.cap(K.lungo(k)):"Aggiungi turno";if(h.textContent!==y)h.textContent=y}
     const b=$(".n-cta",PN.el),x=d?"Fatto":arm?"Ora scegli il giorno":c==="tu"?"Scegli un turno":"Scegli un impegno";if(b.textContent!==x)M.sciogli(b,()=>{b.textContent=x},190);b.classList.toggle("no",!d);
     H.classList.toggle("n-sel",!!k);griglia(c).classList.toggle("arma",!!arm);if(arm){const a=$(`[data-tl="${CSS.escape(arm)}"]`,s);if(a)griglia(c).style.setProperty("--gc",a.style.getPropertyValue("--c"))}}
   function monta(c){PN.c=c;PN.f=nuovaF();PN.k=PN.arm="";const w=crea(`<div class="n-pnc"><aside class="n-pn" aria-label="Aggiungi"><header><h2>${c==="tu"?"Aggiungi turno":"Aggiungi impegno"}</h2><button type="button" class="n-rb1" data-na="pannello" aria-label="Chiudi" title="Chiudi">${ic("x")}</button></header><div class="n-pns"></div><button type="button" class="n-cta" data-na="pnfatto"></button></aside></div>`);
