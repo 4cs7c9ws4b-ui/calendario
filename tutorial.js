@@ -1,15 +1,14 @@
-/* La guida dell'app. Le cose da sapere stanno nelle scene di storie.js: sei al massimo, le stesse per tutti.
-   - Chi entra per la prima volta: tutte le scene, poi se vuole prova a colorare i turni sulla schermata vera (provaColora).
-   - Chi usava gia' l'app: solo le scene uscite dopo la sua ultima volta, una volta sola.
-   OGNI NOVITA' SI AGGIUNGE LI': aggiorna in storie.js la scena che ne parla e porta VER allo stesso numero.
-   Si riapre dal profilo, "Come funziona" (apriTutorial).
-   Qui ci sono i passi che illuminano un punto dell'app e ti fanno toccare le cose davvero, senza salvare niente:
-   la schermata per colorare i turni ha la sua spiegazione, che si riapre dal "?" in alto (apriColora): i suoi passi stanno in colora().
-   Nella pagina Account, con #guida, ti accompagna a collegare il partner.
+/* La guida dell'app: decide che cosa far vedere e quando, e tiene i passi che illuminano un punto vero dell'app.
+   - Chi entra per la prima volta: il giro di benvenuto (storie.js), poi se vuole prova a colorare i turni sulla schermata vera (provaColora).
+   - Chi usava gia' l'app: le novita' uscite dopo la sua ultima volta, spiegate passo passo (guida.js), una volta sola.
+   OGNI NOVITA' diventa un capitolo di guida.js, con v uguale a VER qui sotto.
+   Dal profilo, "Come funziona" apre l'indice con tutti i capitoli (apriTutorial).
+   I passi qui sotto fanno toccare le cose davvero, senza salvare niente: la schermata per colorare i turni ha la sua spiegazione,
+   che si riapre dal "?" in alto (apriColora) e sta in colora(). Nella pagina Account, con #guida, si collega il partner.
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=102,RELEASE=Date.UTC(2026,11,29,1,40);
+  var VER=103,RELEASE=Date.UTC(2026,11,29,11,6);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -307,20 +306,20 @@
   /* "Colora i tuoi turni": prima come si colora, poi come si ripetono, poi il resto */
   function colora(){
     return [
-      {card:1,sc:"colora",before:function(){prova("inizio");return 60},title:"Colora i tuoi turni",text:"Pensa ai pennarelli: scegli un turno in alto, poi colori i giorni in cui lo fai."},
-      {sel:"#cpens .pns",tap:1,tapSel:"[data-pn]",at:function(e){return e.querySelector("[data-pn]:not(.on)")||e.querySelector("[data-pn]")},only:1,pad:6,r:26,title:"Prima scegli un turno",text:"Tocca quello che ti serve: il bordo ti dice qual è scelto. È solo una prova, non salvo niente.",hint:"Tocca un turno",after:620},
-      {v:87,sel:"#cpens .clu",before:function(){prova("resta");return 0},pad:6,r:24,title:"E dove lavori",text:function(){return q("#cpens [data-lu]")?"Tocca il luogo: vale per il turno scelto, e il pallino colorato te lo ricorda. La prossima volta lo trovi già pronto.":"Se lavori in più posti, aggiungili qui: poi scegli il luogo mentre colori."}},
-      {sel:"#wcalbox",tap:1,tapSel:"[data-wd],[data-wcol]",pad:6,inb:14,title:"Poi tocca un giorno",text:"Prende il colore del turno, con l’ora di inizio e di fine. Se lo tocchi ancora, torna com’era.",hint:"Tocca un giorno",wait:function(){return fv()>0},after:760},
-      {sel:"#wcalbox",free:1,swipe:1,pad:6,inb:14,title:"Tanti giorni in un colpo",text:function(){return pc()?"Tieni premuto il mouse e trascinalo su una riga: si colorano tutti insieme.":"Passa il dito su una riga, senza alzarlo: i giorni si colorano tutti insieme."},hint:function(){return pc()?"Trascina il mouse su più giorni":"Passa il dito su più giorni"},base:fv,done:function(b){return !document.querySelector(".wgrid.dip")&&Math.abs(fv()-b)>1},late:4500,after:800},
+      {card:1,sc:"colora",before:function(){prova("inizio");return 60},title:"Colora i tuoi turni",text:"È come usare i pennarelli: scegli un turno in alto e colori i giorni in cui lo fai."},
+      {sel:"#cpens .pns",tap:1,tapSel:"[data-pn]",at:function(e){return e.querySelector("[data-pn]:not(.on)")||e.querySelector("[data-pn]")},only:1,pad:6,r:26,title:"Prima scegli un turno",text:"Tocca quello che ti serve: il bordo indica il turno scelto. È solo una prova, non salvo niente.",hint:"Tocca un turno",after:620},
+      {v:87,sel:"#cpens .clu",before:function(){prova("resta");return 0},pad:6,r:24,title:"Poi il luogo di lavoro",text:function(){return q("#cpens [data-lu]")?"Tocca il luogo: vale per il turno scelto, e il pallino colorato te lo ricorda. La prossima volta sarà già pronto.":"Se lavori in più posti, aggiungili qui. Poi scegli il luogo mentre colori."}},
+      {sel:"#wcalbox",tap:1,tapSel:"[data-wd],[data-wcol]",pad:6,inb:14,title:"Poi tocca un giorno",text:"Il giorno prende il colore del turno, con l’ora di inizio e di fine. Se lo tocchi di nuovo, torna com’era.",hint:"Tocca un giorno",wait:function(){return fv()>0},after:760},
+      {sel:"#wcalbox",free:1,swipe:1,pad:6,inb:14,title:"Tanti giorni insieme",text:function(){return pc()?"Tieni premuto il mouse e trascinalo su una riga: si colorano tutti insieme.":"Passa il dito su una riga, senza alzarlo: i giorni si colorano tutti insieme."},hint:function(){return pc()?"Trascina il mouse su più giorni":"Passa il dito su più giorni"},base:fv,done:function(b){return !document.querySelector(".wgrid.dip")&&Math.abs(fv()-b)>1},late:4500,after:800},
       cp(B.tutta,{v:94,before:null}),
       {sel:"#cundo",when:function(){return !!q("#cundo")},cc:1,tap:1,pad:6,r:18,title:"Hai sbagliato? Annulla",text:"Torna indietro di un passo alla volta. Provalo adesso.",after:700},
-      {sel:"#anext",when:function(){return !!q("#anext")&&!q(".cq")},cc:1,pad:6,title:"Quando hai finito, salvi",text:"Un tocco solo e salvi tutti i giorni colorati, anche di mesi diversi. Finché non lo tocchi non cambia niente."},
-      {card:1,sc:"ripete",before:function(){prova("inizio");return 60},title:"Se i turni si ripetono",text:"Colora solo la prima volta. L’app capisce come si ripetono e ti chiede se deve continuare lei.",btns:[{t:"Fammi vedere",main:1,next:1}]},
-      {sel:"#wcalbox .wgrid:not(.wghost)",before:function(){return prova("sett")},pad:8,r:24,inb:14,title:"Una settimana basta",text:"Ho colorato dal lunedì al venerdì con lo stesso turno. Le lettere chiare sono i giorni che l’app aggiungerebbe da sola."},
-      {sel:".cq",pad:6,title:"L’app ti fa una domanda",text:"«Sì, continua» riempie anche le settimane dopo, finché non la fermi. «No, solo questi» salva soltanto i giorni che hai colorato tu."},
-      {sel:"#wcalbox .wgrid:not(.wghost)",before:function(){return prova("giro")},pad:8,r:24,inb:14,title:"Va bene anche per la rotazione",text:"Per esempio due mattine, due pomeriggi e due liberi. Colora un giro e l’inizio del prossimo: appena ricomincia, l’app te lo chiede."},
+      {sel:"#anext",when:function(){return !!q("#anext")&&!q(".cq")},cc:1,pad:6,title:"Quando hai finito, salvi",text:"Con un tocco salvi tutti i giorni colorati, anche di mesi diversi. Finché non lo tocchi, non cambia niente."},
+      {card:1,sc:"ripete",before:function(){prova("inizio");return 60},title:"Se i turni si ripetono",text:"Li colori solo la prima volta. L’app capisce come si ripetono e ti chiede se deve continuare lei.",btns:[{t:"Fammi vedere",main:1,next:1}]},
+      {sel:"#wcalbox .wgrid:not(.wghost)",before:function(){return prova("sett")},pad:8,r:24,inb:14,title:"Una settimana basta",text:"Qui ho colorato dal lunedì al venerdì con lo stesso turno. I giorni con l’orario più chiaro sono quelli che l’app aggiungerebbe da sola."},
+      {sel:".cq",pad:6,title:"L’app ti fa una domanda",text:"Con «Sì, continua» riempie anche le settimane successive, finché non la fermi. Con «No, solo questi» salva soltanto i giorni che hai colorato tu."},
+      {sel:"#wcalbox .wgrid:not(.wghost)",before:function(){return prova("giro")},pad:8,r:24,inb:14,title:"Anche per i turni a rotazione",text:"Per esempio due mattine, due pomeriggi e due giorni liberi. Colora un giro intero e l’inizio del successivo: l’app riconosce lo schema e te lo chiede."},
       {sel:"#cpens .pps",before:function(){prova("inizio");return 0},pad:6,r:28,title:"Libero, ferie e malattia",text:"Si colorano allo stesso modo. «Togli» invece cancella quello che avevi salvato in un giorno."},
-      {sel:"#cpens [data-pnew]",pad:6,title:"Un orario diverso dal solito?",text:"Con «Altro orario» scegli inizio, fine, pausa e luogo. Se gli dai anche un nome, resta qui fra i tuoi turni."},
+      {sel:"#cpens [data-pnew]",pad:6,title:"Un orario diverso dal solito?",text:"Con «Altro orario» scegli inizio, fine, pausa e luogo. Se lavori in due parti scegli «Spezzato». Se gli dai un nome, resta qui fra i tuoi turni."},
       {v:89,card:1,sc:"tinte",title:"Un colore per ogni turno",text:"Hai tanti turni? Dai a ognuno il suo colore: lo riconosci al volo, sui tasti e in tutto il calendario.",btns:[{t:"Fammi vedere",main:1,next:1}]},
       {v:89,sel:"#addpage [data-fved]",tap:1,pad:6,r:18,title:"Tocca Modifica",text:function(){return NUOVO?"Mattina e Pomeriggio sono due esempi: qui metti i tuoi turni veri, con orario, luogo e colore.":"Qui cambi nome, colore, orario, pausa e luogo dei tuoi turni."},wait:sheetOn,after:620},
       B.leve,
@@ -328,7 +327,7 @@
       {v:89,sel:function(){var l=q("#ish .iclist");return l&&innerHeight-l.offsetHeight>330?l:q("#ish .fvr")},tap:1,tapSel:".fvr",at:function(e){return e.querySelector(".fvr")||e},pad:4,r:26,title:"Tocca un turno",text:"Si apre la sua scheda: il colore si sceglie lì.",hint:"Tocca un turno",wait:function(){return !!q("#fcol")},after:760},
       {v:89,sel:"#fcol",tap:1,tapSel:"[data-fc]",at:function(e){return [].filter.call(e.querySelectorAll("[data-fc]:not(.on)"),function(b){return !b.textContent})[4]||e.querySelector("[data-fc]:not(.on)")},only:1,pad:6,title:"Scegli il colore",text:function(){return tinte()?"La lettera dentro un cerchio dice chi usa già quel colore. Tocca quello che vuoi.":"Toccane uno e guarda il cerchio accanto al nome: cambia subito."},hint:"Tocca un colore",after:1000},
       {v:89,sel:"#ish [data-fok]",free:1,pad:6,title:"Ti piace? Salvalo",text:"Lo ritrovi sul tasto, nei giorni che colori e in tutto il calendario. Se invece vai avanti, non cambia niente.",done:function(){return !q("#ish [data-fok]")},late:500,poi:"#ish .iclist",after:1300},
-      {card:1,sc:"ferma",before:chiudi,title:"Cambiare idea è facile",text:"Quando i turni si ripetono, sotto il calendario trovi questa scheda. «Cambia» per correggerli, «Ferma» per smettere. Ferie e giorni messi da te restano."}
+      {card:1,sc:"ferma",before:chiudi,title:"Cambiare idea è facile",text:"Quando i turni si ripetono, sotto al calendario trovi questa scheda. Con «Cambia» li correggi, con «Ferma» smettono di ripetersi. Le ferie e i giorni segnati da te restano."}
     ]}
   var NUOVO=false;
   function tinte(){return document.documentElement.classList.contains("tinte")}
@@ -343,18 +342,17 @@
     salva:{sel:"#anext",when:function(){return !!q("#anext")&&!q(".cq")},cc:1,pad:6,title:"Poi salvi",text:"Finché non tocchi qui non cambia niente. Se sbagli, «Annulla» torna indietro di un passo."},
     ripete:{sel:".cq",before:function(){return prova("sett")},pad:6,title:"Si ripete? Ci pensa l’app",text:"Colora una settimana, o un giro della tua rotazione: l’app riconosce lo schema e può continuarlo da sola."},
     altri:{sel:"#cpens .pps",before:function(){prova("inizio");return 0},pad:6,r:28,title:"Libero, ferie e malattia",text:"Si colorano allo stesso modo. Con «Togli» svuoti un giorno già salvato."},
-    tutta:{sel:"#cquanto",before:function(){prova("inizio");return 60},free:1,pad:6,r:22,title:"Una settimana con un tocco",text:"Scegli «Settimana», o «Lun – Ven», poi tocca un giorno: li colora tutti insieme. In ogni riquadro leggi da che ora a che ora lavori."},
-    leve:{sel:function(){return q("#ish .fvr:has([data-fvis])")||q("#ish [data-fvis]")},pad:4,r:24,title:"Un turno non lo fai più?",text:"Spegni la sua levetta: sparisce dai tasti, ma nei giorni già segnati resta. Quando ti serve lo riaccendi."},
+    tutta:{sel:"#cquanto",before:function(){prova("inizio");return 60},free:1,pad:6,r:22,title:"Una settimana con un tocco",text:"Scegli «Settimana», o «Lun – Ven», poi tocca un giorno: li colora tutti insieme. In ogni casella leggi da che ora a che ora lavori."},
+    leve:{sel:function(){return q("#ish .fvr:has([data-fvis])")||q("#ish [data-fvis]")},pad:4,r:24,title:"Un turno non lo fai più?",text:"Spegni la sua levetta: sparisce dai tasti, ma resta nei giorni già segnati. Quando ti serve, lo riaccendi."},
     tuoi:{sel:"#addpage [data-fved]",before:function(){prova("inizio");return 60},pad:6,r:18,title:"Metti i tuoi turni",text:"Con «Modifica» scegli nome, orario, luogo e colore di ogni turno, e spegni quelli che non fai."}
   };
 
   /* ---------- i percorsi ---------- */
-  /* da: l'ultima versione vista, 0 per vedere tutto e poi provare */
+  /* da: l'ultima versione vista, 0 per chi entra adesso: il benvenuto, la domanda di unico.js (come usi il calendario) e la prova coi colori */
   function guida(da){
-    closeAll();
-    /* finite le scene, unico.js puo' fare la sua domanda (come usi il calendario); chi vuole provare a colorare risponde prima */
-    var via=function(){seen();window.__guidaOk=1},chiedi=function(){var U=window.Unico;if(U&&U.domanda&&window.Casa.k.pref().pro===undefined)U.domanda(false,provaColora);else provaColora()};
-    window.Storie.guida(da,da?{si:da<99?"Inizia":"Ho capito",via:via}:{si:"Prova a colorare i turni",no:lsGet(kOld())?"Chiudi":"Entra nell’app",via:via,poi:chiedi});
+    closeAll();var via=function(){seen();window.__guidaOk=1};
+    if(da){window.Guida.apri({da:da,ver:VER,via:via});return}
+    window.Storie.benvenuto({si:"Prova a colorare i turni",no:"Entra nell’app",via:via,poi:function(){var U=window.Unico;if(U&&U.domanda&&window.Casa.k.pref().pro===undefined)U.domanda(false,provaColora);else provaColora()}});
   }
   /* dopo le scene: la schermata vera dei turni, in cinque passi */
   function provaColora(){
@@ -395,7 +393,7 @@
     ]);
   }
 
-  window.apriTutorial=function(){setTimeout(function(){guida(0)},60)};
+  window.apriTutorial=function(){setTimeout(function(){closeAll();window.Guida.apri({ver:VER})},60)};
   window.apriColora=function(){if(!T)(breve()?coloraB:soloColora)()};
 
   /* parte da sola, finita l'animazione d'apertura: la prima volta tutta la guida, a chi c'era gia' le scene nuove */
@@ -404,7 +402,7 @@
     return;
   }
   function decide(){
-    if(!window.__fbUid||visto()>=VER||T||document.querySelector("#co,#sto")){window.__guidaOk=1;return}
+    if(!window.__fbUid||visto()>=VER||T||document.querySelector("#co,#sto,#gui")){window.__guidaOk=1;return}
     var me=window.__fbMe||{},cr=me.creato,ms=cr?(cr.toMillis?cr.toMillis():cr.seconds?cr.seconds*1000:0):0;
     if(lsGet(kOld())||visto()||(ms&&ms<RELEASE))guida(visto()||1);else guida(0);
   }

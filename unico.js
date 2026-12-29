@@ -251,7 +251,7 @@ window.Unico=window.UNO&&(function(){
   function pagina(t){const L={arrivo:["oggi"],miei:["casa","mese"],insieme:["ins"]}[t];if(!L)return;
     const g=oggiK();if(g!==oggi0){if(sel===oggi0)scegli0(g);oggi0=g}
     if(P.attesa){if(t==="arrivo"){scrivi1(qs(".s-str",BOX.oggi),'<div class="u-sk"></div>');Casa.home("arrivo")}else if(t==="miei")scrivi1(BOX.casa,`<section class="s-card"><p class="u-cn">${P.NOK?"I dati non sono disponibili. Riapri la pagina tra poco.":"Sto leggendo turni e impegni…"}</p></section>`),scrivi1(BOX.mese,"");return}
-    if(!chiesto&&K.pref().pro===undefined){chiesto=1;let n=0;/* prima la guida, o le novita' (tutorial.js dice quando ha finito), poi la domanda */const f=()=>{if(K.pref().pro!==undefined||qs("#udm"))return;if(qs("#sto,#ish,#intro,#co,#nape")||!window.__guidaOk&&++n<50)setTimeout(f,400);else domanda()};f()}
+    if(!chiesto&&K.pref().pro===undefined){chiesto=1;let n=0;/* prima la guida, o le novita' (tutorial.js dice quando ha finito), poi la domanda */const f=()=>{if(K.pref().pro!==undefined||qs("#udm"))return;if(qs("#sto,#gui,#ish,#intro,#co,#nape")||!window.__guidaOk&&++n<50)setTimeout(f,400);else domanda()};f()}
     pronto();scala();if(window.Clienti)Clienti.segui();if(t==="arrivo"){scrivi1(qs(".s-str",BOX.oggi),striscia());Casa.home("arrivo");return}
     if(t==="miei"&&Casa.categorie)Casa.categorie();for(const id of L)scrivi1(BOX[id],PAG[id]())}
   const disegna=()=>pagina(P.tab),rifai=()=>P.renderAll();
