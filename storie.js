@@ -3,11 +3,12 @@
    Va avanti da sola; si scorre di lato, e tenendo premuto si ferma. Sul telefono la scena sta in un telefono, sul computer in una finestra col menu a sinistra.
    Tutto quello che si muove in una scena e' un'animazione del browser: cosi' la pausa le ferma tutte insieme, puntini compresi.
    OGNI NOVITA' PASSA DA QUI: non si aggiunge una scena in piu', si aggiorna quella che ne parla (testo e disegno) e si alza la sua v;
-   porta allo stesso numero VER in tutorial.js. Le scene restano sei al massimo. */
+   porta allo stesso numero VER in tutorial.js. Le scene restano sei al massimo.
+   Una novita' puo' avere un disegno suo (n.s): lo vede solo chi c'era gia', la guida intera tiene la scena di sempre. */
 window.Storie=(function(){
   const M=window.Moto,RED=M.RED,svg=(d,c)=>`<svg viewBox="0 0 24 24"${c?` class="${c}"`:""} aria-hidden="true">${d}</svg>`,OK='<path pathLength="1" d="M5 12.800l4.600 4.600L19 7.300"/>',
     PESO='<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',LAVORO='<rect x="3" y="7.500" width="18" height="12.500" rx="3.500"/><path d="M9 7.500V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.500M3 13h18"/>',SOLE='<circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/>',DENTE='<path d="M12 6.200c-1.600-1.200-3.300-1.700-4.800-1.100C5 6 4.500 8.600 5.300 11c.6 1.700.9 3 1.100 4.800.2 1.900.6 3.700 1.700 3.700 1.500 0 1.300-4.800 3.900-4.800s2.400 4.800 3.900 4.800c1.100 0 1.500-1.800 1.700-3.700.2-1.800.5-3.100 1.100-4.800.8-2.400.3-5-1.900-5.900-1.500-.6-3.200-.1-4.800 1.100z"/>',
-    CUORE='<path d="M12 20.500s-8-4.900-8-11A4.500 4.500 0 0 1 12 6.700a4.500 4.500 0 0 1 8 2.800c0 6.100-8 11-8 11z"/>',FRECCIA='<path d="M5 3l14.500 8.200-6.300 1.500-3.300 5.800z"/>',
+    CUORE='<path d="M12 20.500s-8-4.900-8-11A4.500 4.500 0 0 1 12 6.700a4.500 4.500 0 0 1 8 2.800c0 6.100-8 11-8 11z"/>',LINK='<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>',CARR='<path d="M3 4.500h2.200l2.300 10.500h9.700l2-7.500H6.200"/><circle cx="9" cy="19" r="1.200"/><circle cx="16" cy="19" r="1.200"/>',FRECCIA='<path d="M5 3l14.500 8.200-6.300 1.500-3.300 5.800z"/>',
     C={M:"var(--cyan)",P:"var(--vio)",L:"var(--mint)",N:"var(--n-notte)",R:"#FF2D55",W:"#0A84FF",V:"#1E9E4A"},E="cubic-bezier(.22,1,.36,1)",PIU="cubic-bezier(.45,.05,.3,1)";
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const pc=()=>innerWidth>=1000;
@@ -55,35 +56,40 @@ window.Storie=(function(){
   /* ================================ le scene ================================ */
   const V={
     /* turni, lavoro e impegni in fila; tocchi un giorno della settimana e tutta la pagina passa a quel giorno */
-    oggi:{ms:9000,h:()=>app(`<div class="bx wk"><i class="cu"></i>${["P","L","M","M","L","N","N"].map((t,i)=>`<div><em>${"LMMGVSD"[i]}</em><b>${i+4}</b>${pl(t)}<s>${{P:"4h",L:"10h",M:"3h",N:"9h"}[t]}</s></div>`).join("")}</div>
-        <div class="bx gio"><div>${riga("rl","Anna Moretti","Sopralluogo","9:00",LAVORO,C.W)}${riga("ri","Dentista","Portare la lastra","11:30",DENTE,"#30B0C7")}${riga("rt","Turno di pomeriggio","Cavana","14:00",SOLE,C.P)}</div>
-        <div>${riga("rt","Turno di mattina","Viale","7:00",SOLE,"#FF9F0A")}${riga("rl","Luca Ferri","Consulenza","16:00",LAVORO,C.W)}${riga("ri","Palestra","Schiena e bicipiti","18:30",PESO,"#34C759")}</div></div>`),
+    oggi:{ms:9000,h:()=>{const L=conC();return app(`<div class="bx wk"><i class="cu"></i>${["P","L","M","M","L","N","N"].map((t,i)=>`<div><em>${"LMMGVSD"[i]}</em><b>${i+4}</b>${pl(t)}${L?`<s>${{P:"4h",L:"10h",M:"3h",N:"9h"}[t]}</s>`:""}</div>`).join("")}</div>
+        <div class="bx gio"><div>${L?riga("rl","Anna Moretti","Sopralluogo","9:00",LAVORO,C.W):riga("ri","Spesa","Pane, latte, frutta","9:00",CARR,"#30B0C7")}${riga("ri","Dentista","Portare la lastra","11:30",DENTE,"#5AC8FA")}${riga("rt","Turno di pomeriggio","Cavana","14:00",SOLE,C.P)}</div>
+        <div>${riga("rt","Turno di mattina","Viale","7:00",SOLE,"#FF9F0A")}${L?riga("rl","Luca Ferri","Consulenza","16:00",LAVORO,C.W):riga("ri","Caffè con Sara","In centro","16:00",CUORE,"#FF375F")}${riga("ri","Palestra","Schiena e bicipiti","18:30",PESO,"#34C759")}</div></div>`)},
       via(x){const G=x.$$(".wk>div"),t=3400,L=x.$$(".gio>div"),R=x.$$(".rg");x.sale(x.$(".wk"),100);x.sale(x.$(".gio"),220);
-        G.forEach((g,i)=>{x.va(g.querySelector(".pl"),[{clipPath:"inset(100% 0 0 0 round 11px)"},{clipPath:"inset(0% 0 0 0 round 11px)"}],480+i*60);x.sale(g.lastChild,700+i*60,8)});
+        G.forEach((g,i)=>{x.va(g.querySelector(".pl"),[{clipPath:"inset(100% 0 0 0 round 11px)"},{clipPath:"inset(0% 0 0 0 round 11px)"}],480+i*60);if(g.querySelector("s"))x.sale(g.querySelector("s"),700+i*60,8)});
         R.slice(0,3).forEach((r,i)=>x.sale(r,520+i*110,16));
         x.poi(x.$(".cu"),[{transform:"none"},{transform:`translateX(${G[3].offsetLeft-G[0].offsetLeft}px)`}],t);x.batte(G[3],t-20);
         x.poi(L[0],[{opacity:1,transform:"none"},{opacity:0,transform:"translateX(-26px)"}],t+100,"scatto");L[1].style.opacity=RED.matches?1:"";R.slice(3).forEach((r,i)=>x.va(r,[{opacity:0,transform:"translateX(30px)"},{opacity:1,transform:"none"}],t+220+i*70));
         x.dito(x.tocco(t,G[3]).concat([[t+900,G[3]]]))}},
-    /* da Oggi al Calendario, e gli orari liberi abbastanza lunghi per quello che ti serve */
-    liberi:{ms:9500,h:()=>app(`<div class="pg"><div class="ps"><section><div class="he">${turno("Turno di pomeriggio",14,22,"Cavana")}</div><div class="bx">${riga("ri","Palestra","Schiena e bicipiti","10:30",PESO,"#34C759")}</div></section>
-        <section><div class="bx lb"><h4>${svg('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>')}Orari liberi<small>18 ore in 3 giorni</small></h4><div class="sg"><i></i><b>30 min</b><b>1 ora</b><b>2 ore</b></div>
-        ${[["Domani",["9 – 12","!13 – 14"]],["Gio 7",["!9 – 10","15 – 19"]],["Ven 8",["9 – 13","16 – 19"]]].map(([g,L])=>`<p><b>${g}</b>${L.map(o=>`<u${o[0]==="!"?' class="co"':""}>${o.replace("!","")}</u>`).join("")}</p>`).join("")}</div></section></div></div>`),
-      via(x){const P=x.$(".ps"),O=x.$$(".vo"),W=P.firstElementChild.offsetWidth+16,B=x.$$(".lb .sg b"),U=x.$$(".lb u"),pcs=pc();x.sale(P,120,26);
-        const t=pcs?1700:1900,q=5000,f=x.$$(".lb u:not(.co)")[1],z=x.pos(P.firstElementChild);
-        x.poi(P,[{transform:"none"},{transform:`translateX(${-W}px)`}],t,"pagina");x.voce(0,1,t+60);U.forEach((u,i)=>x.pop(u,t+420+i*70,.7));
-        x.poi(x.$(".lb .sg i"),[{transform:"none"},{transform:"translateX(200%)"}],q);x.$$(".lb .co").forEach((u,i)=>x.poi(u,[{opacity:1,transform:"none"},{opacity:.16,transform:"scale(.9)"}],q+160+i*60,"scatto"));
-        x.batte(f,7200);x.poi(f,[{backgroundColor:"color-mix(in srgb,#30D158 24%,var(--card))"},{backgroundColor:"#1E9E4A",color:"#fff"}],7220,"scatto");
-        /* la seconda pagina e' ancora di lato: i punti da toccare si contano da dove arrivera' */
-        const la=e=>{const p=x.pos(e);return RED.matches?p:[p[0]-W,p[1]]},a=[z[0]+82,z[1]+30],b=[z[0]-82,z[1]+30];
-        x.dito((pcs?x.tocco(t,O[1]):[[1500,a],[1860,a,1],[2300,b,1],[2420,b]]).concat(x.tocco(q,la(B[2])),x.tocco(7200,la(f)),[[8000,la(f)]]))}},
-    /* un lavoro nuovo: gli orari liberi, uno occupato da una cosa tua, e la cosa tua che si sposta */
-    lavoro:{ms:10000,h:()=>app(`<div class="bx cli"><i>${svg(LAVORO)}</i><span>Luca Ferri</span></div><div class="bx ol"><small>Orari liberi, domani</small><div>${["9:00","11:00","12:00","15:00","16:00","18:00"].map((o,i)=>`<b${i===5?' class="im"':""}>${o}${i===5?"<em>Palestra</em>":""}<u></u></b>`).join("")}</div></div>
-        <div class="bx sp"><i>${svg(PESO)}</i><p><span>Palestra</span><small>Passa alle <b>19:00</b></small></p><em>${svg(OK)}</em></div><div class="ag"><span>Scegli un’ora</span><span>Aggiungi, domani alle 18</span></div><div class="cpz"><i>${svg(OK)}</i>Luca Ferri, domani alle 18</div>`),
-      via(x){const H=x.$$(".ol b"),p=H[5],A=x.$$(".ag span"),s=x.$(".sp"),n=x.$(".cli span");x.sale(x.$(".cli"),100);x.sale(x.$(".ol"),200);H.forEach((e,i)=>x.pop(e,420+i*75,.7));x.sale(x.$(".ag"),340);
-        x.va(n,[{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)"}],900,"morbida",{duration:700,easing:"steps(10)"});
-        x.va(p.lastChild,[{opacity:0},{opacity:1}],3000,"scatto");x.batte(p,2980);x.sale(s,3250,24);x.muta(A[0],A[1],3100);x.pop(s.querySelector("em"),3700,.1);x.segno(s.querySelector("em path"),3850);
-        x.batte(x.$(".ag"),6000);x.va(x.$(".cpz"),[{opacity:0,filter:"blur(10px)",transform:"translateY(-26px) scale(.7)"},{opacity:1,filter:"blur(0px)",transform:"none"}],6250);x.segno(x.$(".cpz path"),6500);
-        x.dito([].concat(x.tocco(3000,p),x.tocco(6000,x.$(".ag")),[[6700,x.$(".ag")]]))}},
+    /* scegli chi ha la precedenza; poi un impegno di quelli: gli orari liberi, uno occupato da una cosa tua, e la cosa tua che si sposta */
+    lavoro:{ms:10500,h:()=>app(`<div class="bx pre"><small>Chi ha la precedenza</small><div>${[["Lavoro",C.W],["Figli","#FF9F0A"],["Salute","#30B0C7"]].map(([n,c])=>`<span style="--c:${c}"><i></i>${n}<u></u></span>`).join("")}</div></div><div class="bx ol"><small>Riunione a scuola, domani</small><div>${["9:00","11:00","12:00","15:00","16:00","18:00"].map((o,i)=>`<b${i===5?' class="im"':""}>${o}${i===5?"<em>Palestra</em>":""}<u></u></b>`).join("")}</div></div>
+        <div class="bx sp"><i>${svg(PESO)}</i><p><span>Palestra</span><small>Passa alle <b>19:00</b></small></p><em>${svg(OK)}</em></div><div class="ag"><span>Scegli un’ora</span><span>Aggiungi, domani alle 18</span></div><div class="cpz"><i>${svg(OK)}</i>Riunione, domani alle 18</div>`),
+      via(x){const H=x.$$(".ol b"),p=H[5],A=x.$$(".ag span"),s=x.$(".sp"),Z=x.$$(".pre span");x.sale(x.$(".pre"),100);Z.forEach((e,i)=>x.pop(e,260+i*80,.7));x.va(Z[1].lastChild,[{opacity:0,transform:"scale(1.12)"},{opacity:1,transform:"none"}],1500,"scatto");x.batte(Z[1],1480);x.sale(x.$(".ol"),1900);H.forEach((e,i)=>x.pop(e,2050+i*60,.7));x.sale(x.$(".ag"),2000);
+        x.va(p.lastChild,[{opacity:0},{opacity:1}],3700,"scatto");x.batte(p,3680);x.sale(s,3950,24);x.muta(A[0],A[1],3800);x.pop(s.querySelector("em"),4400,.1);x.segno(s.querySelector("em path"),4550);
+        x.batte(x.$(".ag"),6500);x.va(x.$(".cpz"),[{opacity:0,filter:"blur(10px)",transform:"translateY(-26px) scale(.7)"},{opacity:1,filter:"blur(0px)",transform:"none"}],6750);x.segno(x.$(".cpz path"),7000);
+        x.dito([].concat(x.tocco(1500,Z[1]),x.tocco(3700,p),x.tocco(6500,x.$(".ag")),[[7200,x.$(".ag")]]))}},
+    /* il turno in due parti, la pillola divisa nel mese, e la legenda che segue: nuovo turno, nuovo colore */
+    spezza:{ms:10000,h:()=>app(`<div class="sg du"><i></i><b>Unico</b><b>Spezzato</b></div><div class="bx oz"><div><span>Dalle</span><b>9:00</b><span>alle</span><b><span>17:00</span><span>13:00</span></b></div><div><span>Dalle</span><b>17:00</b><span>alle</span><b>21:00</b></div></div>${griglia(14)}<div class="lg"><span style="--c:${C.M}"><i></i>Mattina</span><span style="--c:var(--n-or)"><i></i>Spezzato</span><span style="--c:${C.L}"><i></i>Libero</span></div>`,"Mese"),
+      via(x){const S=x.$$(".sg b"),O=x.$$(".oz>div"),n=O[0].querySelectorAll("b span"),L=x.$$(".lg span"),c2="#AF52DE",G=x.$$(".gr>span"),t=1500;x.sale(x.$(".sg"),80);x.sale(x.$(".oz"),180);apreGriglia(x,260);[0,1,2].forEach(i=>x.pop(metti(x,i,"M"),600+i*60,.7));[5,6,12,13].forEach((i,k)=>x.pop(metti(x,i,"L"),800+k*60,.7));
+        x.poi(x.$(".sg i"),[{transform:"none"},{transform:"translateX(100%)"}],t);x.batte(S[1],t-20);x.muta(n[0],n[1],t+140);x.va(O[1],[{opacity:0,transform:"translateY(-16px)"},{opacity:1,transform:"none"}],t+200);
+        const sp=[3,4,8].map(i=>{G[i].insertAdjacentHTML("beforeend",`<i class="sz"><u>${ore(9,13).replace(/<\/?u>/g," ")}</u><u>${ore(17,21).replace(/<\/?u>/g," ")}</u></i>`);return G[i].lastElementChild});sp.forEach((e,i)=>x.pop(e,3500+i*420,.6));x.sale(x.$(".lg"),420);
+        /* la voce nuova si fa largo fra le altre */
+        x.va(L[1],[{opacity:0,transform:"scale(.5)"},{opacity:1,transform:"none"}],3620,"gioia");
+        /* cambi colore: pillole e legenda insieme */
+        const q=6400;x.batte(sp[0],q-20);sp.forEach((e,i)=>[...e.children].forEach(u=>x.poi(u,[{backgroundColor:"color-mix(in srgb,#FF9F0A 30%,var(--bg))"},{backgroundColor:`color-mix(in srgb,${c2} 30%,var(--bg))`}],q+i*70,"morbida",{duration:520})));x.poi(L[1].firstChild,[{backgroundColor:"#FF9F0A"},{backgroundColor:c2}],q+120,"morbida",{duration:520});x.batte(L[1],q+140);
+        x.dito([].concat(x.tocco(t,S[1]),[[3080,G[3]],[3480,G[3],1],[3640,G[3]],[3900,G[4],1],[4320,G[8],1],[4460,G[8]]],x.tocco(q,G[3]),[[q+700,G[3]]]))}},
+    /* gli orari liberi, il cliente che ne chiede uno, e tu che accetti */
+    clienti:{ms:9500,h:()=>app(`<div class="bx ol lv"><small>I tuoi orari liberi, domani</small><div>${["9:00","10:00","11:00","15:00","16:00","17:00"].map((o,i)=>`<b>${o}${i===4?`<s>${"16:00"}<em>Marco</em></s>`:""}</b>`).join("")}</div></div>
+        <div class="bx rc"><div class="cli"><i>${svg(LINK)}</i><p><span>Marco Bianchi</span><small>Consulenza, 1 ora</small></p><small>Domani<br>16 – 17</small></div><div class="tb"><b>Accetta</b><span>Altra ora</span><span>No</span></div></div><div class="cpz"><i>${svg(OK)}</i>Marco, domani alle 16</div>`),
+      via(x){const H=x.$$(".ol b"),p=H[4],s=p.querySelector("s"),a=x.$(".tb b"),r=x.$(".rc");x.sale(x.$(".ol"),100);H.forEach((e,i)=>x.pop(e,320+i*75,.7));
+        x.va(r,[{opacity:0,transform:"translateY(70px) scale(.94)"},{opacity:1,transform:"none"}],2300);x.poi(p,[{boxShadow:"inset 0 0 0 0 #0A84FF"},{boxShadow:"inset 0 0 0 2.5px #0A84FF"}],2360,"scatto");x.batte(p,2340);
+        x.batte(a,4700);x.va(s,[{opacity:0,transform:"scale(.8)"},{opacity:1,transform:"none"}],4900,"gioia");x.poi(r,[{opacity:1},{opacity:.4}],5100,"morbida");
+        x.va(x.$(".cpz"),[{opacity:0,filter:"blur(10px)",transform:"translateY(-26px) scale(.7)"},{opacity:1,filter:"blur(0px)",transform:"none"}],5000);x.segno(x.$(".cpz path"),5250);
+        x.dito([].concat(x.tocco(4700,a),[[5500,a]]))}},
     /* un turno, un tocco, cinque giorni; e le altre settimane le riempie l'app */
     colora:{ms:10500,h:()=>app(`<div class="pn">${[["Mattina","M"],["Pomeriggio","P"],["Libero","L"]].map(([n,t])=>`<span style="--c:${T[t][0]}">${n}<u></u></span>`).join("")}</div><div class="sg"><i></i><b>Un giorno</b><b>Lun – Ven</b><b>Settimana</b></div>${griglia(21)}<div class="do"><span>Vuoi che continui così?</span><b>Sì, continua</b></div><div class="cpz"><i>${svg(OK)}</i>15 giorni salvati</div>`,"Mese"),
       via(x){const G=x.$$(".gr>span"),P=x.$$(".pn>span"),B=x.$$(".sg b"),d=x.$(".do"),s=d.lastChild;P.forEach((e,i)=>x.pop(e,80+i*70,.7));x.sale(x.$(".sg"),260);apreGriglia(x,260);
@@ -96,7 +102,7 @@ window.Storie=(function(){
     /* i riquadri si scambiano, poi il colore, poi l'icona */
     tua:{ms:10500,h:()=>{const L=window.Tinta.L,n=nuovo(),I=["notte","ara","viola","blu","ver"];
         return app(`<div class="rq">${[["Ore","142"],["Notti","4"],["Liberi","9"],["Impegni","6"]].map(([k,v])=>`<div class="bx"><i></i><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=101" alt=""></i>`).join("")}</div></div>`)},
+          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=102" alt=""></i>`).join("")}</div></div>`)},
       via(x){const Q=x.$$(".rq>div"),id=nuovo(),c=window.Tinta.L.find(l=>l[0]===id)[2],un=(s,k)=>x.$(`${s} [data-c="${k}"]`),da=un(".cl",window.Tinta.ora()),al=un(".cl",id),i0=un(".ic",window.Icona.ora())||un(".ic","notte"),i1=un(".ic",i0.dataset.c===id?"ara":id);
         Q.forEach((e,i)=>x.sale(e,100+i*70));x.sale(x.$(".pz"),420);
         const d=Q[1].offsetLeft-Q[0].offsetLeft,t=1500,su="0 18px 30px -12px rgba(0,0,0,.45)",giu="0 0 0 rgba(0,0,0,0)";Q[0].style.zIndex=3;
@@ -113,6 +119,8 @@ window.Storie=(function(){
         [R[6],R[13]].forEach((e,i)=>x.poi(e,[{transform:"none",boxShadow:"inset 0 0 0 0 #FF2D55"},{transform:`translateY(${i?-4:4}px) scale(1.18)`,boxShadow:"inset 0 0 0 2.5px #FF2D55",offset:.4},{transform:"none",boxShadow:"inset 0 0 0 2.5px #FF2D55"}],2100,"morbida",{duration:700,easing:"ease-in-out"}));
         x.pop(x.$(".cu2 svg"),2550,.1);x.sale(x.$(".cu2 span"),2750,10);if(!RED.matches)x.$(".cu2 svg").animate([{scale:"1"},{scale:"1.16",offset:.2},{scale:"1",offset:.45},{scale:"1"}],{duration:1300,delay:3200,iterations:3})}}
   };
+  /* con i clienti (casa.pro) le scene parlano anche di lavoro e orari liberi */
+  const conC=()=>{const K=window.Casa&&window.Casa.k;return !!K&&K.pref().pro===true};
   /* il colore che si sceglie nella scena: diverso da quello che hai gia' */
   const nuovo=()=>window.Tinta.ora()==="blu"?"viola":"blu";
 
@@ -122,14 +130,16 @@ window.Storie=(function(){
   function passi(da){const D=pc(),n=nm(),p=pt(),insieme=!!p&&!document.documentElement.classList.contains("solo");
     return [
       {s:"oggi",v:101,n:{t:"Turni e impegni, insieme",p:"Ora stanno in un solo calendario, con due pagine: «Oggi» e «Calendario».",c:"Quello che avevi segnato è già tutto qui, uguale a prima."},
-        t:(n?"Ciao "+n+", la":"La")+"\u00a0tua\u00a0giornata è\u00a0qui",p:"In «Oggi» trovi turni, lavoro e impegni in fila, un’ora dopo l’altra.",
+        t:(n?"Ciao "+n+", la":"La")+"\u00a0tua\u00a0giornata è\u00a0qui",p:"In «Oggi» trovi turni"+(conC()?", lavoro e":" e")+" impegni in fila, un’ora dopo l’altra.",
         c:D?"Clicca un giorno della settimana: tutta la pagina passa a quel giorno.":"Tocca un giorno in alto: tutta la pagina passa a quel giorno."},
-      {s:"liberi",v:101,t:"Sai subito quando sei libero",p:(D?"In «Settimana»":"In «Calendario»")+" vedi gli orari liberi dei prossimi giorni, già tolti turni e impegni.",
-        c:"Scegli quanto tempo ti serve. Con «Cambia orari» decidi in che ore e in che giorni cercare."},
-      {s:"lavoro",v:101,t:"Il lavoro ha la precedenza",p:(D?"Clicca «Aggiungi», poi «Lavoro»":"Tocca il +, poi «Lavoro»")+": ti propone gli orari liberi. Se ci sta già una cosa tua, la sposta.",
-        c:"Un impegno è fatto? In «Oggi» "+(D?"clicca il suo cerchio.":"scorrilo verso sinistra.")},
-      {s:"colora",v:99,t:"I turni si colorano",p:D?"Clicca «Aggiungi», poi «Turni»: scegli quale e segna i giorni in cui lo fai.":"Tocca il +, poi «Turni»: scegli quale e tocca i giorni in cui lo fai.",
-        c:"«Lun – Ven» ne colora cinque insieme. Per cambiarne uno, nel mese "+(D?"trascinalo":"tienilo premuto e portalo")+" sul giorno nuovo."},
+      {s:"colora",v:102,n:{s:"spezza",t:"Anche i turni spezzati",p:"Nel foglio del turno scegli «Spezzato»: due orari, e la pausa non si conta.",
+          c:"La legenda sotto al mese ora si aggiorna da sola quando cambi un turno o il suo colore."},
+        t:"I turni si colorano",p:D?"Clicca «Aggiungi», poi «Turni»: scegli quale e segna i giorni in cui lo fai.":"Tocca il +, poi «Turni»: scegli quale e tocca i giorni in cui lo fai.",
+        c:"Lavori in due parti? Nel foglio del turno scegli «Spezzato», e la pausa non si conta."},
+      {s:"lavoro",v:102,t:"Decidi tu chi ha la precedenza",p:"Per le categorie che scegli l’app propone gli orari liberi, e sposta il resto.",
+        c:(D?"Clicca":"Tocca")+" la tua foto, poi «Chi ha la precedenza»."},
+      {s:"clienti",v:102,t:"Hai dei clienti?",p:"Manda i tuoi orari liberi in un messaggio, o un link da cui li scelgono da soli. Tu confermi.",
+        c:conC()?"È tutto in «Calendario», nella scheda «Clienti».":window.Casa.k.pref().pro===undefined?"Fra poco ti chiedo se ti serve.":"Si accende dal profilo, con «Clienti e prenotazioni»."},
       {s:"tua",v:100,n:{t:"Icone di vetro, tutte nuove",p:"Più luminose e trasparenti, in nove colori: scegli quella che ti piace.",
           c:(D?"Clicca":"Tocca")+" la tua foto, poi «Personalizza». Sulla schermata Home cambia quando togli l’app e la rimetti."},t:"Falla come piace a te",p:"Scegli i riquadri da vedere, il colore e l’icona dell’app.",
         c:D?"Clicca la tua foto, poi «Personalizza»: è tutto lì.":"Tocca la tua foto, poi «Personalizza»: è tutto lì."}

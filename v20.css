@@ -814,9 +814,9 @@ body .dlens,body.onimp .dlens{display:block!important}
 :root[data-theme="dark"] .tlens{background:linear-gradient(180deg,rgba(255,255,255,calc(.03*var(--e,0))) 0,rgba(255,255,255,0) 50%,rgba(0,0,0,calc(.18*var(--e,0))));box-shadow:inset 0 -7px 3px -1px rgba(0,0,0,calc(.82*var(--e,0))),0 8px 20px -8px rgba(0,0,0,calc(.5*var(--e,0)))}
 .tlw{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .tlz{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
-.tli{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;color:var(--red)}
+.tli{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;color:var(--tbs,var(--red))}
 .tli svg{flex:none;width:23px!important;height:23px!important;fill:none;stroke:currentColor;stroke-width:2.1!important;stroke-linecap:round;stroke-linejoin:round;margin:0!important;transform:none!important;filter:none!important}
-.tli .dl{display:block!important;max-width:none!important;margin:0!important;opacity:1!important;transform:none!important;font:600 10.5px/1 var(--font)!important;letter-spacing:0;color:var(--red)!important;overflow:visible!important;white-space:nowrap;transition:none!important}
+.tli .dl{display:block!important;max-width:none!important;margin:0!important;opacity:1!important;transform:none!important;font:600 10.5px/1 var(--font)!important;letter-spacing:0;color:var(--tbs,var(--red))!important;overflow:visible!important;white-space:nowrap;transition:none!important}
 .tlc{-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 8px,#000 12px,#000 calc(100% - 12px),transparent calc(100% - 8px));mask-image:linear-gradient(180deg,transparent 0,transparent 8px,#000 12px,#000 calc(100% - 12px),transparent calc(100% - 8px))}
 .tlh{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 12px,#000 16px,#000 calc(100% - 16px),transparent calc(100% - 12px));mask-image:linear-gradient(90deg,transparent 0,transparent 12px,#000 16px,#000 calc(100% - 16px),transparent calc(100% - 12px))}
 .tlb-t{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 8px,transparent 12px);mask-image:linear-gradient(180deg,#000 0,#000 8px,transparent 12px)}

@@ -70,7 +70,7 @@
   /* cosa si prende da una casella del mese, o dalla scheda sotto: el e' il pezzo toccato, su(k) lo porta su un giorno, via() lo toglie */
   function presa(c,el,k){
     if(c==="im"||el.dataset.id||el.dataset.ni){const id=el.dataset.id||el.dataset.ni,od=el.dataset.od,o=trova(id,od);return o&&{c,k,el,i:icoI(o),col:colI(o),n:o.x.titolo,s:oraI(o.x),su:z=>spostaI(id,od,z),via:()=>togliI(id,od)}}
-    const t=turno(k);return t&&doc(k)?{c,k,el,i:icoT(t),col:colT(t),n:K.nomeB(t),s:lav(t)&&t.s?h5(t.s)+"–"+h5(t.e):"",su:z=>spostaT(k,z),via:()=>Casa.togliTurno(k)}:null}
+    const t=turno(k);return t&&doc(k)?{c,k,el,i:icoT(t),col:colT(t),n:K.nomeB(t),s:lav(t)&&t.s?t.sp?K.oraT(t):h5(t.s)+"–"+h5(t.e):"",su:z=>spostaT(k,z),via:()=>Casa.togliTurno(k)}:null}
   /* g e' il gesto in corso, o quello che hai preso */
   function prendi(g,o){g.on=true;g.o=o;g.mano=new Mano(g,o);g.t0=performance.now();g.h=g.z=g.v=null;o.el.classList.add("n-preso");H.classList.add("n-pre");griglia(o.c).closest(".n-cal").classList.add("tra");if(o.via)zonaVa(true);M.vibra(12);
     g.tick=()=>{if(K.dito()!==g||!g.mano)return false;const x=g.cx,y=g.cy+(g.t?-18:0),z=!!o.via&&dentro(zona(),g.cx,g.cy,6),G=griglia(o.c),ora=performance.now();
@@ -131,14 +131,14 @@
   const nuovaF=()=>({v:"",s:"09:00",e:"17:00",p:"0",l:P.myPl().length===1?P.myPl()[0].id:""});
   function formaDi(k){const d=doc(k),f=nuovaF();if(!d)return f;if(d.libero){f.v={fer:"ferie",mal:"malattia",lib:"libero"}[tipo(d)];return f}
     if(!P.TIME.test(d.start||"")||!P.TIME.test(d.end||""))return f;const t=P.tDi(d);
-    return Object.assign(f,{v:t&&t.s===d.start&&t.e===d.end?t.id:"alt",s:d.start,e:d.end,p:String(Number(d.pausa)||0),l:P.PL[d.luogo]?d.luogo:""})}
+    return Object.assign(f,{v:t&&t.s===d.start&&t.e===d.end?t.id:"alt",s:d.start,e:d.end,p:String(Number(d.pausa)||0),sp:P.stacco(d),l:P.PL[d.luogo]?d.luogo:""})}
   /* un tuo turno porta con se' orario, pausa e luogo; con un altro orario si parte da quelli che c'erano */
-  function scegli(f,v){const t=P.FAV.find(x=>x.id===v);f.v=v;if(t){f.s=t.s;f.e=t.e;f.p=t.p;f.l=P.fDove(t)||f.l}}
-  const docDi=f=>f.v==="libero"?{libero:true}:NOLAV.test(f.v)?{libero:true,tipo:f.v}:Object.assign({start:f.s,end:f.e,pausa:Number(f.p)||0},P.PL[f.l]?{luogo:f.l}:null);
-  const uguali=(a,b)=>!!a&&!!b&&["start","end","luogo","tipo"].every(x=>(a[x]||"")===(b[x]||""))&&!a.libero===!b.libero&&(Number(a.pausa)||0)===(Number(b.pausa)||0);
+  function scegli(f,v){const t=P.FAV.find(x=>x.id===v);f.v=v;if(t){f.s=t.s;f.e=t.e;f.p=t.p;f.sp=t.sp||null;f.l=P.fDove(t)||f.l}}
+  const docDi=f=>f.v==="libero"?{libero:true}:NOLAV.test(f.v)?{libero:true,tipo:f.v}:Object.assign({start:f.s,end:f.e,pausa:Number(f.p)||0},f.sp&&P.stacco({start:f.s,end:f.e,sp:f.sp})?{sp:f.sp}:null,P.PL[f.l]?{luogo:f.l}:null);
+  const uguali=(a,b)=>!!a&&!!b&&["start","end","luogo","tipo"].every(x=>(a[x]||"")===(b[x]||""))&&!a.libero===!b.libero&&(Number(a.pausa)||0)===(Number(b.pausa)||0)&&String(a.sp||"")===String(b.sp||"");
   const ALTRI=[["alt","Altro","orario","piu",""],["libero","Libero","","tazza","var(--mint)"],["ferie","Ferie","","ferie","var(--fer)"],["malattia","Malattia","","mal","var(--mal)"]];
   const tasto=([v,n,s,i,c])=>`<button type="button" class="n-tl${c?"":" pl"}" data-tl="${esc(v)}" aria-pressed="false" style="--c:${c||"var(--n-or)"}">${ic(i)}<b>${esc(n)}</b>${s?`<small>${s}</small>`:""}</button>`;
-  const tasti=togli=>P.FAV.map(f=>[f.id,f.nome,h5(f.s)+"–"+h5(f.e),icoT({t:"lav",s:f.s,e:f.e}),P.fCol(f)]).concat(ALTRI,togli?[["togli","Togli","","gomma","#8E8E93"]]:[]).map(tasto).join("");
+  const tasti=togli=>P.FAV.map(f=>[f.id,f.nome,f.sp?h5(f.s)+"–"+h5(f.sp[0])+", "+h5(f.sp[1])+"–"+h5(f.e):h5(f.s)+"–"+h5(f.e),icoT({t:"lav",s:f.s,e:f.e}),P.fCol(f)]).concat(ALTRI,togli?[["togli","Togli","","gomma","#8E8E93"]]:[]).map(tasto).join("");
   const rotelle=f=>`<div class="wtime"><div class="wtc"><small>Inizio</small>${P.wheelHtml("S",f.s)}</div><div class="wtc"><small>Fine</small>${P.wheelHtml("E",f.e)}</div></div>`;
   const PAUSE=[["0","Nessuna"],["0.5","30 min"],["1","1 ora"]];
   const pausa=(v,t)=>`<button type="button" class="n-ch" data-pa="${v}">${t}</button>`;

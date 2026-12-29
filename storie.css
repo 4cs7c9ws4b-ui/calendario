@@ -56,10 +56,19 @@
 #sto :is(.rg,.sp) p{flex:1;min-width:0;margin:0;font:600 14.5px/18px var(--font);letter-spacing:-.015em;white-space:nowrap}#sto :is(.rg,.sp) p small{display:block;font:400 13px/16px var(--font);color:var(--n-mut)}#sto .rg.rl p small{color:var(--clt)}
 #sto .cpz svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 
-/* le due pagine, e gli orari liberi */
-#sto .pg{margin:0 -13px;padding:0 13px;overflow:hidden}#sto .ps{display:flex;gap:16px}#sto .ps section{flex:0 0 100%;min-width:0}#sto .ps section>*+*{margin-top:9px}
-#sto .lb{padding:12px 13px 6px}#sto .lb h4{display:flex;align-items:center;gap:7px;margin:0 0 10px;font:600 14.5px/20px var(--font);letter-spacing:-.015em;color:var(--lbt)}#sto .lb h4 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#sto .lb h4 small{margin-left:auto;font:400 13px/18px var(--font);color:var(--n-mut)}
-#sto .lb .sg{margin-bottom:5px}#sto .lb>p{display:flex;align-items:center;gap:7px;height:48px;margin:0;border-top:.5px solid color-mix(in srgb,var(--fg) 14%,transparent)}#sto .lb .sg+p{border:0}#sto .lb>p>b{width:62px;font:600 14px/1 var(--font)}#sto .lb>p>u{padding:9px 11px;border-radius:11px;background:var(--lbf);color:var(--lbt);font:600 13.5px/1 var(--font);white-space:nowrap}
+/* chi ha la precedenza */
+#sto .pre small{display:block;margin:0 2px 8px;font:400 13px/16px var(--font);color:var(--n-mut)}#sto .pre div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#sto .pre~.ol b{height:39px}#sto .pre~.ag{height:40px;line-height:40px}#sto .pre~.sp{padding:7px 10px}#sto .pre span{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:99px;background:var(--fila);font:600 13.5px/1 var(--font);letter-spacing:-.01em}#sto .pre span i{width:9px;height:9px;border-radius:50%;background:var(--c)}#sto .pre u{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2.5px var(--c);opacity:0}
+
+/* il turno spezzato e la legenda */
+#sto .sg.du{grid-template-columns:1fr 1fr}#sto .sg.du i{width:calc((100% - 6px)/2)}
+#sto .oz{padding:4px 12px}#sto .oz>div{display:flex;align-items:center;gap:8px;height:42px;font:400 14px/1 var(--font);color:var(--n-mut)}#sto .oz>div+div{border-top:.5px solid color-mix(in srgb,var(--fg) 14%,transparent)}#sto .oz b{position:relative;display:grid;place-items:center;width:62px;height:30px;border-radius:99px;background:var(--fila);color:var(--fg);font:500 14px/1 var(--font);font-variant-numeric:tabular-nums}#sto .oz b span{grid-area:1/1}#sto .oz>div>span:nth-of-type(2){margin-left:auto}
+#sto .gr>span>i.sz{display:grid;grid-template:1fr 1fr/minmax(0,1fr);gap:2px;place-content:stretch;justify-items:stretch;background:#F2F2F7}:root[data-theme="dark"] #sto .gr>span>i.sz{background:#101012}#sto .gr>span>i.sz>u{display:grid;place-items:center;border-radius:7px;background:color-mix(in srgb,var(--n-or) 30%,var(--bg));color:var(--fg);font:600 9px/1 var(--font)!important;letter-spacing:-.03em;white-space:nowrap}
+#sto .lg{display:flex;justify-content:center;gap:14px;font:500 13px/18px var(--font);color:var(--n-mut)}#sto .lg span{display:flex;align-items:center;gap:6px}#sto .lg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+
+/* i clienti */
+#sto .ol s{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;border-radius:inherit;background:#0A6FE0;color:#fff;text-decoration:none}#sto .rc .cli{--c:#0A84FF}#sto .rc .cli>i{border-radius:50%}#sto .rc p{flex:1;min-width:0;margin:0;font:600 14.5px/18px var(--font);letter-spacing:-.015em}#sto .rc p span{display:block;white-space:nowrap}#sto .rc small{font:400 13px/17px var(--font);color:var(--n-mut)}#sto .rc .cli>small{text-align:right}
+#sto .tb{display:grid;grid-template-columns:1.35fr 1.1fr .7fr;gap:6px;margin-top:10px;text-align:center;font:600 13.5px/36px var(--font);letter-spacing:-.01em}#sto .tb>*{height:36px;border-radius:99px;background:var(--fila)}#sto .tb b{background:#0A6FE0;color:#fff;font-weight:600}
 
 /* un lavoro nuovo */
 #sto .cli,#sto .sp{display:flex;align-items:center;gap:10px}#sto .cli{--c:#0A84FF;font:500 16px/20px var(--font)}#sto .sp{--c:#34C759}#sto .sp p small b{font-weight:600;color:var(--fg)}
@@ -106,7 +115,7 @@
 #sto .fi{left:-5px;top:-4px;width:26px;height:26px;border-radius:0;background:none;box-shadow:none}#sto .fi svg{width:26px;height:26px;fill:#000;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
 #sto .wk{gap:8px;padding:12px}#sto .wk .pl{height:44px}#sto .cu{left:8px;top:7px;bottom:7px;width:calc((100% - 72px)/7 + 8px)}#sto :is(.pl,.gr i) u{font-size:13px;line-height:15px}
 #sto .he{height:138px}#sto .tu{padding:16px 22px}#sto .or{font-size:78px}
-#sto .pg{margin:0;padding:0}#sto .ps section{align-self:center}
+#sto .oz>div{height:46px}
 #sto .g7,#sto .gr{gap:6px}#sto .gr>span{height:46px}#sto .rq{gap:12px}#sto .rq>div{padding:15px 18px}
 #sto :is(.cl,.ic){justify-content:flex-start;gap:16px}#sto .ic i{width:50px;height:50px;border-radius:12px}#sto .cp{grid-template-columns:64px 1fr}#sto .pl{height:44px}
 #sto .do{width:360px;margin-left:auto}#sto .ag{width:300px;margin-left:auto}#sto .gio>div+div{inset:12px}#sto .bx.gio,#sto .bx.wk{padding:12px}

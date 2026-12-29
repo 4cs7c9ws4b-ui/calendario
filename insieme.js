@@ -25,8 +25,8 @@
   const px=h=>(lim(h,5,24)-5)/.19;
   /* il nome, le ore scritte per intero e la stessa giornata su una riga, dalle 5 a mezzanotte */
   function persona(n,k,altro){const t=turno(k,altro),l=lav(t)?P.pc(t.x):null;let i="";
-    if(lav(t)&&t.s&&t.e){const a=px(hm(t.s)),b=px(oltre(t)?24:hm(t.e));i=`<i style="left:${Math.min(a,94).toFixed(1)}%;width:${Math.max(6,b-a).toFixed(1)}%"></i>`}
-    return `<div class="n-pe${altro?" pt":""}"><p><b>${esc(n)}</b>${l?`<span class="n-tag" style="--c:${l.c}">${esc(l.n)}</span>`:""}<span>${lav(t)?(t.s?oraT(t)+", ":"")+num(P.hours(t.x))+" h":t?{lib:"Libero",fer:"Ferie",mal:"Malattia"}[t.t]:"Non ancora scritto"}</span></p><div class="n-pl5">${i}</div></div>`}
+    if(lav(t)&&t.s&&t.e){i=P.parti(t.x).map(p=>{const a=px(hm(p[0])),b=px(hm(p[1])<=hm(p[0])?24:hm(p[1]));return `<i style="left:${Math.min(a,94).toFixed(1)}%;width:${Math.max(6,b-a).toFixed(1)}%"></i>`}).join("")}
+    return `<div class="n-pe${altro?" pt":""}"><p><b>${esc(n)}</b>${l?`<span class="n-tag" style="--c:${l.c}">${esc(l.n)}</span>`:""}<span>${lav(t)?(t.sp?P.parti(t.x).map(p=>h5(p[0])+"–"+h5(p[1])).join(", ")+", ":t.s?oraT(t)+", ":"")+num(P.hours(t.x))+" h":t?{lib:"Libero",fer:"Ferie",mal:"Malattia"}[t.t]:"Non ancora scritto"}</span></p><div class="n-pl5">${i}</div></div>`}
   /* in fondo le ore libere insieme: la riga c'e' sempre, cosi' cambiando giorno quello che sta sotto non si muove */
   function comuni(k){const R=P.fwins(k),h=m=>h5(P.hhmm(Math.min(1439,m)));
     if(P.freeBoth(k))return "Siete liberi tutto il giorno";

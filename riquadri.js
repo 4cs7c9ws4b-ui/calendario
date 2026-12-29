@@ -13,7 +13,7 @@
   const nb=s=>s.replace(/alle (\d)/g,"alle\u00a0$1"),quando=k=>dist(k)<2?nome(k):corto(k);
   /* la settimana in una riga: il giorno e sotto da che ora a che ora, oppure gli impegni */
   const striscia=(f,s)=>`<div class="n-stri">${settG(s).map(k=>`<div class="n-g7${dist(k)===0?" og":""}${P.HOL[k]||da(k).getDay()===0?" fe":""}"><small>${"LMMGVSD"[dow(k)]}</small><b>${da(k).getDate()}</b>${f(k)}</div>`).join("")}</div>`;
-  const pillT=k=>{const t=turno(k);return !t?'<span class="n-p7 no"></span>':lav(t)?`<span class="n-p7${t.spento?" spento":""}" style="--c:${colT(t)}">${ic(icoT(t))}${t.s?`<b>${h5(t.s)}</b><b>${t.e?h5(t.e):""}</b>`:`<b>${num(P.hours(t.x))}</b><b>h</b>`}</span>`:`<span class="n-p7 ic" style="--c:${colT(t)}">${ic(icoT(t))}</span>`};
+  const pillT=k=>{const t=turno(k);return !t?'<span class="n-p7 no"></span>':lav(t)?`<span class="n-p7${t.sp?" sp":""}${t.spento?" spento":""}" style="--c:${colT(t)}">${ic(icoT(t))}${t.sp?P.parti(t.x).map(p=>`<b>${h5(p[0])}–${h5(p[1])}</b>`).join(""):t.s?`<b>${h5(t.s)}</b><b>${t.e?h5(t.e):""}</b>`:`<b>${num(P.hours(t.x))}</b><b>h</b>`}</span>`:`<span class="n-p7 ic" style="--c:${colT(t)}">${ic(icoT(t))}</span>`};
   const pillI=k=>{const L=impegni(k);return L.length?`<span class="n-p7 im" style="--c:${colI(L[0])}">${ic(icoI(L[0]))}<b>${L.length>1?"+"+(L.length-1):L[0].x.start?h5(L[0].x.start):""}</b></span>`:'<span class="n-p7 no"></span>'};
   const rigaS=k=>{const t=turno(k),l=t&&lav(t)?P.pc(t.x):null,f=P.HOL[k];return `<button type="button" class="n-wr${dist(k)===0?" og":""}" data-na="algiorno" data-k="${k}" style="--c:${t?colT(t):"var(--n-pl)"}"><span>${P.GB[da(k).getDay()]}<b>${da(k).getDate()}</b></span><i></i>${t?lav(t)?`<span>${oraT(t)}${f?`<small>${esc(f)}</small>`:""}</span>`:`<span class="l">${{lib:"Libero",fer:"Ferie",mal:"Malattia"}[t.t]}${f?`<small>${esc(f)}</small>`:""}</span>`:"<span></span>"}${l?`<span class="n-tag" style="--c:${l.c}">${esc(l.n)}</span>`:"<span></span>"}</button>`};
   /* sul telefono le settimane sono nove e si scorrono di lato; f disegna un giorno, r dice quanto c'e' in una settimana */
@@ -95,7 +95,7 @@
   /* la prima volta: poche cose, quelle che servono tutti i giorni */
   const BASE={un:["gio-m","ora-m","lib-m","fil-m","due-m","set-m","pla-s","ore-s"],pcun:["gio-m","ora-m","fil-m","lib-m","due-m","set-m","pla-s","ore-s"],og:["due-m","imp-m","dmn-m","ore-s","con-s"],tu:["sett-l","ore-s","not-s"],im:["sett-m","riq-l"],pcog:["gio-l","imp-m","due-m","ore-m","con-s","lib-s","mes-l","res-m","ngg-m"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","pt-m","luo-s","lib-s"],pcim:["pros-m","sett-m","riq-l","con-s","app-s","cat-m"]};
   const SOLO={tu:["sett-l","ore-s","not-s","mes-l"],pctu:["dom-m","sett-m","mes-l","ore-m","not-s","fest-s","luo-s","lib-s"]};
-  const posto=c=>(pc()?"pc":"")+c,ci=(c,id)=>W[c][id]&&!(W[c][id].due&&P.solo()),nomeW=d=>typeof d.n==="function"?d.n():d.n;
+  const posto=c=>(pc()?"pc":"")+c,ci=(c,id)=>W[c][id]&&!(W[c][id].due&&P.solo())&&!(W[c][id].pro&&!(window.Unico&&Unico.pro())),nomeW=d=>typeof d.n==="function"?d.n():d.n;
   /* quelli scelti: [[id, grandezza]] */
   /* chi si era gia' scelto i riquadri di Oggi li ritrova: quelli che nella Home nuova non ci sono si mettono in fondo. Qui si legge e basta, si salva solo se la cambi */
   const DAOG={due:"due",pt:"due",dmn:"dmn",ore:"orm",lib:"rip",con:"con",gio:"pgg",mes:"mes",mim:"mes",res:"res",ngg:"ngg",not:"not",fest:"fest",dome:"dome",fer:"fer",mal:"mal",luo:"luo",app:"app",cat:"cat",fat:"fat",cop:"cop",riq:"pgg",pros:"per"};

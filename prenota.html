@@ -1,0 +1,101 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Prenota un appuntamento</title><meta name="robots" content="noindex">
+<style>
+/* La pagina che apre il cliente: niente account, niente da scaricare. Vede cosa si puo' prenotare e gli orari liberi, e nient'altro */
+:root{--bg:#F2F2F7;--card:#fff;--fg:#000;--mut:#6C6C72;--fila:#EEEEF3;--filo:rgba(60,60,67,.16);--blu:#0A6FE0;--blf:#E3F0FF;--blt:#0060C7;--ver:#136B31;--vef:#DDF3E3;--ara:#B14F00;--arf:#FFE8D4;--f:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;--t:ui-rounded,"SF Pro Rounded",Nunito,var(--f);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1C1C1E;--fg:#fff;--mut:#A1A1A9;--fila:#2C2C2E;--filo:rgba(120,120,128,.36);--blf:#14304F;--blt:#7DBBFF;--ver:#7BE495;--vef:#14301D;--ara:#FFB376;--arf:#4A2C13;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--card:#1C1C1E;--fg:#fff;--mut:#A1A1A9;--fila:#2C2C2E;--filo:rgba(120,120,128,.36);--blf:#14304F;--blt:#7DBBFF;--ver:#7BE495;--vef:#14301D;--ara:#FFB376;--arf:#4A2C13;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/22px var(--f);letter-spacing:-.018em;-webkit-text-size-adjust:100%}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;max-width:460px;min-height:100%;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 16px 108px}
+header{display:grid;justify-items:center;text-align:center;padding:4px 0 8px}header i{display:grid;place-items:center;width:72px;height:72px;margin-bottom:12px;border-radius:50%;background:linear-gradient(160deg,#3B9BFF,#0058C4);color:#fff;font:600 30px/1 var(--t);font-style:normal}
+h1{margin:0;font:700 28px/34px var(--f);letter-spacing:-.034em;text-wrap:balance}header p{margin:4px 0 0;color:var(--mut)}
+section{min-width:0;padding:14px 16px;border-radius:26px;background:var(--card)}h2{margin:0 0 10px;font:600 15px/20px var(--f);letter-spacing:-.012em;color:var(--mut)}
+button{margin:0;border:0;padding:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s,background-color .18s,color .18s}button:active{transform:scale(.96)}:is(button,input):focus-visible{outline:2.5px solid var(--blu);outline-offset:2px}
+.sv{display:grid;gap:8px}.sv button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border-radius:17px;background:var(--fila);font-weight:500}.sv small{font-size:15px;color:var(--mut)}.sv [aria-checked=true]{background:var(--blu);color:#fff;font-weight:600}.sv [aria-checked=true] small{color:#fff;font-weight:400}
+.gg{display:flex;gap:4px;margin:0 -16px 12px;padding:0 16px;overflow:auto hidden;scrollbar-width:none}.gg::-webkit-scrollbar{display:none}.gg button{flex:none;width:50px;padding:7px 0 9px;border-radius:17px;text-align:center}.gg small{display:block;font:400 13px/16px var(--f);color:var(--mut)}.gg b{font:500 20px/26px var(--f);font-variant-numeric:tabular-nums}.gg [aria-pressed=true]{background:var(--blu);color:#fff}.gg [aria-pressed=true] small{color:#fff}
+.oo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.oo button{height:46px;border-radius:15px;background:var(--vef);color:var(--ver);font-weight:600;font-variant-numeric:tabular-nums}.oo [aria-pressed=true]{background:var(--blu);color:#fff}.oo p{grid-column:1/-1;margin:0;color:var(--mut)}
+label{display:block}label+label{border-top:.5px solid var(--filo)}section.ch{padding:2px 16px}input{width:100%;height:52px;border:0;padding:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;outline-offset:-2px!important;border-radius:8px}input::placeholder{color:var(--mut);opacity:1}
+.er{margin:0 4px;color:var(--ara);font-size:15px;line-height:20px;min-height:0}.er:empty{display:none}
+.vi{position:fixed;left:0;right:0;bottom:0;padding:14px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 26%)}.vi>*{max-width:428px;margin:0 auto}
+.ct{display:block;width:100%;height:54px;border-radius:99px;background:var(--blu);color:#fff;font:600 17px/54px var(--f);letter-spacing:-.018em;text-align:center}.ct:disabled{opacity:.4}.ct.no{background:var(--blf);color:var(--blt)}
+.fi{display:grid;justify-items:center;align-content:center;gap:8px;min-height:calc(100vh - 160px);text-align:center}.fi p{margin:0;color:var(--mut);text-wrap:balance}.fi .qd{width:100%;margin:14px 0 6px;padding:16px;border-radius:26px;background:var(--card);color:var(--fg)}.qd b{display:block;font:600 22px/28px var(--f);letter-spacing:-.026em}.qd span{color:var(--mut)}.fi .ct{margin-top:4px}
+.an{position:relative;width:104px;height:104px;margin-bottom:10px;border-radius:50%;display:grid;place-items:center}.an svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.an.at{background:var(--arf);color:var(--ara)}.an.ok{background:var(--vef);color:var(--ver)}.an.al{background:var(--blf);color:var(--blt)}
+.wa{margin-top:4px;color:var(--blt);font-weight:600;line-height:44px;text-decoration:none}.pv{margin:0 4px;font-size:15px;line-height:20px;color:var(--mut);text-align:center}.sk{border-radius:26px;background:var(--card);height:120px}.sk.c{width:72px;height:72px;border-radius:50%;margin:4px auto 0}.sk.t{width:62%;height:34px;border-radius:12px;margin:0 auto 14px}
+@media(prefers-reduced-motion:no-preference){.sk{animation:sk 1.4s ease-in-out infinite alternate}@keyframes sk{to{opacity:.45}}.su{animation:su .5s calc(var(--i,0)*50ms) cubic-bezier(.22,1,.36,1) backwards}@keyframes su{from{opacity:0;transform:translateY(16px)}}.an{animation:po .5s cubic-bezier(.34,1.56,.64,1) backwards}@keyframes po{from{opacity:0;transform:scale(.6)}}.an.at .la{transform-origin:12px 12px;animation:gi 6s linear infinite}@keyframes gi{to{transform:rotate(360deg)}}.an.ok path{stroke-dasharray:30;animation:tr .45s .22s ease-out backwards}@keyframes tr{from{stroke-dashoffset:30}}}
+</style></head><body><main id="m" aria-live="polite"></main>
+<script>/* dentro l'app («Vedi come cliente») segue il suo tema */try{if(parent!==window)document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme||""}catch(e){}</script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  /* D: la pagina (prenota/{codice}); F: cosa sta scegliendo il cliente; R: la sua richiesta, ricordata su questo telefono finche' la giornata non passa */
+  var M=document.getElementById("m"),C=(new URLSearchParams(location.search).get("c")||"").toLowerCase(),D=null,F={s:null,k:null,a:null,nome:"",tel:"",nota:""},R=null,vista="",ferma=null,occ=false,CH="prenota-"+C,prova=false;
+  try{prova=window.parent!==window}catch(e){}
+  var E=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})},$=function(s){return M.querySelector(s)},due=function(n){return String(n).padStart(2,"0")};
+  var ora=function(m){return Math.floor(m/60)+":"+due(m%60)},dura=function(m){return m<60?m+" minuti":m%60?Math.floor(m/60)+" h "+m%60+" min":m===60?"1 ora":m/60+" ore"};
+  var GL=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],ML=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+  var da=function(k){var p=k.split("-");return new Date(+p[0],p[1]-1,+p[2])},iso=function(d){return d.getFullYear()+"-"+due(d.getMonth()+1)+"-"+due(d.getDate())},grande=function(t){return t[0].toUpperCase()+t.slice(1)};
+  var lungo=function(k){var d=da(k);return GL[d.getDay()]+" "+d.getDate()+" "+ML[d.getMonth()]},corto=function(k){var d=da(k);return GL[d.getDay()].slice(0,3)+" "+d.getDate()+" "+ML[d.getMonth()].slice(0,3)};
+  var rif=function(id){return firebase.firestore().collection("prenota").doc(C).collection("richieste").doc(id)};
+  /* dalla pagina si prende solo quello che ha la forma giusta: finisce nell'HTML */
+  function pulita(x){var ora0=function(a){return Number.isInteger(a)&&a>=0&&a<1440},T=function(v,n){return typeof v==="string"?v.trim().slice(0,n):""},gg={};
+    var serv=(Array.isArray(x.serv)?x.serv:[]).filter(function(s){return s&&/^[a-z0-9]{1,12}$/.test(s.id)&&T(s.n,40)&&Number.isInteger(s.d)&&s.d>=15&&s.d<=480}).slice(0,8).map(function(s){return {id:s.id,n:T(s.n,40),d:s.d}});
+    Object.keys(x.gg||{}).forEach(function(k){if(!/^\d{4}-\d\d-\d\d$/.test(k))return;gg[k]={};serv.forEach(function(s){var L=(x.gg[k]||{})[s.id];gg[k][s.id]=Array.isArray(L)?L.filter(ora0):[]})});
+    return {on:x.on===true,nome:T(x.nome,40),serv:serv,gg:gg,prima:Number.isInteger(x.prima)?x.prima:0,tel:T(x.tel,24)}}
+  /* solo gli orari ancora buoni: non passati e con il preavviso chiesto */
+  function buoni(k,s){var L=(D.gg&&D.gg[k]||{})[s]||[],d=da(k).getTime(),min=Date.now()+(D.prima||0)*6e4;return L.filter(function(a){return d+a*6e4>=min})}
+  function giorni(){return Object.keys(D.gg||{}).sort().filter(function(k){return buoni(k,F.s).length})}
+  function sistema(){if(!D.serv.some(function(s){return s.id===F.s}))F.s=D.serv[0].id;var L=giorni();if(L.indexOf(F.k)<0){F.k=L[0]||null;F.a=null}if(F.k&&F.a!=null&&buoni(F.k,F.s).indexOf(F.a)<0)F.a=null;return L}
+  function srv(){return D.serv.find(function(s){return s.id===F.s})}
+  function modulo(entra){vista="modulo";var su=function(i,c){return ' class="'+(c||"")+(entra?" su":"")+'" style="--i:'+i+'"'};
+    M.innerHTML='<header'+su(0)+'><i aria-hidden="true">'+E((D.nome||"?")[0].toUpperCase())+'</i><h1></h1><p>Scegli un orario libero, ci metti un minuto.</p></header><section'+su(1)+'><h2>Per che cosa</h2><div class="sv" role="radiogroup" aria-label="Per che cosa"></div></section><section'+su(2)+'><h2>Quando</h2><div class="gg" role="group" aria-label="Giorno"></div><div class="oo" role="group" aria-label="Orario"></div></section><section'+su(3,"ch")+'><label><input id="n" autocomplete="name" maxlength="60" placeholder="Nome e cognome" aria-label="Nome e cognome"></label><label><input id="t" type="tel" autocomplete="tel" maxlength="24" placeholder="Telefono" aria-label="Telefono"></label><label><input id="o" maxlength="160" placeholder="Nota, se serve" aria-label="Nota, se serve"></label></section><p class="er" role="alert"></p><p'+su(4,"pv")+'></p><div class="vi"><button type="button" class="ct" data-ok></button></div>';
+    $("#n").value=F.nome;$("#t").value=F.tel;$("#o").value=F.nota;scelte()}
+  function scelte(){var L=sistema(),x=$(".gg"),l=x.scrollLeft,n=D.nome||"me";$("h1").textContent="Prenota con "+n;$(".pv").textContent="Nome e telefono arrivano solo a "+n+".";
+    $(".sv").innerHTML=D.serv.map(function(s){return '<button type="button" role="radio" aria-checked="'+(s.id===F.s)+'" data-s="'+E(s.id)+'">'+E(s.n)+'<small>'+dura(s.d)+'</small></button>'}).join("");
+    x.innerHTML=L.map(function(k){var d=da(k);return '<button type="button" data-k="'+E(k)+'" aria-pressed="'+(k===F.k)+'" aria-label="'+grande(lungo(k))+'"><small>'+(k===iso(new Date())?"oggi":GL[d.getDay()].slice(0,3))+'</small><b>'+d.getDate()+'</b></button>'}).join("");x.scrollLeft=l;
+    $(".oo").innerHTML=F.k?buoni(F.k,F.s).map(function(a){return '<button type="button" data-a="'+a+'" aria-pressed="'+(a===F.a)+'">'+ora(a)+'</button>'}).join(""):"<p>Per ora non ci sono orari liberi. Riprova fra qualche giorno.</p>";bottone()}
+  function bottone(){var b=$("[data-ok]");if(!b)return;b.disabled=F.a==null||occ;b.textContent=occ?"Invio…":F.a==null?"Scegli un orario":"Chiedi "+corto(F.k)+" alle "+ora(F.a)}
+  var an=function(c,p){return '<div class="an '+c+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg></div>'},PUN='<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v5M12 16v.1"/>';
+  function avviso(t,p,b){vista="avviso";M.innerHTML='<div class="fi">'+an("at",PUN)+'<h1>'+t+'</h1><p>'+p+'</p>'+(b||"")+'</div>'}
+  function stato(){return R.st==="altra"&&R.ris==="si"?"ok":R.st}
+  function avvisa(){var n=String(D&&D.tel||"").replace(/\D/g,"");if(/^00/.test(n))n=n.slice(2);else if(!/^\+/.test(String(D&&D.tel||"").trim())&&/^3\d{8,9}$/.test(n))n="39"+n;if(n.length<9||n.length>15)return "";
+    return '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+n+'?text='+encodeURIComponent("Ciao, sono "+(R.nome||F.nome)+". Ho chiesto un appuntamento per "+lungo(R.k)+" alle "+ora(R.a)+".")+'">Avvisa su WhatsApp</a>'}
+  function esito(){vista="esito";var n=E(R.con||"Chi hai scelto"),st=stato(),q='<div class="qd su" style="--i:2"><b>'+grande(lungo(R.k))+'</b><span>'+ora(R.a)+' – '+ora(Math.min(1440,R.a+R.d))+', '+E(R.n.toLowerCase())+'</span></div>',h,altro='<button type="button" class="wa" data-da>Prenota un altro orario</button>';
+    if(st==="ok")h=an("ok",'<path d="M5 12.800l4.600 4.600L19.300 7.200"/>')+'<h1>Confermato</h1><p>'+n+' ti aspetta.</p>'+q+'<button type="button" class="ct" data-ics>Aggiungi al calendario</button>'+altro;
+    else if(st==="altra")h=an("al",'<path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/>')+'<h1>'+n+' propone un’altra ora</h1><p>A quell’ora non può.</p>'+q+'<p class="er" role="alert"></p><button type="button" class="ct" data-si>Va bene</button><button type="button" class="ct no" data-no>Scelgo un altro orario</button>';
+    else if(st==="no")h=an("at",PUN)+'<h1>Quell’ora non va bene</h1><p>'+n+' non è disponibile a quell’ora.</p><button type="button" class="ct" data-da>Scegli un altro orario</button>';
+    else h=an("at",'<circle cx="12" cy="12" r="8.500"/><path class="la" d="M12 7v5"/><path d="M12 12l3 2"/>')+'<h1>Richiesta inviata</h1><p>La risposta di '+n+' arriva qui. Puoi chiudere e riaprire questo link quando vuoi.</p>'+q+avvisa();
+    M.innerHTML='<div class="fi">'+h+'</div>'}
+  function ricorda(){if(prova)return;try{R?localStorage.setItem(CH,JSON.stringify(R)):localStorage.removeItem(CH)}catch(e){}}
+  function segui(){if(ferma)ferma();ferma=rif(R.id).onSnapshot(function(s){if(!R||s.id!==R.id)return;
+      if(!s.exists){if(s.metadata.fromCache)return;lascia();if(vista==="esito")mostra(true);return}
+      var x=s.data(),v=[x.st,x.ris||"",x.k,x.a].join(),era=[R.st,R.ris||"",R.k,R.a].join();if(v===era)return;R.st=x.st;R.ris=x.ris||"";R.k=x.k;R.a=x.a;ricorda();if(vista==="esito")esito()},function(){})}
+  function lascia(){if(ferma)ferma();ferma=null;R=null;ricorda()}
+  function mostra(entra){if(R){if(vista!=="esito")esito();return}
+    if(!D||!D.on||!(D.serv||[]).length){avviso("Questa pagina non è attiva","Chiedi un nuovo link a chi te l’ha mandato.");return}
+    if(vista==="modulo"&&!entra)scelte();else modulo(true)}
+  function errore(t){var e=$(".er");if(e)e.textContent=t}
+  M.addEventListener("input",function(e){var i={n:"nome",t:"tel",o:"nota"}[e.target.id];if(i){F[i]=e.target.value;errore("")}});
+  M.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||occ)return;var d=b.dataset;
+    if(d.s){F.s=d.s;scelte();return}if(d.k){F.k=d.k;F.a=null;scelte();return}if(d.a){F.a=+d.a;scelte();return}
+    if("ok" in d){var n=F.nome.trim(),t=F.tel.trim(),c=!n?["#n","Scrivi il tuo nome."]:t.replace(/\D/g,"").length<6?["#t","Serve un numero per avvisarti se cambia qualcosa."]:null;if(c){errore(c[1]);$(c[0]).focus();return}
+      sistema();if(F.a==null){scelte();return}
+      var s=srv(),A="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",id="",z=crypto.getRandomValues(new Uint32Array(20));for(var i=0;i<20;i++)id+=A[z[i]%62];
+      var q={nome:n,tel:t,nota:F.nota.trim(),serv:s.id,n:s.n,d:s.d,k:F.k,a:F.a,st:"attesa"},fine=setTimeout(function(){if(occ){occ=false;bottone();errore("Ci sta mettendo troppo. Controlla la connessione: se torna, la richiesta parte da sola.")}},12000);
+      occ=true;errore("");bottone();
+      rif(id).set(Object.assign({creato:firebase.firestore.FieldValue.serverTimestamp()},q)).then(function(){clearTimeout(fine);occ=false;R=Object.assign({id:id,con:D.nome},q);ricorda();segui();esito();scrollTo(0,0)},function(x){clearTimeout(fine);occ=false;bottone();errore(x&&x.code==="permission-denied"?"La pagina è stata appena spenta. Riprova più tardi.":"La richiesta non è partita. Controlla la connessione e riprova.")});return}
+    if("si" in d||"no" in d){var si="si" in d;occ=true;b.disabled=true;rif(R.id).update({ris:si?"si":"no"}).then(function(){occ=false;if(si){R.ris="si";ricorda();esito()}else{lascia();F.a=null;mostra(true);scrollTo(0,0)}},function(){occ=false;b.disabled=false;errore("La risposta non è partita. Riprova.")});return}
+    if("da" in d){lascia();F.a=null;mostra(true);scrollTo(0,0);return}
+    if("re" in d){location.reload();return}
+    if("ics" in d){var g=function(m){return R.k.replace(/-/g,"")+"T"+due(Math.floor(m/60))+due(m%60)+"00"},p=function(t){return String(t).replace(/([\\;,])/g,"\\$1").replace(/\s+/g," ")},f=new Blob(["BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Calendario//IT\r\nBEGIN:VEVENT\r\nUID:"+R.id+"\r\nDTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,"")+"\r\nDTSTART:"+g(R.a)+"\r\nDTEND:"+g(Math.min(1439,R.a+R.d))+"\r\nSUMMARY:"+p(R.n+" con "+(R.con||""))+"\r\nEND:VEVENT\r\nEND:VCALENDAR"],{type:"text/calendar"}),u=document.createElement("a");u.href=URL.createObjectURL(f);u.download="appuntamento.ics";u.click()}});
+  var RIP='<button type="button" class="ct" data-re>Riprova</button>';
+  if(!/^[a-z0-9]{12}$/.test(C)){avviso("Il link non è completo","Aprilo di nuovo dal messaggio che hai ricevuto.");return}
+  if(!window.firebase||!window.FIREBASE_CONFIG){avviso("Non riesco a caricare la pagina","Controlla la connessione e riprova.",RIP);return}
+  M.innerHTML='<div class="sk c"></div><div class="sk t"></div><div class="sk"></div><div class="sk" style="height:190px"></div>';
+  firebase.initializeApp(FIREBASE_CONFIG);
+  if(!prova)try{var r=JSON.parse(localStorage.getItem(CH)||"null");if(r&&r.id&&r.k>=iso(new Date())&&typeof r.a==="number")R=r;else localStorage.removeItem(CH)}catch(e){}
+  if(R){esito();segui()}
+  var lento=setTimeout(function(){if(!D&&!R)avviso("Ci sta mettendo troppo","Controlla la connessione e riprova.",RIP)},12000);
+  firebase.firestore().collection("prenota").doc(C).onSnapshot(function(s){if(!s.exists&&s.metadata.fromCache)return;clearTimeout(lento);D=pulita(s.exists?s.data():{});if(!occ)mostra(false)},function(){clearTimeout(lento);if(!R)avviso("Questa pagina non è attiva","Chiedi un nuovo link a chi te l’ha mandato.")});
+})();
+</script></body></html>
