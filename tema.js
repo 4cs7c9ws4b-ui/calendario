@@ -28,17 +28,18 @@ window.Tema=(function(){
   function su(r,g,b,a){if(a<=.002)return;var k=1-a;cr=r*a+cr*k;cg=g*a+cg*k;cb=b*a+cb*k;ca=a+ca*k}
   /* il vetro della pillola in un punto: la tinta, le due punte un filo piu' scure, il bordo chiaro piu' forte sopra e sotto,
      e la luce del sole, dell'eclissi o della luna che ci passa dentro */
-  function vetro(x,y,q){
+  function vetro(x,y,q,bo){
     var R=F.R,b=y-R,px=x<R?x-R:x>F.W-R?x-F.W+R:0,l=Math.sqrt(px*px+b*b)||1e-6,d=l-R,c=.5-d*q;if(c<=0)return false;if(c>1)c=1;
     su(F.fr,F.fg,F.fb,F.fa*c);
-    if(d>-7){var nx=px/l,ny=b/l,v=1+d/7,e=1-abs(d+.45)/.6,f=1-abs(d+.7)/.9;if(v>1)v=1;
-      su(F.n,F.n,F.n,F.pa*nx*nx*v*v*c);su(F.br,F.bg,F.bb,((e>0?F.b1*e:0)+(f>0?F.b2*ny*ny*f:0))*c)}
+    if(d>-7){var nx=px/l,v=1+d/7;if(v>1)v=1;su(F.n,F.n,F.n,F.pa*nx*nx*v*v*c);orlo(d,b/l,c*bo)}
     return true}
+  /* il bordo chiaro della pillola, a d dal contorno: k e' quanto se ne mette */
+  function orlo(d,ny,k){var e=1-abs(d+.45)/.6,f=1-abs(d+.7)/.9;su(F.br,F.bg,F.bb,((e>0?F.b1*e:0)+(f>0?F.b2*ny*ny*f:0))*k)}
   function alone(x,y){var a=x-F.cx,b=y-F.R,v=(a*a+b*b)*F.ls;if(v<1000)su(F.lr,F.lg,F.lb,F.la*EXP[v|0])}
 
   function pixel(D,w,h,q){
     var a=F.a,b=F.b,rr=F.rr,L=F.L,T=F.T,cx=F.cx,R=F.R,W=F.W,i=0,fine=2*R+PAD,fascia=10,forza=15*L,
-      omb=L*mix(.16,.5,T),filo=L*mix(.1,.3,T),fa=F.sa*(1-L),ch=L*mix(.2,.045,T),sp=L*mix(.07,.08,T),ri=L*mix(.75,.16,T),
+      omb=L*mix(.16,.5,T),filo=L*mix(.1,.3,T),fa=F.sa*(1-L),giu=max(0,1-L*6),ch=L*mix(.2,.045,T),sp=L*mix(.07,.08,T),ri=L*mix(.75,.16,T),
       /* il bordo della lente: da ferma appena accennato, sollevata prende luce di sbieco */
       b1=mix(mix(.28,.45,L),mix(.05,.2,L),T),b2=mix(mix(.3,.55,L),mix(.2,.5,L),T);
     for(var j=0;j<h;j++){var y=(j+.5)/q-PAD,dy=y-R,sy=dy<0?-1:1,ay=dy*sy,qy=ay-b+rr,ey=abs(dy-3)-b+rr,sf=lim((fine-y)/6,0,1);
@@ -49,7 +50,7 @@ window.Tema=(function(){
         if(d>14&&(x<-1||y<-1||x>W+1||y>2*R+1))continue;
         var c=lim(.5-d*q,0,1);cr=cg=cb=ca=0;
         if(c<1){
-          if(vetro(x,y,q))alone(x,y);
+          if(vetro(x,y,q,1))alone(x,y);
           if(L>.01&&d<14){/* l'ombra della lente, e un filo scuro che la stacca dal fondo chiaro */
             e=((qx>0&&ey>0?Math.sqrt(qx*qx+ey*ey):max(qx,ey))-rr+3)/7;e=e<0?0:e>2.5?2.5:e;
             su(0,0,0,omb*EXP[e*e*200|0]*sf);if(d<1.2)su(0,0,0,filo*(1-abs(d-.4)/.8))}
@@ -57,12 +58,15 @@ window.Tema=(function(){
         if(c>0){
           /* al centro si vede dritto; verso il bordo l'immagine torna indietro, come in una goccia */
           var t=d>-fascia?min(1,1+d/fascia):0,s=t?forza*(1-Math.sqrt(1-t*t*.985)):0,ux=x-nx*s,uy=y-ny*s;
-          vetro(ux,uy,q*(1-.55*t*L));
+          vetro(ux,uy,q*(1-.55*t*L),1-giu);
           su(F.sr,F.sg,F.sb,fa);su(255,255,255,ch*(1-.55*(dy+b)/(2*b)));alone(ux,uy);
           if(t)su(F.n,F.n,F.n,sp*t*t*t*t);
           /* il riflesso in cima, e il bordo */
           if(ri&&dy<0){var gx=dx/(a*.42),gy=(dy+b*.8)/(b*.13),gg=gx*gx+gy*gy;if(gg<5)su(255,255,255,ri*EXP[gg*200|0])}
-          if(d>-1.4)su(F.br,F.bg,F.bb,(b1+b2*abs(nx*.5+ny*.86))*max(0,1-abs(d+.55)/.75));
+          /* da ferma e' alta quanto la pillola: li' il bordo e' uno solo, quello della pillola, e ci passa sopra intero. Se no la tinta della scelta lo spezza */
+          var px=x<R?x-R:x>W-R?x-W+R:0,l=Math.sqrt(px*px+dy*dy)||1e-6,o=l-R,uno=giu*lim((o+3)/2,0,1);
+          if(uno)orlo(o,dy/l,giu*lim(.5-o*q,0,1));
+          if(d>-1.4)su(F.br,F.bg,F.bb,(1-uno)*(b1+b2*abs(nx*.5+ny*.86))*max(0,1-abs(d+.55)/.75));
           if(c<1){cr=mix(or,cr,c);cg=mix(og,cg,c);cb=mix(ob,cb,c);ca=mix(oa,ca,c)}
         }else{cr=or;cg=og;cb=ob;ca=oa}
         if(ca>0){D[i]=cr/ca;D[i+1]=cg/ca;D[i+2]=cb/ca;D[i+3]=ca*255}

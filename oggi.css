@@ -12,7 +12,7 @@ html.ios.ios .hday.hhome .hav::after{content:"";position:absolute;inset:-3.5px;b
 html.ios.ios .thm{box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 7px 18px -9px rgba(0,0,0,.26);top:20px;height:32px;width:clamp(68px,100vw - 310px,84px);right:calc(var(--ml,16px) + var(--fot) + 7px + var(--sta))}
 html.ios.ios .thm button{top:-8px;bottom:-8px}/* si tocca facile anche se e' bassa */
 @media(max-width:379px){html.ios.ios .thm{width:min(100vw - 284px,84px)}}@media(max-width:350px){html.ios.ios{--fot:38px;--sta:10px}html.ios.ios .thm{width:calc(47.9vw - 83px)}}
-:root[data-theme="dark"].ios.ios .thm{box-shadow:0 0 0 .5px rgba(255,255,255,.06),0 7px 18px -9px rgba(0,0,0,.7)}
+:root[data-theme="dark"].ios.ios .thm{box-shadow:0 0 0 .5px rgba(255,255,255,.06)}/* di sera niente ombra: sul fondo colorato sembrava una macchia */
 /* scorrendo resta solo il vetro con i nomi: foto e pillola svaniscono, invece di passare sotto all'ora */
 html.ios.ios body:not(.n-mot) .page>.hday.hhome,html.ios.ios body:not(.n-mot) .wrap>.thm{transition:opacity .2s,visibility .2s}
 html.ios.ios body.n-su .page>.hday.hhome,html.ios.ios body.n-su:not(:has(#addpage:not([hidden]))) .wrap>.thm{opacity:0;visibility:hidden}
