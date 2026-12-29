@@ -17,7 +17,7 @@
   /* ================================ cosa c'e' in un quadratino ================================ */
   const numero=k=>`<b class="n-dn${P.HOL[k]||da(k).getDay()===0?" fe":""}${k===oggiK()?" og":""}">${da(k).getDate()}</b>`;
   /* data-pr: si puo' prendere e spostare su un altro giorno */
-  const pill=t=>!t?"":`<span class="n-pl${lav(t)?"":" ic"}${t.spento?" spento":""}" style="--c:${colT(t)}"${t.vuoto?"":' data-pr="t"'}>${!lav(t)?ic(icoT(t)):t.s?h5(t.s):num(P.hours(t.x))}</span>`;
+  const pill=t=>!t?"":`<span class="n-pl${lav(t)?"":" ic"}${t.sp?" sp":""}${t.spento?" spento":""}" style="--c:${colT(t)}"${t.vuoto?"":' data-pr="t"'}>${!lav(t)?ic(icoT(t)):t.sp?`<b>${h5(t.s)}</b><b>${h5(t.sp[1])}</b>`:t.s?h5(t.s):num(P.hours(t.x))}</span>`;
   /* prima i tuoi e quelli di coppia, poi quelli che ti fa vedere il partner */
   const delGiorno=k=>{const L=P.impOn(k),mio=o=>o.mine||o.x.coppia;return L.filter(mio).concat(L.filter(o=>!mio(o)))};
   const chiI=o=>`data-id="${esc(o.id)}"${o.od?` data-od="${o.od}"`:""}${o.mine?' data-pr="i"':""}`;
@@ -30,8 +30,8 @@
 
   /* sul computer: il turno o l'impegno per intero, con la nota */
   K.nomeB=t=>lav(t)?cap(nomeT(t).replace(/^Turno di /,"")):{lib:"Libero",fer:"Ferie",mal:"Malattia"}[t.t];
-  function evT(k){const t=turno(k),n=notaDi(k);if(!t)return n?`<div class="n-ev t" style="--c:var(--n-mut)"><p>${esc(n)}</p></div>`:"";const l=lav(t)&&P.pc(t.x),nn=K.nomeB(t);
-    return `<div class="n-ev t${t.spento?" spento":""}" style="--c:${colT(t)}"${t.vuoto?"":' data-pr="t"'}><b>${ic(icoT(t))}<span${/^pomeriggio/i.test(nn)?' data-c="Pom."':""}>${esc(nn)}</span></b>${lav(t)?`<time>${t.s?h5(t.s)+"–"+h5(t.e):num(P.hours(t.x))+" h"}${l?`<i style="--c:${l.c}"></i><em>${esc(l.n)}</em>`:""}</time>`:""}${n?`<p>${esc(n)}</p>`:""}</div>`}
+  function evT(k){const t=turno(k),n=notaDi(k);if(!t)return n?`<div class="n-ev t" style="--c:var(--n-mut)"><p>${esc(n)}</p></div>`:"";const l=lav(t)&&P.pc(t.x),nn=t.sp&&/^turno spezzato$/i.test(K.nomeB(t))?"Spezzato":K.nomeB(t);
+    return `<div class="n-ev t${t.spento?" spento":""}" style="--c:${colT(t)}"${t.vuoto?"":' data-pr="t"'}><b>${ic(icoT(t))}<span${/^pomeriggio/i.test(nn)?' data-c="Pom."':""}>${esc(nn)}</span></b>${lav(t)?`<time${t.sp?' class="sp"':""}>${t.sp?P.parti(t.x).map(p=>`<span>${h5(p[0])}–${h5(p[1])}</span>`).join(""):t.s?h5(t.s)+"–"+h5(t.e):num(P.hours(t.x))+" h"}${l?`<i style="--c:${l.c}"></i><em>${esc(l.n)}</em>`:""}</time>`:""}${n?`<p>${esc(n)}</p>`:""}</div>`}
   const evI=o=>`<div class="n-ev i${fatto(o)?" ok":""}${o.mine||o.x.coppia?"":" pt"}" style="--c:${colI(o)}" ${chiI(o)}><b><span>${esc(o.x.titolo)}</span></b><p>${ic(icoI(o))}<time>${o.x.start?K.hh(o.x.start):o.x.nota?"":"Tutto il giorno"}</time> ${esc(o.x.nota||"")}</p></div>`;
   const oreD=(c,k)=>{const t=turno(k);if(!lav(t))return "";return c==="tu"?t.spento?"":num(P.hours(t.x))+" h":t.s?`<i style="--c:${colT(t)}"></i>${h5(t.s)}–${h5(t.e)}`:""};
   const voce=(c,k)=>c==="tu"?dice(k,turno(k),U()?P.impOn(k):[])+(U()?U().dice(k):""):c==="im"?dice(k,null,P.impOn(k)):cap(P.longDate(da(k)))+(P.freeBoth(k)?", liberi insieme":[[turno(k),"tu lavori "],[turno(k,1),P.fn1(P.hisName())+" lavora "]].map(([t,s])=>lav(t)?", "+s+oraT(t):"").join(""));
@@ -60,22 +60,43 @@
   addEventListener("resize",()=>Casa.anelli(true));
 
   /* ================================ disegnare il mese ================================ */
-  /* sotto al calendario, cosa vogliono dire i colori: solo quello che c'e' in quel mese */
-  function legenda(c,y,m){const e=$(CAL[c].g).closest("[data-cal]").querySelector(".n-lg");if(!e)return;const V=new Map(),n=new Date(y,m+1,0).getDate(),v=(k,h,t)=>V.has(k)||V.set(k,`<span>${h}${t}</span>`),
+  /* sotto al calendario, cosa vogliono dire i colori: i tuoi turni accesi, e il resto solo se c'e' in quel mese.
+     Ogni voce ha il suo nome (k): se cambi colore sfuma, se aggiungi un turno spunta, se lo togli gli altri si richiudono */
+  function legenda(c,y,m){const e=$(CAL[c].g).closest("[data-cal]").querySelector(".n-lg");if(!e)return;const V=new Map(),n=new Date(y,m+1,0).getDate(),v=(k,h,t,id)=>V.has(k)||V.set(k,{h:h+t,id}),
       p=(col,i,cl)=>`<i class="${cl||""}" style="--c:${col}">${i||""}</i>`,G=[...Array(n)].map((_,i)=>iso(new Date(y,m,i+1))),pt=esc(P.fn1(P.hisName()));
     if(c==="tu"&&U()&&U().vista==="lb")v("lb",p("var(--lb)"),"Ore libere");
-    else if(c==="tu"){const T=G.map(k=>turno(k)).filter(Boolean),W=T.filter(lav),f=t=>{const x=P.tDi(t.x);return x&&!/^es-/.test(x.id)?x.nome:t.s&&K.hm(t.s)>=12?"Pomeriggio":"Mattina"};
-      W.sort((a,b)=>(a.s||"")<(b.s||"")?-1:1).forEach(t=>v(f(t)+colT(t),p(colT(t)),esc(f(t))));
+    else if(c==="tu"){const T=G.map(k=>turno(k)).filter(Boolean),W=T.filter(lav),mio=x=>x&&!/^es-/.test(x.id),R=[];
+      /* prima i turni del tuo elenco, quelli accesi; poi quelli che ci sono nel mese ma non piu' nell'elenco */
+      if(P.VISTA.miei.preferiti)P.FAV.filter(x=>!x.no&&mio(x)).forEach(x=>R.push([x.s,"f"+x.id,P.fCol(x),x.nome,x.id]));
+      W.forEach(t=>{const x=P.tDi(t.x),n=mio(x)?x.nome:t.s&&K.hm(t.s)>=12?"Pomeriggio":"Mattina";if(mio(x)?!R.some(r=>r[1]==="f"+x.id):!R.some(r=>r[3]===n&&r[2]===colT(t)))R.push([t.s||"",mio(x)?"f"+x.id:"x"+n+colT(t),colT(t),n,mio(x)?x.id:""])});
+      R.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).forEach(([,k,c,n,id])=>v(k,p(c),esc(n),id));
       [["lib","Libero"],["fer","Ferie"],["mal","Malattia"]].forEach(([k,t])=>{const x=T.find(z=>z.t===k);if(x)v(k,p(colT(x),ic(icoT(x)),"ic"),t)});if(U())U().legM(G).forEach(([n,t])=>v(n,`<i class="u-p ${n}"></i>`,t))}
     else if(c==="im"){const L=G.flatMap(k=>P.impOn(k));if(!P.solo()){if(L.some(o=>o.x.coppia))v("c",p("#FF2D55",ic("cuore"),"ic pi"),"Di coppia");if(L.some(o=>!o.mine&&!o.x.coppia))v("p",p("var(--n-mut)","","vu"),"Di "+pt)}}
     else{v("m",p("var(--me)","","li"),esc(P.fn1(P.myName())||"Tu"));v("p",p("var(--pt)","","li"),pt);v("l",p("var(--mint)"),"Liberi insieme")}
     if(c!=="im"&&G.some(k=>P.HOL[k]))v("f","<b>"+da(G.find(k=>P.HOL[k])).getDate()+"</b>","Festivo");
-    const h=[...V.values()].join("");if(e.__h!==h){e.__h=h;e.innerHTML=h;e.hidden=!h}}
+    voci(e,V,y*12+m)}
+  const FERMO=matchMedia("(prefers-reduced-motion: reduce)");
+  function voci(e,V,quale){const h=JSON.stringify([...V]);if(e.__h===h)return;const vivo=e.__q===quale&&M.visto(e)&&!FERMO.matches,O={},D={};e.__h=h;e.__q=quale;e.hidden=!V.size;
+    for(const x of [...e.children]){O[x.dataset.v]=x;if(vivo)D[x.dataset.v]=x.getBoundingClientRect()}
+    const N=[...V].map(([k,{h,id}])=>{const n=crea(id?`<button type="button" data-leg="${esc(id)}">${h}</button>`:`<span>${h}</span>`),b=O[k];n.dataset.v=k;if(id)n.setAttribute("aria-label",n.textContent+", cambia nome, orario o colore");if(b&&vivo)tinge($("i",b),$("i",n));return n});
+    e.replaceChildren(...N);if(!vivo)return;
+    for(const x of N){const d=D[x.dataset.v];if(!d){M.anima(x,[{opacity:0,scale:".5"},{opacity:1,scale:"1"}],"gioia");continue}const r=x.getBoundingClientRect(),a=d.left-r.left,b=d.top-r.top;if(Math.abs(a)+Math.abs(b)>1)M.anima(x,[{translate:`${a}px ${b}px`},{translate:"none"}],"morbida")}}
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-leg]");if(!b||b.closest(".mv,.vt"))return;P.buzz();P.appenaPuoi(()=>P.fApri(b.dataset.leg))});
+  /* da un colore all'altro senza scatti: v era cosi', n e' cosi' adesso */
+  function tinge(v,n){if(!v||!n||FERMO.matches)return;const a=getComputedStyle(v),p={backgroundColor:a.backgroundColor,color:a.color};
+    requestAnimationFrame(()=>{if(!n.isConnected)return;const b=getComputedStyle(n);if(b.backgroundColor===p.backgroundColor)return;const o={duration:460,easing:"cubic-bezier(.22,1,.36,1)"};n.animate([p,{backgroundColor:b.backgroundColor,color:b.color}],o);n.animate([{scale:"1"},{scale:"1.12",offset:.35},{scale:"1"}],o)})}
+  /* un turno tolto: la sua pillola si gonfia appena, si stringe e sparisce */
+  function ritira(p,n){if(FERMO.matches)return;const c=p.closest(".n-d").getBoundingClientRect(),r=p.getBoundingClientRect(),g=p.cloneNode(true);g.removeAttribute("data-pr");g.setAttribute("aria-hidden","true");g.classList.add("via");
+    g.style.left=r.left-c.left+"px";g.style.top=r.top-c.top+"px";g.style.width=r.width+"px";g.style.height=r.height+"px";
+    requestAnimationFrame(()=>{if(!n.isConnected)return;n.append(g);M.poi(g.animate([{opacity:1,scale:"1"},{opacity:1,scale:"1.08",offset:.25},{opacity:0,scale:".3"}],{duration:300,easing:"ease-in",fill:"forwards"}),()=>g.remove())})}
   /* disegna il mese che si sta guardando. Se e' lo stesso di prima cambiano solo i giorni diversi, e quello che arriva spunta con un rimbalzo */
   let verso=0;
   Casa.mese=c=>{const C=CAL[c],g=$(C.g);if(!g||!P.VISTA)return;const {y,m}=C.ym(),L=celle(c,y,m),o=g.__L,stesso=!!o&&g.__m===y*12+m&&o.length===L.length&&g.__pc===pc(),B=g.closest("[data-cal]"),h=$(C.t),t=cap(P.MESI[m])+" "+y;
     if(!g.__an)g.__an=new Anello();
-    if(stesso){const vivo=M.visto(g);let j=0;L.forEach((x,i)=>{if(x===o[i])return;const v=g.children[i],n=crea(x),f=e=>e.innerHTML,a=vivo&&new Set($$(".n-pl,.n-ics i,.n-ev",v).map(f));v.replaceWith(n);
+    if(stesso){const vivo=M.visto(g);let j=0;L.forEach((x,i)=>{if(x===o[i])return;const v=g.children[i],n=crea(x),f=e=>e.innerHTML,a=vivo&&new Set($$(".n-pl,.n-ics i,.n-ev",v).map(f));
+        /* stesso turno, colore nuovo: sfuma. Turno tolto: la pillola si ritira */
+        if(vivo){const q=".n-pl:not(.via),.n-ev.t:not(.via)",pv=$(q,v),pn=$(q,n);if(pv&&pn&&f(pv)===f(pn))tinge(pv,pn);else if(pv&&!pn)ritira(pv,n)}
+        v.replaceWith(n);
         if(vivo)$$(".n-pl,.n-ics i,.n-ev",n).forEach(e=>{if(!a.has(f(e)))M.anima(e,[{opacity:0,scale:".4"},{opacity:1,scale:"1"}],"gioia",{delay:Math.min(j++,14)*22})})})}
     else{g.innerHTML=L.join("");g.__m=y*12+m;g.__pc=pc();g.style.setProperty("--r",Math.ceil(L.length/7));g.append(g.__an.el)}
     g.__L=L;g.classList.toggle("gr",pc()&&c!=="ins");

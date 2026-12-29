@@ -81,7 +81,7 @@ window.Ios=(function(){
 
   /* ---------- 3. la barra che si fa piccola ---------- */
   let y0=scrollY,somma=0,piccola=false;
-  function fai(si){/* durante la guida la barra resta intera: ci sono punti da toccare */if(document.getElementById("co"))si=false;if(si===piccola)return;piccola=si;const d=dock();if(si){const a=d.querySelector('button[aria-current="true"]:not([data-dock="add"],[data-iv="add"])')||d.querySelector("button");mini.replaceChildren(a.querySelector("svg").cloneNode(true));H.style.setProperty("--dw",d.offsetWidth+"px");void mini.offsetWidth}
+  function fai(si){/* durante la guida la barra resta intera: ci sono punti da toccare */if(document.getElementById("co"))si=false;if(si===piccola)return;piccola=si;const d=dock();if(si){const a=d.querySelector('button[aria-current="true"]:not([data-dock="add"],[data-iv="add"])')||d.querySelector("button");const s=mini.querySelector(":scope>svg"),n=a.querySelector("svg").cloneNode(true);/* si cambia solo il disegno: sotto c'e' il vetro */s?s.replaceWith(n):mini.append(n);H.style.setProperty("--dw",d.offsetWidth+"px");void mini.offsetWidth}
     H.classList.toggle("vv-mini",si);mini.tabIndex=si?0:-1}
   addEventListener("scroll",()=>{const y=scrollY,d=y-y0;y0=y;if(Math.abs(d)>400)return;somma=d*somma<0?d:somma+d;if(y<60||somma<-26)fai(false);else if(somma>34&&y>110&&innerHeight+y<H.scrollHeight-30)fai(true)},{passive:true});
   mini.addEventListener("click",()=>{M.vibra(6);somma=0;fai(false)});

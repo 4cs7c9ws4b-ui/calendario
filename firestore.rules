@@ -112,5 +112,39 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/users/$(me()))
         && getAfter(/databases/$(database)/documents/users/$(me())).data.get('accesso', null) == code;
     }
+
+    // la pagina dove i clienti chiedono un appuntamento: chi ha il link legge il tuo nome, cosa si puo' prenotare e gli orari liberi.
+    // Dentro non c'e' altro: turni e impegni restano in users, dove legge solo chi leggeva prima
+    match /prenota/{codice} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if haProfilo() && codice.matches('^[a-z0-9]{12}$')
+        && request.resource.data.da == me()
+        && (resource == null || resource.data.da == me())
+        && request.resource.data.keys().hasOnly(['da', 'nome', 'on', 'serv', 'gg', 'prima', 'tel', 'agg']);
+      allow delete: if signed() && resource.data.da == me();
+
+      // le richieste: il cliente ne crea una e rivede solo la sua (l'indirizzo ha 20 lettere a caso), tu le leggi tutte
+      match /richieste/{id} {
+        function pagina() { return get(/databases/$(database)/documents/prenota/$(codice)).data; }
+        function mia() { return signed() && pagina().da == me(); }
+        function testo(v, a, b) { return v is string && v.size() >= a && v.size() <= b; }
+        function nuova(d) {
+          return d.keys().hasOnly(['nome', 'tel', 'nota', 'serv', 'n', 'd', 'k', 'a', 'st', 'creato'])
+            && testo(d.nome, 1, 60) && testo(d.tel, 6, 24) && testo(d.nota, 0, 160)
+            && testo(d.serv, 1, 12) && testo(d.n, 1, 40) && testo(d.k, 10, 10)
+            && d.d is int && d.d >= 15 && d.d <= 480 && d.a is int && d.a >= 0 && d.a < 1440
+            && d.st == 'attesa' && d.creato == request.time;
+        }
+        allow get: if true;
+        allow list: if mia();
+        allow create: if id.matches('^[A-Za-z0-9]{20}$') && nuova(request.resource.data) && pagina().on == true;
+        // tu rispondi; il cliente puo' solo dire si' o no a un orario che gli hai proposto, una volta
+        allow update: if (mia() && onlyChanged(['st', 'k', 'a', 'ris']))
+          || (resource.data.st == 'altra' && resource.data.get('ris', null) == null
+              && onlyChanged(['ris']) && request.resource.data.ris in ['si', 'no']);
+        allow delete: if mia();
+      }
+    }
   }
 }

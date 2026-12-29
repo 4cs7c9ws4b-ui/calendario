@@ -16,7 +16,7 @@
   /* da che minuto a che minuto lavori in un giorno: se il turno passa la mezzanotte, il resto e' il giorno dopo */
   function pezzi(k,chi){const o=[],t=turno(k,chi),i=turno(piu(k,-1),chi);
     if(lav(i)&&i.s&&i.e&&hm(i.e)<=hm(i.s)&&hm(i.e)>0)o.push([0,hm(i.e),i,1]);
-    if(lav(t)&&t.s&&t.e)o.push([hm(t.s),hm(t.e)<=hm(t.s)?1440:hm(t.e),t,0]);return o}
+    if(lav(t)&&t.s&&t.e)P.parti(t.x).forEach(([a,b])=>o.push([hm(a),hm(b)<=hm(a)?1440:hm(b),t,0]));return o}
   const pc=n=>(n/14.4).toFixed(2)+"%";
   const pezzo=(p,c)=>`<i style="left:${pc(p[0])};width:${pc(p[1]-p[0])};--c:${c||colT(p[2])}"></i>`;
   /* ---------- il giorno ---------- */
@@ -26,7 +26,7 @@
     return n<a?["Inizi fra",fra(a-n),0]:n<b?["Finisci fra",fra(b-n),(n-a)/(b-a)]:["Per oggi","hai finito",1]}
   function riga(o){const x=o.x;return `<div class="n-bx o-im${fatto(o)?" ok":""}" style="--c:${colI(o)}"><button type="button" class="o-ap" ${apreI(o)}><i>${ic(icoI(o))}</i><span><b>${esc(x.titolo)}</b>${x.nota?`<small>${esc(x.nota)}</small>`:""}</span><time>${x.start?`${esc(x.start)}${x.end?`<small>${esc(x.end)}</small>`:""}`:"<small>Tutto il giorno</small>"}</time></button>${o.mine?`<button type="button" class="n-ck" role="checkbox" aria-checked="${fatto(o)}" aria-label="Fatto: ${esc(x.titolo)}" data-nf="${esc(o.id)}"${o.od?` data-od="${o.od}"`:""} data-k="${x.data}">${ic("ok")}</button>`:""}</div>`}
   /* una persona, una riga: il nome e la sua giornata, con l'orario scritto dentro */
-  const corsia=(n,Z,c,o,k)=>{const v=Z[0],lg=v&&v[1]-v[0]>=420;if(v&&v[3]&&Z.length===1)o="Smonti alle "+h5(v[2].e);return `<div class="o-co" style="--c:${c}"><b>${n}</b><div class="o-bin">${Z.map(p=>pezzo(p,n==="Tu"?"":c)).join("")}${k?`<s style="left:${pc(minuti())}"></s>`:""}${lg&&Z.length===1?`<em style="left:${pc(v[0])};width:${pc(v[1]-v[0])}">${o}</em>`:`<em class="fu" style="${!v?"left:0":v[0]>720?"right:"+pc(1440-v[0]):"left:"+pc(v[1])}">${o}</em>`}</div></div>`};
+  const corsia=(n,Z,c,o,k)=>{const sz=Z.length>1&&!Z[0][3]&&!!Z[0][2].sp,v=sz?[Z[0][0],Z[Z.length-1][1]]:Z[0],lg=v&&v[1]-v[0]>=420;if(v&&v[3]&&Z.length===1)o="Smonti alle "+h5(v[2].e);return `<div class="o-co" style="--c:${c}"><b>${n}</b><div class="o-bin">${Z.map(p=>pezzo(p,n==="Tu"?"":c)).join("")}${k?`<s style="left:${pc(minuti())}"></s>`:""}${lg&&Z.length===1?`<em style="left:${pc(v[0])};width:${pc(v[1]-v[0])}">${o}</em>`:`<em class="fu${sz?" sz":""}" style="${!v?"left:0":v[0]>720||sz&&v[0]>1440-v[1]?"right:"+pc(1440-v[0]):"left:"+pc(v[1])}">${o}</em>`}</div></div>`};
   /* 14:30 = 14 grande e 30 piccolo in alto, come i prezzi */
   const cifre=h=>{const [a,b]=h.split(":");return `<b class="o-ci">${+a}</b><sup>${b}</sup>`};
   const orario=t=>!t?"Nessun turno":lav(t)?oraT(t):parole[t.t];
@@ -38,7 +38,7 @@
       ${sotto&&!st?`<p class="o-so">${sotto}</p>`:t?"":'<p class="o-so">Tocca per aggiungerlo</p>'}</button>
       ${st?`<div class="o-st1"><p><span>${st[0]}</span><b>${st[1]}</b></p><div><i style="width:${(st[2]*100).toFixed(1)}%"></i></div>${sotto?`<small>${cap(sotto)}</small>`:""}</div>`:!L&&v&&t?`<button type="button" class="o-st1 o-tor" data-og="${v.k}"><p><span>Torni al lavoro<br>${v.n===1&&g===0?"domani":cap(lungo(v.k)).toLowerCase()}</span><b>${v.t.s?`${h5(v.t.s)} – ${v.t.e?h5(v.t.e):""}`:oraT(v.t)}</b></p></button>`:""}</div>`}
   /* i pezzi del giorno, per i riquadri */
-  const vai1=t=>t&&lav(t)&&t.s?h5(t.s)+" – "+(t.e?h5(t.e):""):orario(t);
+  const vai1=t=>t&&lav(t)&&t.sp?P.parti(t.x).map(p=>h5(p[0])+"–"+h5(p[1])).join(", "):t&&lav(t)&&t.s?h5(t.s)+" – "+(t.e?h5(t.e):""):orario(t);
   function giornata(k){const g=dist(k)===0;return corsia("Tu",pezzi(k),tinta(k),vai1(turno(k)),g)+(P.solo()?"":corsia(esc(P.fn1(P.hisName())),pezzi(k,1),"var(--pt)",vai1(turno(k,1)),g))+'<div class="o-sc" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>'}
   function elenco(k){return impegni(k).map(riga).join("")+`<button type="button" class="o-pi" data-npiu="${k}"><i>${ic("piu")}</i>${impegni(k).length?"Aggiungi un impegno":"Aggiungi il primo impegno"}</button>`}
   Casa.og={sel:()=>sel||oggiK(),giornata,elenco,vai:k=>scegli(k,true)};

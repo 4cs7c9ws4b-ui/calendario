@@ -115,7 +115,7 @@ html.uno #grid .n-d:not(.gr){height:68px;gap:3px}.u-pt{display:flex;justify-cont
 .u-cap{margin:12px 0 10px;font:600 15px/20px var(--font);letter-spacing:-.012em}
 .u-f{display:flex;align-items:center;gap:12px;min-height:52px;font:400 17px/22px var(--font);letter-spacing:-.018em}.u-f+.u-f,.u-sc+.u-f,.u-gg+.u-f{border-top:.5px solid var(--filo)}.u-f>span{flex:1;white-space:nowrap}.u-f>b{font-weight:400;color:var(--n-mut);text-align:right}
 html.uno .u-gru .n-q{width:30px;height:30px;border-radius:9px}html.uno .u-gru .n-q svg{width:18px!important;height:18px!important}
-.u-f>input[type=text]{flex:1;box-sizing:border-box;min-width:0;height:52px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;color:var(--fg);font:400 17px/22px var(--font);letter-spacing:-.018em;text-align:left}.u-f>input::placeholder{color:var(--n-mut);opacity:1}
+.u-f>input:is([type=text],[type=tel]){flex:1;box-sizing:border-box;min-width:0;height:52px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;color:var(--fg);font:400 17px/22px var(--font);letter-spacing:-.018em;text-align:left}.u-f>input::placeholder{color:var(--n-mut);opacity:1}
 .u-f>input[type=time]{box-sizing:border-box;width:auto;min-width:92px;height:36px;min-height:0;margin:0;padding:0 12px;border:0;border-radius:99px;background:var(--fila);box-shadow:none;color:var(--fg);font:400 17px/36px var(--font);text-align:center;-webkit-appearance:none;appearance:none}
 /* cosa aggiungi */
 .u-lav{padding:16px;border-radius:28px;color:#fff;background:linear-gradient(160deg,#1C84F2,#0058C4 88%)}
@@ -161,8 +161,50 @@ html.uno .u-cosa{width:340px;margin:4px auto 12px}html.uno #grid.gr,html.uno [da
 .u-pan{padding:2px}.u-pan .s-te2{grid-template-columns:1fr}.u-pan .s-card{padding-inline:14px}.n-pns .u-pan .s-pi{display:none}
 @media(hover:hover){.s-pag :is(.s-rig>button,.u-ap,.u-cop button,.s-gt button):hover{background-color:var(--n-hov)}body:not(.n-mod) #nun .n-w:hover .n-wh::after{opacity:1}}}
 @media(prefers-reduced-motion:reduce){.s-pag *,.u-pes i{transition:none!important}}
+/* ---------- i turni spezzati ---------- */
+/* due mezze pillole: il giorno ha due parti */
+:is(.n-pl,.s-pl).sp{display:flex;gap:2px;padding:0;background:none}:is(.n-pl,.s-pl).sp b{flex:1;min-width:0;display:grid;place-items:center;align-self:stretch;border-radius:3px;background:color-mix(in srgb,var(--c) calc(var(--n-tn) + 8%),transparent);font:inherit;letter-spacing:-.04em}:is(.n-pl,.s-pl).sp b:first-child{border-radius:8px 3px 3px 8px}:is(.n-pl,.s-pl).sp b:last-child{border-radius:3px 8px 8px 3px}
+.n-p7.sp b+b::before{content:none!important}.n-p7.sp b{font-size:12px!important;letter-spacing:-.03em}.n-p7.sp b+b{margin-left:5px}
+@media(max-width:999px){.n-p7.sp svg{display:none}.n-p7.sp b+b{margin:0}}
+.lane.due .blk{min-width:0;padding:0}#weekBoth .lanes>.lane.due .blk{left:var(--x)!important;right:auto!important}
+/* nel foglio del turno: una riga o due */
+.fsg{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;margin:2px 0 4px;padding:3px;border-radius:99px;background:var(--fila)}.fsg>i{position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:99px;background:var(--card);box-shadow:0 1px 5px rgba(0,0,0,.13),0 0 0 .5px rgba(0,0,0,.04);transform:translateX(calc(var(--k)*100%));transition:transform .32s cubic-bezier(.22,1,.36,1)}:root[data-theme="dark"] .fsg>i{background:#636366}
+.fsg button{position:relative;height:36px;margin:0;border:0;padding:0;border-radius:99px;background:none;color:var(--fg);font:500 15px/20px var(--font);letter-spacing:-.015em;cursor:pointer;touch-action:manipulation}.fsg [aria-pressed="true"]{font-weight:600}.fsg button:focus-visible{outline:2.5px solid var(--red);outline-offset:1px}
+#fore{display:grid;gap:12px}#fore>*{margin:0}
+.fsb{padding:14px 16px 12px;border-radius:22px;background:var(--card)}.fst{display:flex;gap:3px;height:46px}.fst :is(i,u){display:grid;place-items:center;min-width:0;border-radius:12px;font-style:normal;text-decoration:none;transition:width .3s cubic-bezier(.22,1,.36,1);overflow:hidden}.fst i{background:var(--fcs,var(--n-or));color:#fff}.fst u{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--mint) 22%,var(--card)) 0 5px,color-mix(in srgb,var(--mint) 12%,var(--card)) 5px 10px)}.fst b{font:600 14px/18px var(--font);letter-spacing:-.02em;white-space:nowrap}.fst u b{color:color-mix(in srgb,var(--mint),var(--n-mk) 52%)}
+.fsb>p{display:flex;justify-content:space-between;align-items:baseline;margin:9px 2px 0;font:400 14px/18px var(--font);color:var(--n-mut);font-variant-numeric:tabular-nums}.fsb>p b{font-weight:600;font-size:15px;color:var(--fg)}.fsb>.fse{margin:0;color:var(--fg);line-height:20px}
+.fsl{padding:0 16px;border-radius:22px;background:var(--card)}.fsr{display:flex;align-items:center;gap:8px;min-height:56px}.fsr+.fsr{border-top:.5px solid var(--filo)}.fsr>b{flex:1;font:400 17px/22px var(--font);letter-spacing:-.018em;white-space:nowrap}.fsr>i{font-style:normal;color:var(--n-mut)}
+.fsl input{box-sizing:border-box;width:84px;height:40px;min-height:0;margin:0;padding:0 6px;border:0;border-radius:99px;background:var(--fila);box-shadow:none;color:var(--fg);font:500 17px/40px var(--font);font-variant-numeric:tabular-nums;text-align:center;-webkit-appearance:none;appearance:none}.fsl input::-webkit-calendar-picker-indicator{display:none}.fsl input::-webkit-datetime-edit{padding:0}
+@media(max-width:370px){.fsl input{width:74px;font-size:16px}.fsr>b{font-size:16px}.fsl{padding:0 12px}.fst b{font-size:13px}}
+
+/* ---------- senza clienti: solo turni e impegni, il turno ha il suo colore ---------- */
+html.sempl{--tu:var(--n-or)}html.sempl :is(.s-bin,.u-qu,.u-co,.s-gd) .tu{--tu:var(--c,var(--n-or))}html.sempl .s-bin .tu{background:color-mix(in srgb,var(--tu) 34%,var(--card))}html.sempl .u-r.tu .bl{background:color-mix(in srgb,var(--c) 13%,var(--card))}
+html.sempl .s-g .u-pt{margin-top:1px;height:7px}html.sempl .u-cosa{display:none}.u-du i.tu{background:var(--n-or)}.u-du i.im{background:var(--im)}
+.u-lav.tur{background:linear-gradient(160deg,var(--er1),var(--er2) 88%)}
+.u-gr button{position:relative}.u-pri{position:absolute;right:calc(50% - 32px);top:-5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--n-or);color:#fff;box-shadow:0 0 0 2.5px var(--card)}html.uno .u-pri svg{width:12px!important;height:12px!important}
+
+/* ---------- chi ha la precedenza ---------- */
+.u-prc .u-gru.esm{padding:16px}.u-es{display:grid;gap:6px}.u-es span{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px 0 8px;border-radius:15px;background:color-mix(in srgb,var(--c) 15%,var(--card))}.u-es .gi{margin-left:44px}.u-es .gi::before{content:"";position:absolute;left:-26px;top:-6px;width:18px;height:29px;border:solid var(--n-mut);border-width:0 0 2px 2px;border-radius:0 0 0 10px;opacity:.5}.u-es b{flex:1;font:600 16px/20px var(--font);letter-spacing:-.018em}.u-es small{font:500 15px/20px var(--font);font-variant-numeric:tabular-nums;color:var(--fg)}.u-es s{opacity:.5}
+html.uno .u-prc .u-f{min-height:50px}
+
+/* ---------- la domanda: come usi il calendario ---------- */
+#udm{position:fixed;inset:0;z-index:9000;overflow:auto;overscroll-behavior:contain;display:grid;background:var(--bg);color:var(--fg);transition:opacity .36s,transform .36s cubic-bezier(.4,0,.7,.2)}#udm::before{content:"";position:fixed;inset:0 0 auto;height:55vh;background:var(--red);opacity:.16;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);pointer-events:none}#udm.via{opacity:0;transform:scale(1.035);pointer-events:none}
+#udm .in{position:relative;box-sizing:border-box;display:grid;gap:10px;align-content:center;width:100%;max-width:430px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom))}
+#udm h1{margin:0;font:700 34px/39px var(--font);letter-spacing:-.034em;text-align:center;text-wrap:balance}#udm .in>p{margin:0 0 12px;font:400 17px/22px var(--font);letter-spacing:-.018em;color:var(--n-mut);text-align:center}
+#udm .sc{display:grid;gap:12px}#udm [data-m]{position:relative;display:block;margin:0;padding:12px 12px 14px;border:0;border-radius:28px;background:var(--card);color:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 0 var(--red);transition:box-shadow .2s,transform var(--t-scatto) var(--scatto);touch-action:manipulation;-webkit-tap-highlight-color:transparent}#udm [data-m]:active{transform:scale(.98)}#udm [data-m][aria-checked="true"]{box-shadow:inset 0 0 0 3px var(--red)}#udm button:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 55%,transparent);outline-offset:3px}
+#udm .ma{display:grid;gap:6px;align-content:center;height:112px;margin-bottom:13px;padding:0 12px;border-radius:18px;background:var(--bg)}#udm .r{display:flex;align-items:center;gap:9px;height:40px;padding:0 12px 0 6px;border-radius:13px;background:color-mix(in srgb,var(--c) 14%,var(--card))}#udm .r b{flex:1;font:600 15px/20px var(--font);letter-spacing:-.015em}#udm .r small{font:500 14px/20px var(--font);font-variant-numeric:tabular-nums}
+html #udm .r .n-q{width:28px;height:28px;border-radius:9px}#udm svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#udm .r svg{width:17px;height:17px}#udm .f{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#udm .f u{border-radius:13px;background:var(--lbf);color:var(--lbt);font:600 15px/38px var(--font);font-variant-numeric:tabular-nums;text-align:center;text-decoration:none}
+#udm [data-m]>b{display:block;padding:0 44px 0 6px;font:600 20px/25px var(--font);letter-spacing:-.025em}#udm [data-m]>small{display:block;margin-top:2px;padding:0 44px 0 6px;font:400 15px/20px var(--font);letter-spacing:-.012em;color:var(--n-mut)}
+#udm [data-m]>i{position:absolute;right:16px;bottom:24px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--n-pl);color:transparent}#udm [aria-checked="true"]>i{background:var(--red);box-shadow:none;color:#fff}#udm [data-m]>i svg{width:16px;height:16px;stroke-width:3.2}
+html #udm .n-cta{margin-top:10px;transition:opacity .2s}#udm .n-cta:disabled{opacity:.38}
+@media(min-width:760px){#udm .in{max-width:760px;gap:12px}#udm .sc{grid-template-columns:1fr 1fr;gap:16px;margin:8px 0}#udm [data-m]{padding:14px 14px 20px}#udm .ma{height:132px;margin-bottom:16px}#udm h1{font-size:40px;line-height:46px}#udm .n-cta{justify-self:center;width:320px}#udm [data-m]>i{bottom:auto;top:auto;bottom:22px}}
+@media(max-height:700px) and (max-width:759px){#udm .ma{height:96px}#udm h1{font-size:28px;line-height:33px}#udm .in{align-content:start}}
 /* la Home si riempie una volta sola, all'apertura */
 @media(prefers-reduced-motion:no-preference){
 .fresco .u-qu circle[pathLength]{animation:u-giro .8s calc(var(--d) + var(--i)*55ms) cubic-bezier(.22,1,.36,1) backwards}@keyframes u-giro{from{stroke-dasharray:0 100}}
 .fresco .u-co button>span{animation:u-su .7s calc(var(--d) + 200ms + var(--i)*45ms) var(--morbida) backwards}@keyframes u-su{from{transform:scaleY(0)}}
 .fresco :is(.u-pie>div i,.u-pr i,.u-fa s){transform-origin:0 50%;animation:u-dx .8s calc(var(--d) + 160ms) cubic-bezier(.22,1,.36,1) backwards}@keyframes u-dx{from{transform:scaleX(0)}}}
+
+/* il turno spezzato nella casella stretta: contano le ore, non l'icona */
+@media(max-width:1240px){.n-ev.u-1.sp svg{display:none}.n-ev.u-1.sp b{letter-spacing:-.045em}}
+@media(max-width:1120px){.n-ev.u-1.sp b{font-size:11.5px;letter-spacing:-.05em}}

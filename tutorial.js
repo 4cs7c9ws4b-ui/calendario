@@ -9,7 +9,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=101,RELEASE=Date.UTC(2026,11,29,1,0);
+  var VER=102,RELEASE=Date.UTC(2026,11,29,1,40);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -352,7 +352,9 @@
   /* da: l'ultima versione vista, 0 per vedere tutto e poi provare */
   function guida(da){
     closeAll();
-    window.Storie.guida(da,da?{si:da<99?"Inizia":"Ho capito",via:seen}:{si:"Prova a colorare i turni",no:lsGet(kOld())?"Chiudi":"Entra nell’app",via:seen,poi:provaColora});
+    /* finite le scene, unico.js puo' fare la sua domanda (come usi il calendario); chi vuole provare a colorare risponde prima */
+    var via=function(){seen();window.__guidaOk=1},chiedi=function(){var U=window.Unico;if(U&&U.domanda&&window.Casa.k.pref().pro===undefined)U.domanda(false,provaColora);else provaColora()};
+    window.Storie.guida(da,da?{si:da<99?"Inizia":"Ho capito",via:via}:{si:"Prova a colorare i turni",no:lsGet(kOld())?"Chiudi":"Entra nell’app",via:via,poi:chiedi});
   }
   /* dopo le scene: la schermata vera dei turni, in cinque passi */
   function provaColora(){
@@ -402,7 +404,7 @@
     return;
   }
   function decide(){
-    if(!window.__fbUid||visto()>=VER||T||document.querySelector("#co,#sto"))return;
+    if(!window.__fbUid||visto()>=VER||T||document.querySelector("#co,#sto")){window.__guidaOk=1;return}
     var me=window.__fbMe||{},cr=me.creato,ms=cr?(cr.toMillis?cr.toMillis():cr.seconds?cr.seconds*1000:0):0;
     if(lsGet(kOld())||visto()||(ms&&ms<RELEASE))guida(visto()||1);else guida(0);
   }

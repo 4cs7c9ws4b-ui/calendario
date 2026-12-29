@@ -45,7 +45,7 @@ html.ios #dock.tbar,html.ios body.onimp #idock.tbar{box-shadow:var(--orlo)!impor
 #piu svg{width:28px;height:28px;transition:rotate var(--ve-t) var(--ve-e)}
 #piu.ics{color:var(--fg);background-color:var(--lastra);box-shadow:var(--orlo)}#piu.ics svg{rotate:45deg}
 #piu.ap{opacity:0;transition-duration:.05s}
-#mini{left:max(14px,50vw - 196px);color:var(--red);width:var(--dw,300px);background:var(--lastra);box-shadow:var(--orlo);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);opacity:0;visibility:hidden;transition:width var(--ve-t) var(--ve-e),opacity .16s,visibility .16s}
+#mini{left:max(14px,50vw - 196px);isolation:isolate;color:var(--n-ort);width:var(--dw,300px);background:var(--lastra);box-shadow:var(--orlo);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);opacity:0;visibility:hidden;transition:width var(--ve-t) var(--ve-e),opacity .16s,visibility .16s}
 #mini svg{width:25px;height:25px}#mini svg .f{fill:currentColor;stroke:none}
 html.vv-mini #mini{width:62px;opacity:1;visibility:visible}
 html.vv-mini :is(#dock,#idock,.dlens){opacity:0!important;pointer-events:none!important;transition:opacity .12s!important}
