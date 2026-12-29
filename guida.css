@@ -126,3 +126,13 @@
 #sto .oq{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}#sto .oq b{display:grid;place-items:center;height:34px;border-radius:99px;background:var(--fila);font:600 12px/1 var(--font);letter-spacing:-.03em;white-space:nowrap}
 #sto .oh{display:grid;margin-top:9px;text-align:center}#sto .oh span{grid-area:1/1;font:400 13px/20px var(--font);color:var(--n-mut)}#sto .oh span+span{opacity:0}#sto .oh b{font:600 16px/20px var(--font);letter-spacing:-.02em;color:var(--fg)}
 #sto .orp span{flex-direction:column;gap:0}#sto .orp small{display:block;font:500 12px/15px var(--font);opacity:.85}#sto .gr .nu{position:absolute;left:0;right:0;top:50%;text-align:center;opacity:0}#sto .orp{grid-template-columns:1fr 1fr}#sto .orb{margin-top:9px}#sto .orb time small{display:block;font:400 12px/15px var(--font);color:var(--n-mut)}
+
+/* ---------- chiaro, automatico o scuro ---------- */
+.tpl{position:relative;display:block;flex:none;width:84px;height:32px}.tpl canvas{position:absolute;left:-20px;top:-20px;width:calc(100% + 40px);height:calc(100% + 40px)}
+#sto .hd .tpl{align-self:center;margin:-3px 0 -3px auto}/* la lente sollevata passa sopra ai riquadri */#sto .q.asp :is(.hd,.sd){position:relative;z-index:2}
+/* la scena ha i suoi colori, qualunque sia il tema dell'app */
+#sto .q.asp.asp.asp{--fg:#000;--n-mut:#6C6C72;--fila:rgba(120,120,128,.14);background-color:#F2F2F7;color:var(--fg)}#sto .q.asp.asp.asp :is(.bx,.sd){background-color:#fff}
+#sto .q.asp.asp.asp.buio{--fg:#fff;--n-mut:#A1A1A9;--fila:rgba(120,120,128,.28);background-color:#101012}#sto .q.asp.asp.asp.buio :is(.bx,.sd){background-color:#1C1C1E}
+#sto .q.asp,#sto .q.asp :is(.bx,.sd,.rg>div){transition:background-color .42s ease,color .42s ease}
+#sto .tpr{display:flex;align-items:center;gap:10px;margin-top:auto}#sto .sd .tpr u{flex:1;margin:0;font-size:13px}#sto .tpr .tpl{width:72px;height:34px}
+.g-m.aspetto .tpl{width:104px;height:40px}.g-ca>:only-child .g-m.aspetto .tpl{width:130px;height:50px}.g-m.aspetto,:root[data-theme="dark"] .g-m.aspetto{background:#FFEFD9;transition:background-color .45s ease}.g-m.aspetto.buio.buio.buio{background:#17171C}

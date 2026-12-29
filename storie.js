@@ -92,7 +92,7 @@ window.Storie=(function(){
     /* i riquadri si scambiano, poi il colore, poi l'icona */
     tua:{ms:10500,h:()=>{const L=window.Tinta.L,n=nuovo(),I=["notte","ara","viola","blu","ver"];
         return app(`<div class="rq">${[["Ore","142"],["Notti","4"],["Liberi","9"],["Impegni","6"]].map(([k,v])=>`<div class="bx"><i></i><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=104" alt=""></i>`).join("")}</div></div>`)},
+          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=105" alt=""></i>`).join("")}</div></div>`)},
       via(x){const Q=x.$$(".rq>div"),id=nuovo(),c=window.Tinta.L.find(l=>l[0]===id)[2],un=(s,k)=>x.$(`${s} [data-c="${k}"]`),da=un(".cl",window.Tinta.ora()),al=un(".cl",id),i0=un(".ic",window.Icona.ora())||un(".ic","notte"),i1=un(".ic",i0.dataset.c===id?"ara":id);
         Q.forEach((e,i)=>x.sale(e,100+i*70));x.sale(x.$(".pz"),420);
         const d=Q[1].offsetLeft-Q[0].offsetLeft,t=1500,su="0 18px 30px -12px rgba(0,0,0,.45)",giu="0 0 0 rgba(0,0,0,0)";Q[0].style.zIndex=3;
@@ -122,7 +122,7 @@ window.Storie=(function(){
       {s:"colora",t:"I turni si colorano",p:(D?"Clicca «Aggiungi»":"Tocca il +")+", poi «Turni». Scegli un turno e "+(D?"clicca":"tocca")+" i giorni in cui lo fai.",c:"Lavori mattina e sera? Nel turno scegli «Spezzato» e scrivi i due orari."},
       {s:"lavoro",t:"Decidi tu chi ha la precedenza",p:"Se due impegni cadono alla stessa ora, resta quello che per te conta di più. L’altro si può spostare.",c:T+" la tua foto, poi «Chi ha la precedenza»."},
       {s:"clienti",t:"Lavori su appuntamento?",p:"Mandi un link ai tuoi clienti: scelgono un orario libero e tu confermi.",c:conC()?"Trovi tutto in «"+(D?"Settimana":"Calendario")+"», nella scheda «Clienti».":window.Casa.k.pref().pro===undefined?"Fra poco ti chiedo se ti serve.":"Si accende dalla tua foto, con «Clienti e prenotazioni»."},
-      {s:"tua",t:"Falla come piace a te",p:T+" la tua foto, poi «Personalizza»: scegli i riquadri, il colore e l’icona.",c:"Lì trovi anche «Come funziona», con tutto spiegato passo passo."}
+      {s:"tua",t:"Falla come piace a te",p:T+" la tua foto, poi «Personalizza»: scegli i riquadri, il colore e l’icona. Con la pillola "+(D?"in fondo al menu":"in alto")+" la fai chiara o scura.",c:"Dalla foto apri anche «Come funziona», con tutto spiegato passo passo."}
     ].concat(insieme?[{s:"insieme",t:"Quando siete liberi insieme",p:"In «Insieme» vedi i tuoi turni e quelli di "+p+", uno sopra l’altro.",c:"L’app trova da sola il prossimo giorno libero per tutti e due."}]
       :!p?[{s:"insieme",t:"In due è più comodo",p:"Collega il tuo partner, e ognuno vede i turni dell’altro.",c:T+" la tua foto, poi «"+((window.__fbMe||{}).modo==="coppia"?"Collega il tuo partner":"Account")+"». Puoi farlo quando vuoi."}]:[])}
 

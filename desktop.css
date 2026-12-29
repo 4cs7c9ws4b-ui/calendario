@@ -51,9 +51,7 @@
   .sdadd{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 12px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 15px/1 var(--font);white-space:nowrap;transition:transform .3s cubic-bezier(.3,1.4,.5,1),filter .2s}
   .sdadd:active{transform:scale(.97)}
   .sdadd svg{width:18px;height:18px;stroke-width:2.4}
-  .sdft .thm{position:static;flex:none;width:48px;height:48px;background:var(--pl-bg)}
-  .sdft .thmenu{top:auto;left:0;right:0;bottom:calc(100% + 10px);width:auto;transform-origin:88% 100%}
-  .sdft .thmenu small{display:block;margin-top:2px}
+  .sdft .thm{position:relative;inset:auto;flex:none;width:102px;height:48px}
   .side button:focus-visible,.phd button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
   /* ---------- titolo della pagina ---------- */

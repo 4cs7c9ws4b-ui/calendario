@@ -1,4 +1,4 @@
-<!doctype html><html lang="it" class="ios"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" href="icona-180.png?v=104"><link rel="icon" type="image/png" sizes="192x192" href="icona-192.png?v=104"><link rel="manifest" href="manifest.json?v=104"><meta name="apple-mobile-web-app-title" content="Turni"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="it" class="ios"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" href="icona-180.png?v=105"><link rel="icon" type="image/png" sizes="192x192" href="icona-192.png?v=105"><link rel="manifest" href="manifest.json?v=105"><meta name="apple-mobile-web-app-title" content="Turni"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Calendario turni</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000">
 <script>try{if(localStorage.getItem("turni-solo")!=="0")document.documentElement.classList.add("solo")}catch(e){document.documentElement.classList.add("solo")}</script>
@@ -8,21 +8,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>/* «Calendario unico»: turni e impegni insieme. E' acceso per tutti; dal profilo, solo chi gestisce il sito, si torna alle schermate separate (vale su questo telefono o computer) */
 (function(){window.UNO=true;try{var m=/[?&]unico=([01])/.exec(location.search);if(m){localStorage.setItem("turni-unico",m[1]);history.replaceState(null,"",location.pathname+location.hash)}window.UNO=localStorage.getItem("turni-unico")!=="0"}catch(e){}if(window.UNO)document.documentElement.classList.add("uno")})();</script>
-<script src="colore.js?v=104"></script>
-<script src="icona.js?v=104"></script>
-<link rel="stylesheet" href="v20.css?v=104">
-<link rel="stylesheet" href="pillole.css?v=104">
-<link rel="stylesheet" href="tutorial.css?v=104">
-<link rel="stylesheet" href="desktop.css?v=104">
-<link rel="stylesheet" href="casa.css?v=104">
-<link rel="stylesheet" href="ios.css?v=104"><link rel="stylesheet" href="apple.css?v=104"><link rel="stylesheet" href="oggi.css?v=104"><link rel="stylesheet" href="vetro.css?v=104"><link rel="stylesheet" href="storie.css?v=104"><link rel="stylesheet" href="guida.css?v=104"><link rel="stylesheet" href="unico.css?v=104"><link rel="stylesheet" href="clienti.css?v=104">
+<script src="colore.js?v=105"></script>
+<script src="icona.js?v=105"></script>
+<link rel="stylesheet" href="v20.css?v=105">
+<link rel="stylesheet" href="pillole.css?v=105">
+<link rel="stylesheet" href="tutorial.css?v=105">
+<link rel="stylesheet" href="desktop.css?v=105">
+<link rel="stylesheet" href="casa.css?v=105">
+<link rel="stylesheet" href="ios.css?v=105"><link rel="stylesheet" href="apple.css?v=105"><link rel="stylesheet" href="oggi.css?v=105"><link rel="stylesheet" href="vetro.css?v=105"><link rel="stylesheet" href="storie.css?v=105"><link rel="stylesheet" href="guida.css?v=105"><link rel="stylesheet" href="unico.css?v=105"><link rel="stylesheet" href="clienti.css?v=105">
 
 <aside class="side" id="side" aria-label="Menu"></aside>
 <script>/* l'apertura parte subito, mentre l'app si prepara; continua in apertura.js */
 (function(){try{
   if(sessionStorage.getItem("turni-apre")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   var c=JSON.parse(localStorage.getItem("turni-cache")||"null"),h=new Date().getHours();if(!c||!c.miei||(c.miei.casa||{}).intro===0)return;
-  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><img src="'+(window.Icona?Icona.vetro():"vetro.webp")+'?v=104" alt=""><svg viewBox="0 0 1024 1024"><path class="bo" pathLength="1" d="M512 218L627 219L670 221L701 225L726 231L747 238L765 248L780 259L793 272L804 287L814 305L821 326L827 351L831 382L833 425L834 540L833 655L831 698L827 729L821 754L814 775L804 793L793 808L780 821L765 832L747 842L726 849L701 855L670 859L627 861L512 862L397 861L354 859L323 855L298 849L277 842L259 832L244 821L231 808L220 793L210 775L203 754L197 729L193 698L191 655L190 540L191 425L193 382L197 351L203 326L210 305L220 287L231 272L244 259L259 248L277 238L298 231L323 225L354 221L397 219Z"/><path class="li" pathLength="1" style="--d:0" d="M400 176V264"/><path class="li" pathLength="1" style="--d:1" d="M624 176V264"/><path class="li" pathLength="1" style="--d:2" d="M332 452H388"/><path class="li" pathLength="1" style="--d:3" d="M484 452H708"/><path class="li" pathLength="1" style="--d:4" d="M332 564H556"/><path class="li" pathLength="1" style="--d:5" d="M652 564H708"/><path class="li" pathLength="1" style="--d:6" d="M332 676H388"/></svg></b></div></div>');
+  document.body.insertAdjacentHTML("beforeend",'<div id="nape" aria-hidden="true"><div class="n-cop"><p></p></div><div class="n-simb"><i></i><b><img src="'+(window.Icona?Icona.vetro():"vetro.webp")+'?v=105" alt=""><svg viewBox="0 0 1024 1024"><path class="bo" pathLength="1" d="M512 218L627 219L670 221L701 225L726 231L747 238L765 248L780 259L793 272L804 287L814 305L821 326L827 351L831 382L833 425L834 540L833 655L831 698L827 729L821 754L814 775L804 793L793 808L780 821L765 832L747 842L726 849L701 855L670 859L627 861L512 862L397 861L354 859L323 855L298 849L277 842L259 832L244 821L231 808L220 793L210 775L203 754L197 729L193 698L191 655L190 540L191 425L193 382L197 351L203 326L210 305L220 287L231 272L244 259L259 248L277 238L298 231L323 225L354 221L397 219Z"/><path class="li" pathLength="1" style="--d:0" d="M400 176V264"/><path class="li" pathLength="1" style="--d:1" d="M624 176V264"/><path class="li" pathLength="1" style="--d:2" d="M332 452H388"/><path class="li" pathLength="1" style="--d:3" d="M484 452H708"/><path class="li" pathLength="1" style="--d:4" d="M332 564H556"/><path class="li" pathLength="1" style="--d:5" d="M652 564H708"/><path class="li" pathLength="1" style="--d:6" d="M332 676H388"/></svg></b></div></div>');
   document.querySelector("#nape p").textContent=((h>=5&&h<13?"Buongiorno":h>=13&&h<18?"Buon pomeriggio":"Buonasera")+" "+String(c.nome||"").split(" ")[0]).trim()
 }catch(e){}})();</script>
 <div class="wrap">
@@ -115,20 +115,20 @@
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-<script defer src="config.js?v=104"></script>
-<script defer src="fb.js?v=104"></script>
-<script defer src="app-shim.js?v=104"></script>
-<script src="moto.js?v=104"></script>
-<script src="casa.js?v=104"></script>
-<script src="gesti.js?v=104"></script>
-<script src="riepilogo.js?v=104"></script>
-<script src="riquadri.js?v=104"></script>
-<script src="mese.js?v=104"></script>
-<script src="giorno.js?v=104"></script>
-<script src="insieme.js?v=104"></script>
-<script src="oggi.js?v=104"></script>
-<script src="scorri.js?v=104"></script>
-<script src="apertura.js?v=104"></script>
+<script defer src="config.js?v=105"></script>
+<script defer src="fb.js?v=105"></script>
+<script defer src="app-shim.js?v=105"></script>
+<script src="moto.js?v=105"></script>
+<script src="casa.js?v=105"></script>
+<script src="gesti.js?v=105"></script>
+<script src="riepilogo.js?v=105"></script>
+<script src="riquadri.js?v=105"></script>
+<script src="mese.js?v=105"></script>
+<script src="giorno.js?v=105"></script>
+<script src="insieme.js?v=105"></script>
+<script src="oggi.js?v=105"></script>
+<script src="scorri.js?v=105"></script>
+<script src="apertura.js?v=105"></script>
 
 <script>
 (function(){
@@ -399,7 +399,7 @@
     &&!document.querySelector("#ish,#ush,#lpm,#co,#sto,#bo")&&!(W&&!W.saved&&fDraft().length)}
   function sblocca(){var S="turni-sblocco";if(!fermo())return;
     try{if(Date.now()-(Number(sessionStorage.getItem(S))||0)<6e5)return}catch(e){return}
-    fetch("manifest.json?v=104",{cache:"no-store"}).then(function(r){if(r.ok&&fermo()){sessionStorage.setItem(S,Date.now());location.reload()}}).catch(function(){})}
+    fetch("manifest.json?v=105",{cache:"no-store"}).then(function(r){if(r.ok&&fermo()){sessionStorage.setItem(S,Date.now());location.reload()}}).catch(function(){})}
   function saveFoto(data){
     if(!puoi()){uMsg("Sto collegando i tuoi dati, riprova tra un attimo.");return}
     dbSave([["miei","profilo",data?{foto:data}:null]],"La foto non è stata salvata");usersRefresh();uMsg(data?"Foto aggiornata.":"Foto tolta.");
@@ -2421,15 +2421,15 @@
   })();
 })();
 </script>
-<script src="vetro.js?v=104"></script>
-<script src="glass.js?v=104"></script>
-<script src="tema.js?v=104"></script>
-<script src="tabbar.js?v=104"></script>
-<script src="ios.js?v=104"></script>
-<script src="unico.js?v=104"></script>
-<script src="clienti.js?v=104"></script>
-<script src="storie.js?v=104"></script>
-<script src="guida.js?v=104"></script>
-<script src="tutorial.js?v=104"></script>
+<script src="vetro.js?v=105"></script>
+<script src="glass.js?v=105"></script>
+<script src="tema.js?v=105"></script>
+<script src="tabbar.js?v=105"></script>
+<script src="ios.js?v=105"></script>
+<script src="unico.js?v=105"></script>
+<script src="clienti.js?v=105"></script>
+<script src="storie.js?v=105"></script>
+<script src="guida.js?v=105"></script>
+<script src="tutorial.js?v=105"></script>
 
 </body></html>

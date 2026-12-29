@@ -870,7 +870,7 @@ body.n-mod .n-sta{bottom:176px}
   html.n-pan .sdsw .isw:has(>button:last-child[aria-selected="true"]) .iswp{--j:1}
   html.n-pm .sdsw .iswp{transition:none!important}
   html.n-pan .sdft{gap:calc(10px*(1 - var(--pn)))}
-  html.n-pan .sdft .thm{width:calc(48px*(1 - var(--pn)));overflow:hidden;opacity:calc(1 - var(--pn)*2.4)}
+  html.n-pan .sdft .thm{margin-right:calc(-102px*var(--pn));clip-path:inset(-20px calc(122px*var(--pn) - 20px) -20px -20px);opacity:calc(1 - var(--pn)*2.4)}
   html.n-pan .sdadd{gap:calc(8px*(1 - var(--pn)));padding:0 calc(12px*(1 - var(--pn)))}
   html.n-pan .sdadd span{max-width:calc(130px*(1 - var(--pn)));overflow:hidden}
   .n-tip{position:fixed;z-index:40;translate:0 -50%;padding:8px 14px;border-radius:12px;background:var(--fg);color:var(--bg);font:600 14px/18px var(--font);white-space:nowrap;pointer-events:none;transform-origin:0 50%}
