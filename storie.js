@@ -1,10 +1,9 @@
-/* La guida dell'app, in pochi passi: una scena che si muove, un titolo, una frase e un consiglio per usarla meglio.
-   E' una sola per tutti: chi e' nuovo la vede intera, chi c'era gia' vede solo le scene uscite dopo la sua ultima volta. Si riapre dal profilo, «Come funziona».
-   Va avanti da sola; si scorre di lato, e tenendo premuto si ferma. Sul telefono la scena sta in un telefono, sul computer in una finestra col menu a sinistra.
+/* Le scene che si muovono: un disegno, un titolo e una spiegazione breve. Le usa la guida in due modi:
+   - il giro di benvenuto (passi, qui sotto): chi entra per la prima volta vede l'app in sei scene al massimo, che vanno avanti da sole;
+   - i capitoli di guida.js («Come funziona», e le novita'): un argomento alla volta, passo passo, e si va avanti solo con «Avanti».
+   Si scorre di lato, e tenendo premuto si ferma. Sul telefono la scena sta in un telefono, sul computer in una finestra col menu a sinistra.
    Tutto quello che si muove in una scena e' un'animazione del browser: cosi' la pausa le ferma tutte insieme, puntini compresi.
-   OGNI NOVITA' PASSA DA QUI: non si aggiunge una scena in piu', si aggiorna quella che ne parla (testo e disegno) e si alza la sua v;
-   porta allo stesso numero VER in tutorial.js. Le scene restano sei al massimo.
-   Una novita' puo' avere un disegno suo (n.s): lo vede solo chi c'era gia', la guida intera tiene la scena di sempre. */
+   OGNI NOVITA' diventa un capitolo di guida.js (o ne aggiorna uno); se cambia una cosa di base si aggiorna anche la scena di benvenuto. */
 window.Storie=(function(){
   const M=window.Moto,RED=M.RED,svg=(d,c)=>`<svg viewBox="0 0 24 24"${c?` class="${c}"`:""} aria-hidden="true">${d}</svg>`,OK='<path pathLength="1" d="M5 12.800l4.600 4.600L19 7.300"/>',
     PESO='<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',LAVORO='<rect x="3" y="7.500" width="18" height="12.500" rx="3.500"/><path d="M9 7.500V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.500M3 13h18"/>',SOLE='<circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/>',DENTE='<path d="M12 6.200c-1.600-1.200-3.300-1.700-4.800-1.100C5 6 4.500 8.600 5.300 11c.6 1.700.9 3 1.100 4.800.2 1.900.6 3.700 1.700 3.700 1.500 0 1.300-4.800 3.900-4.800s2.400 4.800 3.900 4.800c1.100 0 1.500-1.800 1.700-3.700.2-1.800.5-3.100 1.100-4.800.8-2.400.3-5-1.900-5.900-1.500-.6-3.200-.1-4.800 1.100z"/>',
@@ -27,7 +26,8 @@ window.Storie=(function(){
       segno=(e,t)=>va(e,[{strokeDasharray:"1 1.2",strokeDashoffset:"1.05",opacity:0},{opacity:1,offset:.1},{strokeDasharray:"1 1.2",strokeDashoffset:"0",opacity:1}],t,"scatto",{duration:380,easing:"ease-out"}),
       /* un testo lascia il posto a un altro */
       muta=(a,z,t)=>{va(z,[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],t+90);poi(a,[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-14px)"}],t,"scatto")};
-    const pos=e=>{const B=b.getBoundingClientRect(),r=e.getBoundingClientRect(),k=B.width/b.offsetWidth||1;return [(r.left+r.width/2-B.left)/k,(r.top+r.height/2-B.top)/k]};
+    /* il centro di un pezzo, dov'e' quando e' fermo: i movimenti gia' preparati non contano */
+    const pos=e=>{let x=e.offsetWidth/2,y=e.offsetHeight/2;for(let n=e;n&&n!==b;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}return [x,y]};
     /* da una voce all'altra del menu: Oggi e Calendario */
     const voce=(da,a,t)=>{const V=$$(".vo");poi(V[da],[{opacity:1},{opacity:.45}],t,"scatto");poi(V[a],[{opacity:.45},{opacity:1}],t,"scatto");const c=$(".vc");if(c)poi(c,[{transform:`translateY(${V[da].offsetTop}px)`},{transform:`translateY(${V[a].offsetTop}px)`}],t)};
     /* il dito, o la freccia del mouse: [quando, dove, premuto] */
@@ -72,16 +72,6 @@ window.Storie=(function(){
         x.va(p.lastChild,[{opacity:0},{opacity:1}],3700,"scatto");x.batte(p,3680);x.sale(s,3950,24);x.muta(A[0],A[1],3800);x.pop(s.querySelector("em"),4400,.1);x.segno(s.querySelector("em path"),4550);
         x.batte(x.$(".ag"),6500);x.va(x.$(".cpz"),[{opacity:0,filter:"blur(10px)",transform:"translateY(-26px) scale(.7)"},{opacity:1,filter:"blur(0px)",transform:"none"}],6750);x.segno(x.$(".cpz path"),7000);
         x.dito([].concat(x.tocco(1500,Z[1]),x.tocco(3700,p),x.tocco(6500,x.$(".ag")),[[7200,x.$(".ag")]]))}},
-    /* il turno in due parti, la pillola divisa nel mese, e la legenda che segue: nuovo turno, nuovo colore */
-    spezza:{ms:10000,h:()=>app(`<div class="sg du"><i></i><b>Unico</b><b>Spezzato</b></div><div class="bx oz"><div><span>Dalle</span><b>9:00</b><span>alle</span><b><span>17:00</span><span>13:00</span></b></div><div><span>Dalle</span><b>17:00</b><span>alle</span><b>21:00</b></div></div>${griglia(14)}<div class="lg"><span style="--c:${C.M}"><i></i>Mattina</span><span style="--c:var(--n-or)"><i></i>Spezzato</span><span style="--c:${C.L}"><i></i>Libero</span></div>`,"Mese"),
-      via(x){const S=x.$$(".sg b"),O=x.$$(".oz>div"),n=O[0].querySelectorAll("b span"),L=x.$$(".lg span"),c2="#AF52DE",G=x.$$(".gr>span"),t=1500;x.sale(x.$(".sg"),80);x.sale(x.$(".oz"),180);apreGriglia(x,260);[0,1,2].forEach(i=>x.pop(metti(x,i,"M"),600+i*60,.7));[5,6,12,13].forEach((i,k)=>x.pop(metti(x,i,"L"),800+k*60,.7));
-        x.poi(x.$(".sg i"),[{transform:"none"},{transform:"translateX(100%)"}],t);x.batte(S[1],t-20);x.muta(n[0],n[1],t+140);x.va(O[1],[{opacity:0,transform:"translateY(-16px)"},{opacity:1,transform:"none"}],t+200);
-        const sp=[3,4,8].map(i=>{G[i].insertAdjacentHTML("beforeend",`<i class="sz"><u>${ore(9,13).replace(/<\/?u>/g," ")}</u><u>${ore(17,21).replace(/<\/?u>/g," ")}</u></i>`);return G[i].lastElementChild});sp.forEach((e,i)=>x.pop(e,3500+i*420,.6));x.sale(x.$(".lg"),420);
-        /* la voce nuova si fa largo fra le altre */
-        x.va(L[1],[{opacity:0,transform:"scale(.5)"},{opacity:1,transform:"none"}],3620,"gioia");
-        /* cambi colore: pillole e legenda insieme */
-        const q=6400;x.batte(sp[0],q-20);sp.forEach((e,i)=>[...e.children].forEach(u=>x.poi(u,[{backgroundColor:"color-mix(in srgb,#FF9F0A 30%,var(--bg))"},{backgroundColor:`color-mix(in srgb,${c2} 30%,var(--bg))`}],q+i*70,"morbida",{duration:520})));x.poi(L[1].firstChild,[{backgroundColor:"#FF9F0A"},{backgroundColor:c2}],q+120,"morbida",{duration:520});x.batte(L[1],q+140);
-        x.dito([].concat(x.tocco(t,S[1]),[[3080,G[3]],[3480,G[3],1],[3640,G[3]],[3900,G[4],1],[4320,G[8],1],[4460,G[8]]],x.tocco(q,G[3]),[[q+700,G[3]]]))}},
     /* gli orari liberi, il cliente che ne chiede uno, e tu che accetti */
     clienti:{ms:9500,h:()=>app(`<div class="bx ol lv"><small>I tuoi orari liberi, domani</small><div>${["9:00","10:00","11:00","15:00","16:00","17:00"].map((o,i)=>`<b>${o}${i===4?`<s>${"16:00"}<em>Marco</em></s>`:""}</b>`).join("")}</div></div>
         <div class="bx rc"><div class="cli"><i>${svg(LINK)}</i><p><span>Marco Bianchi</span><small>Consulenza, 1 ora</small></p><small>Domani<br>16 – 17</small></div><div class="tb"><b>Accetta</b><span>Altra ora</span><span>No</span></div></div><div class="cpz"><i>${svg(OK)}</i>Marco, domani alle 16</div>`),
@@ -102,7 +92,7 @@ window.Storie=(function(){
     /* i riquadri si scambiano, poi il colore, poi l'icona */
     tua:{ms:10500,h:()=>{const L=window.Tinta.L,n=nuovo(),I=["notte","ara","viola","blu","ver"];
         return app(`<div class="rq">${[["Ore","142"],["Notti","4"],["Liberi","9"],["Impegni","6"]].map(([k,v])=>`<div class="bx"><i></i><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=102" alt=""></i>`).join("")}</div></div>`)},
+          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=103" alt=""></i>`).join("")}</div></div>`)},
       via(x){const Q=x.$$(".rq>div"),id=nuovo(),c=window.Tinta.L.find(l=>l[0]===id)[2],un=(s,k)=>x.$(`${s} [data-c="${k}"]`),da=un(".cl",window.Tinta.ora()),al=un(".cl",id),i0=un(".ic",window.Icona.ora())||un(".ic","notte"),i1=un(".ic",i0.dataset.c===id?"ara":id);
         Q.forEach((e,i)=>x.sale(e,100+i*70));x.sale(x.$(".pz"),420);
         const d=Q[1].offsetLeft-Q[0].offsetLeft,t=1500,su="0 18px 30px -12px rgba(0,0,0,.45)",giu="0 0 0 rgba(0,0,0,0)";Q[0].style.zIndex=3;
@@ -125,39 +115,35 @@ window.Storie=(function(){
   const nuovo=()=>window.Tinta.ora()==="blu"?"viola":"blu";
 
   const pt=()=>((window.__fbPartner||{}).nome||"").split(" ")[0],nm=()=>((window.__fbMe||{}).nome||"").split(" ")[0];
-  /* i passi: s la scena, v la versione in cui e' cambiata, t il titolo, p cosa fa, c il consiglio,
-     n le parole al posto di quelle per chi aveva gia' visto la guida e vede solo la novita'. Da vuol dire: solo le scene piu' nuove di quella versione */
-  function passi(da){const D=pc(),n=nm(),p=pt(),insieme=!!p&&!document.documentElement.classList.contains("solo");
+  /* il giro di benvenuto. s la scena, t il titolo, p che cosa fa, c il consiglio */
+  function passi(){const D=pc(),n=nm(),p=pt(),insieme=!!p&&!document.documentElement.classList.contains("solo"),T=D?"Clicca":"Tocca";
     return [
-      {s:"oggi",v:101,n:{t:"Turni e impegni, insieme",p:"Ora stanno in un solo calendario, con due pagine: «Oggi» e «Calendario».",c:"Quello che avevi segnato è già tutto qui, uguale a prima."},
-        t:(n?"Ciao "+n+", la":"La")+"\u00a0tua\u00a0giornata è\u00a0qui",p:"In «Oggi» trovi turni"+(conC()?", lavoro e":" e")+" impegni in fila, un’ora dopo l’altra.",
-        c:D?"Clicca un giorno della settimana: tutta la pagina passa a quel giorno.":"Tocca un giorno in alto: tutta la pagina passa a quel giorno."},
-      {s:"colora",v:102,n:{s:"spezza",t:"Anche i turni spezzati",p:"Nel foglio del turno scegli «Spezzato»: due orari, e la pausa non si conta.",
-          c:"La legenda sotto al mese ora si aggiorna da sola quando cambi un turno o il suo colore."},
-        t:"I turni si colorano",p:D?"Clicca «Aggiungi», poi «Turni»: scegli quale e segna i giorni in cui lo fai.":"Tocca il +, poi «Turni»: scegli quale e tocca i giorni in cui lo fai.",
-        c:"Lavori in due parti? Nel foglio del turno scegli «Spezzato», e la pausa non si conta."},
-      {s:"lavoro",v:102,t:"Decidi tu chi ha la precedenza",p:"Per le categorie che scegli l’app propone gli orari liberi, e sposta il resto.",
-        c:(D?"Clicca":"Tocca")+" la tua foto, poi «Chi ha la precedenza»."},
-      {s:"clienti",v:102,t:"Hai dei clienti?",p:"Manda i tuoi orari liberi in un messaggio, o un link da cui li scelgono da soli. Tu confermi.",
-        c:conC()?"È tutto in «Calendario», nella scheda «Clienti».":window.Casa.k.pref().pro===undefined?"Fra poco ti chiedo se ti serve.":"Si accende dal profilo, con «Clienti e prenotazioni»."},
-      {s:"tua",v:100,n:{t:"Icone di vetro, tutte nuove",p:"Più luminose e trasparenti, in nove colori: scegli quella che ti piace.",
-          c:(D?"Clicca":"Tocca")+" la tua foto, poi «Personalizza». Sulla schermata Home cambia quando togli l’app e la rimetti."},t:"Falla come piace a te",p:"Scegli i riquadri da vedere, il colore e l’icona dell’app.",
-        c:D?"Clicca la tua foto, poi «Personalizza»: è tutto lì.":"Tocca la tua foto, poi «Personalizza»: è tutto lì."}
-    ].concat(insieme?[{s:"insieme",v:99,t:"Quando siete liberi insieme",p:"In «Insieme» vedi i tuoi turni e quelli di "+p+", uno sopra l’altro.",c:"L’app trova da sola il prossimo giorno libero per tutti e due."}]
-      :!da&&!p?[{s:"insieme",v:99,t:"In due è più comodo",p:"Collega il tuo partner e vedete i turni l’uno dell’altro.",c:(D?"Clicca":"Tocca")+" la tua foto, poi «"+((window.__fbMe||{}).modo==="coppia"?"Collega il tuo partner":"Account")+"». Puoi farlo quando vuoi."}]:[]).filter(x=>x.v>(da||0)).map(x=>da>=99&&x.n?Object.assign({},x,x.n):x)}
+      {s:"oggi",t:(n?"Ciao "+n+", la":"La")+"\u00a0tua\u00a0giornata è\u00a0qui",p:"In «Oggi» trovi turni"+(conC()?", lavoro e":" e")+" impegni, in ordine di orario.",c:T+" un giorno in alto: la pagina passa a quel giorno."},
+      {s:"colora",t:"I turni si colorano",p:(D?"Clicca «Aggiungi»":"Tocca il +")+", poi «Turni». Scegli un turno e "+(D?"clicca":"tocca")+" i giorni in cui lo fai.",c:"Lavori mattina e sera? Nel turno scegli «Spezzato» e scrivi i due orari."},
+      {s:"lavoro",t:"Decidi tu chi ha la precedenza",p:"Se due impegni cadono alla stessa ora, resta quello che per te conta di più. L’altro si può spostare.",c:T+" la tua foto, poi «Chi ha la precedenza»."},
+      {s:"clienti",t:"Lavori su appuntamento?",p:"Mandi un link ai tuoi clienti: scelgono un orario libero e tu confermi.",c:conC()?"Trovi tutto in «"+(D?"Settimana":"Calendario")+"», nella scheda «Clienti».":window.Casa.k.pref().pro===undefined?"Fra poco ti chiedo se ti serve.":"Si accende dalla tua foto, con «Clienti e prenotazioni»."},
+      {s:"tua",t:"Falla come piace a te",p:T+" la tua foto, poi «Personalizza»: scegli i riquadri, il colore e l’icona.",c:"Lì trovi anche «Come funziona», con tutto spiegato passo passo."}
+    ].concat(insieme?[{s:"insieme",t:"Quando siete liberi insieme",p:"In «Insieme» vedi i tuoi turni e quelli di "+p+", uno sopra l’altro.",c:"L’app trova da sola il prossimo giorno libero per tutti e due."}]
+      :!p?[{s:"insieme",t:"In due è più comodo",p:"Collega il tuo partner, e ognuno vede i turni dell’altro.",c:T+" la tua foto, poi «"+((window.__fbMe||{}).modo==="coppia"?"Collega il tuo partner":"Account")+"». Puoi farlo quando vuoi."}]:[])}
 
-  function apri(L,fine){if(S)chiudi();const o=document.createElement("div");o.id="sto";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Come funziona l’app");
-    o.innerHTML=`<div class="top"><button type="button" class="sk">Salta</button></div><div class="st"></div><div class="tx" aria-live="polite"></div><div class="bar" aria-hidden="true">${L.map(()=>"<i><u></u></i>").join("")}</div><div class="pie"><button type="button" class="via">Continua</button>${fine.no?`<button type="button" class="no" style="visibility:hidden">${fine.no}</button>`:""}</div>`;
+  /* fine: si e no sono i due tasti dell'ultima scena, via quando si chiude, poi se tocchi il primo.
+     Per un capitolo (cap: il suo nome) in alto ci sono Indietro e Chiudi, non si va avanti da soli, e fatto/prova/chiudi dicono come e' finita */
+  function apri(L,fine){if(S)chiudi();const o=document.createElement("div");o.id="sto";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",fine.cap||"Come funziona l’app");if(fine.cap)o.className="cap"+(L.length<2?" uno":"");
+    o.innerHTML=`<div class="top">${fine.cap?`<button type="button" class="ind" aria-label="Indietro">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><b>${esc(fine.cap)}</b><button type="button" class="sk x" aria-label="Chiudi la guida">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`:'<button type="button" class="sk">Salta</button>'}</div><div class="st"></div><div class="tx" aria-live="polite"></div><div class="bar" aria-hidden="true">${L.map(()=>"<i><u></u></i>").join("")}</div><div class="pie"><button type="button" class="via">Continua</button>${fine.no?`<button type="button" class="no" style="visibility:hidden">${fine.no}</button>`:""}</div>`;
     document.body.append(o);S={o,L,i:-1,fine,pt:pt()};const no=o.querySelector(".no");
-    Ios.A(o,[{opacity:0},{opacity:1}],{duration:320,easing:"ease-out"});
-    o.querySelector(".sk").onclick=()=>esci(false);if(no)no.onclick=()=>esci(false);o.querySelector(".via").onclick=()=>{M.vibra(6);if(S.i<L.length-1)vai(S.i+1);else esci(true)};
+    const ind=o.querySelector(".ind");
+    /* un capitolo entra di lato, come una pagina; il benvenuto compare */
+    if(ind){ind.onclick=()=>{M.vibra(6);indietro()};Ios.A(o,[{transform:"translateX(100%)"},{transform:"none"}],Ios.PIANO)}else Ios.A(o,[{opacity:0},{opacity:1}],{duration:320,easing:"ease-out"});
+    o.querySelector(".sk").onclick=()=>esci(false);if(no)no.onclick=()=>fine.cap?esci("prova"):esci(false);o.querySelector(".via").onclick=()=>{if(!S||S.o!==o)return;M.vibra(6);if(S.i<L.length-1)vai(S.i+1);else esci(true)};
     /* si scorre di lato come le pagine; tenere premuto ferma */
     let x0=0,y0=0,giu=false;
     o.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;giu=true;x0=e.clientX;y0=e.clientY;ferma(true)});
-    const su=e=>{if(!giu)return;giu=false;ferma(false);const dx=e.clientX-x0,dy=e.clientY-y0;if(e.type!=="pointercancel"&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))vai(S.i+(dx<0?1:-1))};
+    const su=e=>{if(!giu)return;giu=false;ferma(false);const dx=e.clientX-x0,dy=e.clientY-y0;if(e.type!=="pointercancel"&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){if(dx>0&&!S.i&&S.fine.cap)indietro();else vai(S.i+(dx<0?1:-1))}};
     o.addEventListener("pointerup",su);o.addEventListener("pointercancel",su);
-    S.tasti=e=>{if(e.key==="Escape")esci(false);else if(e.key==="ArrowRight")vai(S.i+1);else if(e.key==="ArrowLeft")vai(S.i-1);else return;e.preventDefault()};document.addEventListener("keydown",S.tasti);
+    S.tasti=e=>{if(fine.cap&&e.key==="Tab"){const F=[...o.querySelectorAll("button")].filter(x=>x.style.visibility!=="hidden"),i=F.indexOf(document.activeElement),n=(i+(e.shiftKey?i<0?0:-1:1)+F.length)%F.length;F[n].focus();e.preventDefault();return}
+      if(e.key==="Escape")esci(false);else if(e.key==="ArrowRight")vai(S.i+1);else if(e.key==="ArrowLeft")vai(S.i-1);else return;e.preventDefault()};document.addEventListener("keydown",S.tasti);
     vai(0);o.tabIndex=-1;o.focus({preventScroll:true})}
+  function indietro(){if(!S)return;if(S.i>0)vai(S.i-1);else esci("indietro")}
   function ferma(si){if(!S||S.stop===si)return;S.stop=si;S.o.getAnimations({subtree:true}).forEach(a=>{if(si){if(a.playState==="running")a.pause()}else if(a.playState==="paused")a.play()})}
   function vai(n){if(!S)return;const {o,L}=S,ult=L.length-1;n=Math.max(0,Math.min(ult,n));S.stop=false;const A=Ios.A,P=Ios.PIANO,era=S.i,v=n<era?-1:1;if(n===era&&era>=0&&!S.giro)return;S.giro=false;S.i=n;
     const d=L[n],c=V[d.s],st=o.querySelector(".st"),tx=o.querySelector(".tx"),punti=[...o.querySelectorAll(".bar i")],w=o.offsetWidth,no=o.querySelector(".no");
@@ -168,17 +154,19 @@ window.Storie=(function(){
     const q=document.createElement("div");q.className="qq";const b=document.createElement("div"),D=pc();b.className="q"+(D?" pc":"");b.setAttribute("aria-hidden","true");
     b.innerHTML=(D?"":'<span class="ora">9:41</span><i class="iso"></i><i class="bat"></i>')+c.h()+`<b class="fi">${D?svg(FRECCIA):""}</b>`;q.append(b);st.append(q);
     if(gira)A(q,[{transform:`translateX(${v*w}px)`},{transform:"none"}],P);else if(era<0)A(q,[{opacity:0,transform:"translateY(60px) scale(.94)"},{opacity:1,transform:"none"}],P,{delay:120});
-    if(n!==era){tx.innerHTML='<div><h2></h2><p></p><p class="cs"></p></div>';const t=tx.firstChild;["t","p","c"].forEach((k,i)=>{t.children[i].textContent=d[k]});A(t,[{opacity:0,transform:`translateX(${gira?v*70:0}px)`},{opacity:1,transform:"none"}],P,{delay:gira?60:220});
-      o.querySelector(".via").textContent=n===ult?S.fine.si:"Continua";if(no)no.style.visibility=n===ult?"":"hidden";o.querySelector(".sk").style.visibility=n===ult?"hidden":""}
+    if(n!==era){tx.innerHTML=`<div><h2></h2><p></p>${d.d?`<p class="dv" aria-label="${esc("Dove si trova: "+d.d.map(x=>x==="+"?"il più":x).join(", poi "))}"><span aria-hidden="true">${d.d.map((x,i)=>`<u>${i?svg('<path d="M9.500 6l6 6-6 6"/>'):""}${x==="+"?`<i>${svg('<path d="M12 5.500v13M5.500 12h13"/>')}</i>`:`<b>${esc(x)}</b>`}</u>`).join("")}</span></p>`:""}${d.c?'<p class="cs"></p>':""}</div>`;const t=tx.firstChild;t.children[0].textContent=d.t;t.children[1].textContent=d.p;if(d.c)t.lastChild.textContent=d.c;A(t,[{opacity:0,transform:`translateX(${gira?v*70:0}px)`},{opacity:1,transform:"none"}],P,{delay:gira?60:220});
+      o.querySelector(".via").textContent=n===ult?S.fine.si:S.fine.cap?"Avanti":"Continua";if(no)no.style.visibility=n===ult?"":"hidden";if(!S.fine.cap)o.querySelector(".sk").style.visibility=n===ult?"hidden":""}
     /* tutta la scena deve stare nello spazio che c'e'; sul telefono il disegno piu' alto arriva a 391, e la misura e' la stessa per tutte */
     b.style.scale=(D?Math.min(1.2,(st.clientHeight-30)/b.offsetHeight):Math.min(1,(st.clientHeight*.84-16)/391)).toFixed(3);
     const vc=b.querySelector(".vc");if(vc)vc.style.transform=`translateY(${b.querySelector(".sd .on").offsetTop}px)`;
     c.via(banco(b));
-    const u=punti[n].firstChild;if(RED.matches){u.style.transform="none";return}
-    const a=u.animate([{transform:"translateX(-100%)"},{transform:"none"}],{duration:c.ms,easing:"linear",fill:"forwards"});
-    a.onfinish=()=>{if(!S||S.o!==o||S.i!==n)return;if(n<ult)vai(n+1);else{S.giro=true;vai(n)}}}
-  function chiudi(){const s=S;S=null;if(!s)return;document.removeEventListener("keydown",s.tasti);s.o.style.pointerEvents="none";M.poi(Ios.A(s.o,[{opacity:1,transform:"none",filter:"blur(0px)"},{opacity:0,transform:"scale(1.06)",filter:"blur(10px)"}],{duration:280,easing:"ease-in",fill:"forwards"}),()=>s.o.remove())}
-  function esci(si){const f=S&&S.fine;if(!f)return;M.vibra(6);chiudi();if(f.via)f.via();if(si&&f.poi)f.poi()}
-  /* da: l'ultima versione vista (0 = tutte le scene). fine: si e no i due tasti dell'ultima scena, via quando si chiude, poi se tocchi il primo */
-  return {vai,ferma,guida:(da,fine)=>{const L=passi(da);if(L.length)apri(L,fine);else if(fine.via)fine.via()}};
+    /* nel benvenuto il puntino si riempie e si va avanti; in un capitolo la scena ricomincia, e chi legge ha il suo tempo */
+    const cp=!!S.fine.cap,u=punti[n].firstChild;if(RED.matches){u.style.transform="none";return}
+    const a=u.animate([{transform:cp?"none":"translateX(-100%)"},{transform:"none"}],{duration:c.ms+(cp?900:0),easing:"linear",fill:"forwards"});
+    a.onfinish=()=>{if(!S||S.o!==o||S.i!==n)return;if(n<ult&&!cp)vai(n+1);else{S.giro=true;vai(n)}}}
+  function chiudi(){const s=S;S=null;if(!s)return;document.removeEventListener("keydown",s.tasti);s.o.style.pointerEvents="none";s.o.inert=true;const lato=s.fine.cap&&s.esito!=="prova";
+    M.poi(Ios.A(s.o,lato?[{transform:"none"},{transform:"translateX(100%)"}]:[{opacity:1,transform:"none",filter:"blur(0px)"},{opacity:0,transform:"scale(1.06)",filter:"blur(10px)"}],lato?Object.assign({},Ios.PIANO,{fill:"forwards"}):{duration:280,easing:"ease-in",fill:"forwards"}),()=>s.o.remove())}
+  /* come e' finita: per un capitolo true (fatto), "prova", "indietro" o false (la X); per il benvenuto true o false */
+  function esci(si){const f=S&&S.fine;if(!f)return;M.vibra(6);S.esito=si;chiudi();if(f.via)f.via(si);if(si===true&&f.poi)f.poi()}
+  return {vai,ferma,apri,passi,benvenuto:fine=>apri(passi(),fine),V,conC,pt,nm,pezzi:{app,ore,T,C,pl,riga,griglia,metti,apreGriglia,svg,esc,pc,RED,OK,PESO,LAVORO,SOLE,DENTE,CUORE,LINK,CARR,E,PIU}};
 })();
