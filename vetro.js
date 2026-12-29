@@ -7,9 +7,9 @@
   const MAIN=document.querySelector("main"),NS="http://www.w3.org/2000/svg";let N=0;
   /* quanto si sposta ogni punto: niente al centro, sempre di piu' verso il bordo, dove l'immagine torna indietro come in uno specchio curvo.
      FASCIA: quanta parte del vetro piega. FORZA: di quanto. In mezzo la velatura (CENTRO, al bordo FILO) e il colore piu' vivo (VIVO).
-     In alto il vetro e' piu' limpido: si vede quello che passa; in basso ci sono scritte piccole, ed e' piu' velato */
-  const ALTO={FASCIA:.6,FORZA:.85,CENTRO:2.6,FILO:.5,VIVO:1.25},BASSO={FASCIA:.6,FORZA:.8,CENTRO:4.5,FILO:.8,VIVO:1.4};
-  function mappa(w,h,{FASCIA,FORZA}){const q=2,W=Math.round(w*q),H=Math.round(h*q),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),I=g.createImageData(W,H),r=H/2,D=FORZA*r;
+     E' lo stesso vetro dappertutto: in alto, nella barra in basso e nel tondo */
+  const FASCIA=.6,FORZA=.85,CENTRO=2.6,FILO=.5,VIVO=1.25;
+  function mappa(w,h){const q=2,W=Math.round(w*q),H=Math.round(h*q),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),I=g.createImageData(W,H),r=H/2,D=FORZA*r;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const cx=Math.max(r,Math.min(W-r,x+.5)),dx=x+.5-cx,dy=y+.5-r,d=Math.hypot(dx,dy)||1e-6,t=Math.max(0,Math.min(1,(d/r-(1-FASCIA))/FASCIA)),s=1-Math.sqrt(1-t*t*.985),i=(y*W+x)*4;
       I.data[i]=Math.round(127.5-dx/d*s*127.5);I.data[i+1]=Math.round(127.5-dy/d*s*127.5);I.data[i+2]=128;I.data[i+3]=255}
     g.putImageData(I,0,0);const u=c.toDataURL();
@@ -20,9 +20,9 @@
     const svg=document.createElementNS(NS,"svg");svg.setAttribute("aria-hidden","true");svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
     const lg=document.createElement("div"),dn=document.createElement("div");lg.className="gl vt";dn.className="vt-d";lg.append(dn);if(largo){lg.style.width=largo+"px";lg.style.right="auto"}w.prepend(lg);document.body.append(svg);w.classList.add("live","vetro");
     let L=null,mis="",t=0,corre=0,copia=null,P=[];
-    function filtro(){const a=largo||w.offsetWidth,b=w.offsetHeight,k=a+"x"+b;if(!a||!b||k===mis)return;mis=k;const V=su?ALTO:BASSO,m=mappa(a,b,V),id="vetro"+ ++N;/* ogni volta un nome nuovo: Safari tiene da parte quello vecchio */
+    function filtro(){const a=largo||w.offsetWidth,b=w.offsetHeight,k=a+"x"+b;if(!a||!b||k===mis)return;mis=k;const m=mappa(a,b),id="vetro"+ ++N;/* ogni volta un nome nuovo: Safari tiene da parte quello vecchio */
       const z=`x="0" y="0" width="${a}" height="${b}"`;
-      svg.innerHTML=`<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feOffset in="SourceGraphic" dy="${-b}" ${z} result="g"/><feImage href="${m.u}" ${z} preserveAspectRatio="none" result="m"/><feDisplacementMap in="g" in2="m" scale="${m.s.toFixed(2)}" xChannelSelector="R" yChannelSelector="G" ${z} result="p"/><feGaussianBlur in="p" stdDeviation="${V.FILO}" ${z} result="e"/><feGaussianBlur in="p" stdDeviation="${V.CENTRO}" ${z}/><feComponentTransfer ${z}><feFuncA type="linear" slope="6"/></feComponentTransfer><feColorMatrix type="saturate" values="${V.VIVO}" ${z} result="s"/><feImage href="${m.b}" ${z} preserveAspectRatio="none" result="o"/><feComposite in="e" in2="o" operator="in" ${z} result="f"/><feMerge ${z}><feMergeNode in="s"/><feMergeNode in="f"/></feMerge></filter>`;
+      svg.innerHTML=`<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feOffset in="SourceGraphic" dy="${-b}" ${z} result="g"/><feImage href="${m.u}" ${z} preserveAspectRatio="none" result="m"/><feDisplacementMap in="g" in2="m" scale="${m.s.toFixed(2)}" xChannelSelector="R" yChannelSelector="G" ${z} result="p"/><feGaussianBlur in="p" stdDeviation="${FILO}" ${z} result="e"/><feGaussianBlur in="p" stdDeviation="${CENTRO}" ${z}/><feComponentTransfer ${z}><feFuncA type="linear" slope="6"/></feComponentTransfer><feColorMatrix type="saturate" values="${VIVO}" ${z} result="s"/><feImage href="${m.b}" ${z} preserveAspectRatio="none" result="o"/><feComposite in="e" in2="o" operator="in" ${z} result="f"/><feMerge ${z}><feMergeNode in="s"/><feMergeNode in="f"/></feMerge></filter>`;
       const im=new Image;im.onload=()=>{lg.style.filter=lg.style.webkitFilter="none";requestAnimationFrame(()=>{lg.style.filter=lg.style.webkitFilter=`url(#${id})`})};im.src=m.u}
     /* la copia: solo la schermata che si vede; degli elenchi che scorrono di lato solo le pagine vicine */
     function rifai(){if(!w.getClientRects().length||largo&&!document.documentElement.classList.contains("vv-mini"))return;const p=[...MAIN.children].filter(e=>e.classList.contains("page")&&!e.hidden&&!e.classList.contains("n-lato"))[0];if(!p)return;filtro();

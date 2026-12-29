@@ -142,7 +142,10 @@
       V.forEach(b=>{if(subito||!M.visto(this.el)){M.vivi.delete(b);b.el.remove()}else b.svanisci()});this.disponi(subito)}
     get N(){return this.pc?4:2}
     largo(){return this.el.clientWidth||$("main>.page:not([hidden])").clientWidth}
-    alt(b){if(this.c==="un"){const d=b.d;if(d.mis&&b.el){const w=(b.z==="s"?this.U:2*this.U+GAP())+"px",k=w+b.z+b.txt;if(b.mk!==k){const m=$(".n-in:not(.mv)>.u-m",b.el);b.el.style.setProperty("--wt",w);if(m&&m.offsetHeight){b.mh=m.offsetHeight;b.mk=k}}if(b.mh)return b.mh}return d.a?d.a(b.z):this.pc&&b.z!=="s"?b.z==="l"?316:150:126}return this.pc?b.z==="l"?2*this.RH+16:this.RH:b.d.a?b.d.a(b.z):126}
+    alt(b){if(this.c==="un"){const d=b.d;if(d.mis&&b.el){const w=(b.z==="s"?this.U:2*this.U+GAP())+"px",k=w+b.z+b.txt;if(b.mk!==k){const m=$(".n-in:not(.mv)>.u-m",b.el);
+        /* appena nato il riquadro e' largo zero, e WebKit (l'iPhone) tiene da parte l'altezza delle righe di allora: sotto al programma restava un buco. Quando la larghezza cambia, il contenuto si impagina da capo */
+        if(b.wt!==w){b.wt=w;b.el.style.setProperty("--wt",w);if(m&&!m.contains(document.activeElement)){m.style.display="none";m.offsetHeight;m.style.display=""}}
+        if(m&&m.offsetHeight){b.mh=m.offsetHeight;b.mk=k}}if(b.mh)return b.mh}return d.a?d.a(b.z):this.pc&&b.z!=="s"?b.z==="l"?316:150:126}return this.pc?b.z==="l"?2*this.RH+16:this.RH:b.d.a?b.d.a(b.z):126}
     /* sul computer le righe si allargano per riempire lo schermo */
     righe(){if(!this.pc)return;if(this.c==="og"||this.c==="un"){this.RH=178;return}const d=K.dito();if(d&&d.b)return;this.RH=152;const n=Math.max(1,Math.round((this.impagina(this.bl).H+16)/168));this.RH=lim(Math.floor((innerHeight-(mod?268:112)-(n-1)*16)/n),mod?126:152,236)}
     /* ogni riquadro va nel primo posto libero piu' in alto; i buchi si riempiono con quelli piccoli */
