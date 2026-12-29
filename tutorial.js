@@ -9,7 +9,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=100,RELEASE=Date.UTC(2026,11,28,9,20);
+  var VER=101,RELEASE=Date.UTC(2026,11,29,1,0);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -357,7 +357,7 @@
   /* dopo le scene: la schermata vera dei turni, in cinque passi */
   function provaColora(){
     NUOVO=true;var w=vai("miei","home")();
-    setTimeout(function(){tap(ADD);run([B.turno,B.giorni,B.salva,B.ripete,cp(B.tuoi,{nt:"Ho capito"})])},w+60);
+    setTimeout(function(){if(window.UNO)window.Casa.k.P.showTab("aggiungi");else tap(ADD);run([B.turno,B.giorni,B.salva,B.ripete,cp(B.tuoi,{nt:"Ho capito"})])},w+60);
   }
 
   /* dal "?" in alto: solo la schermata per colorare i turni */

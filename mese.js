@@ -11,6 +11,8 @@
     ins:{g:"#grid2",t:"#calTitle2",a:"date",ym:()=>P.cur,k:()=>P.selected},
     im:{g:"#grim",t:"#calTitle3",s:"#imday",a:"iday",ym:()=>P.impMon,k:()=>P.impSel}};
   const id=o=>o.y*12+o.m;
+  /* il calendario unico: nel mese dei turni ci sono anche gli impegni e, a scelta, le ore libere (unico.js) */
+  const U=()=>window.Unico;
 
   /* ================================ cosa c'e' in un quadratino ================================ */
   const numero=k=>`<b class="n-dn${P.HOL[k]||da(k).getDay()===0?" fe":""}${k===oggiK()?" og":""}">${da(k).getDate()}</b>`;
@@ -22,7 +24,7 @@
   function icone(k){const L=delGiorno(k),n=L.length;if(!n)return "";
     return `<span class="n-ics${n>1?" du":""}">${L.slice(0,n>2?1:2).map(o=>`<i class="${fatto(o)?"ok ":""}${o.mine||o.x.coppia?"":"pt"}" style="--c:${colI(o)}" ${chiI(o)}>${ic(icoI(o))}</i>`).join("")}${n>2?`<small>+${n-1}</small>`:""}</span>`}
   const DENTRO={
-    tu:k=>pill(turno(k))+(notaDi(k)?'<u class="n-no"></u>':""),
+    tu:k=>(U()?U().vista==="lb"?U().libera(k):pill(turno(k))+U().punti(k):pill(turno(k)))+(notaDi(k)?'<u class="n-no"></u>':""),
     im:icone,
     ins:k=>P.freeBoth(k)?"":`<span class="n-due">${lav(turno(k))?'<i class="me"></i>':""}${lav(turno(k,1))?'<i class="pt"></i>':""}</span>`};
 
@@ -32,9 +34,10 @@
     return `<div class="n-ev t${t.spento?" spento":""}" style="--c:${colT(t)}"${t.vuoto?"":' data-pr="t"'}><b>${ic(icoT(t))}<span${/^pomeriggio/i.test(nn)?' data-c="Pom."':""}>${esc(nn)}</span></b>${lav(t)?`<time>${t.s?h5(t.s)+"–"+h5(t.e):num(P.hours(t.x))+" h"}${l?`<i style="--c:${l.c}"></i><em>${esc(l.n)}</em>`:""}</time>`:""}${n?`<p>${esc(n)}</p>`:""}</div>`}
   const evI=o=>`<div class="n-ev i${fatto(o)?" ok":""}${o.mine||o.x.coppia?"":" pt"}" style="--c:${colI(o)}" ${chiI(o)}><b><span>${esc(o.x.titolo)}</span></b><p>${ic(icoI(o))}<time>${o.x.start?K.hh(o.x.start):o.x.nota?"":"Tutto il giorno"}</time> ${esc(o.x.nota||"")}</p></div>`;
   const oreD=(c,k)=>{const t=turno(k);if(!lav(t))return "";return c==="tu"?t.spento?"":num(P.hours(t.x))+" h":t.s?`<i style="--c:${colT(t)}"></i>${h5(t.s)}–${h5(t.e)}`:""};
-  const voce=(c,k)=>c==="tu"?dice(k,turno(k),[]):c==="im"?dice(k,null,P.impOn(k)):cap(P.longDate(da(k)))+(P.freeBoth(k)?", liberi insieme":[[turno(k),"tu lavori "],[turno(k,1),P.fn1(P.hisName())+" lavora "]].map(([t,s])=>lav(t)?", "+s+oraT(t):"").join(""));
+  const voce=(c,k)=>c==="tu"?dice(k,turno(k),U()?P.impOn(k):[])+(U()?U().dice(k):""):c==="im"?dice(k,null,P.impOn(k)):cap(P.longDate(da(k)))+(P.freeBoth(k)?", liberi insieme":[[turno(k),"tu lavori "],[turno(k,1),P.fn1(P.hisName())+" lavora "]].map(([t,s])=>lav(t)?", "+s+oraT(t):"").join(""));
   function cella(c,k){const a=`data-k="${k}" data-${CAL[c].a}="${k}" aria-label="${esc(voce(c,k))}"`,f=P.HOL[k];
     if(!pc()||c==="ins")return `<button type="button" class="n-d${c==="ins"&&P.freeBoth(k)?" fb":""}" ${a}>${numero(k)}${DENTRO[c](k)}</button>`;
+    if(c==="tu"&&U())return U().casella(k,a,numero(k),evT(k),delGiorno(k));
     const L=c==="im"?delGiorno(k):[];
     return `<div class="n-d gr" role="button" tabindex="0" ${a}><div class="n-ci">${numero(k)}${f&&!(c==="im"&&lav(turno(k)))?`<small>${esc(f)}</small>`:""}<span class="n-oh">${oreD(c,k)}</span></div><div class="n-evs n${c==="im"?Math.min(3,L.length):1}">${c==="tu"?evT(k):L.map(evI).join("")}</div><i class="n-pi">${ic("piu")}</i></div>`}
   /* i giorni di un mese, uno per voce; davanti i posti vuoti della prima settimana */
@@ -60,9 +63,10 @@
   /* sotto al calendario, cosa vogliono dire i colori: solo quello che c'e' in quel mese */
   function legenda(c,y,m){const e=$(CAL[c].g).closest("[data-cal]").querySelector(".n-lg");if(!e)return;const V=new Map(),n=new Date(y,m+1,0).getDate(),v=(k,h,t)=>V.has(k)||V.set(k,`<span>${h}${t}</span>`),
       p=(col,i,cl)=>`<i class="${cl||""}" style="--c:${col}">${i||""}</i>`,G=[...Array(n)].map((_,i)=>iso(new Date(y,m,i+1))),pt=esc(P.fn1(P.hisName()));
-    if(c==="tu"){const T=G.map(k=>turno(k)).filter(Boolean),W=T.filter(lav),f=t=>{const x=P.tDi(t.x);return x&&!/^es-/.test(x.id)?x.nome:t.s&&K.hm(t.s)>=12?"Pomeriggio":"Mattina"};
+    if(c==="tu"&&U()&&U().vista==="lb")v("lb",p("var(--lb)"),"Ore libere");
+    else if(c==="tu"){const T=G.map(k=>turno(k)).filter(Boolean),W=T.filter(lav),f=t=>{const x=P.tDi(t.x);return x&&!/^es-/.test(x.id)?x.nome:t.s&&K.hm(t.s)>=12?"Pomeriggio":"Mattina"};
       W.sort((a,b)=>(a.s||"")<(b.s||"")?-1:1).forEach(t=>v(f(t)+colT(t),p(colT(t)),esc(f(t))));
-      [["lib","Libero"],["fer","Ferie"],["mal","Malattia"]].forEach(([k,t])=>{const x=T.find(z=>z.t===k);if(x)v(k,p(colT(x),ic(icoT(x)),"ic"),t)})}
+      [["lib","Libero"],["fer","Ferie"],["mal","Malattia"]].forEach(([k,t])=>{const x=T.find(z=>z.t===k);if(x)v(k,p(colT(x),ic(icoT(x)),"ic"),t)});if(U())U().legM(G).forEach(([n,t])=>v(n,`<i class="u-p ${n}"></i>`,t))}
     else if(c==="im"){const L=G.flatMap(k=>P.impOn(k));if(!P.solo()){if(L.some(o=>o.x.coppia))v("c",p("#FF2D55",ic("cuore"),"ic pi"),"Di coppia");if(L.some(o=>!o.mine&&!o.x.coppia))v("p",p("var(--n-mut)","","vu"),"Di "+pt)}}
     else{v("m",p("var(--me)","","li"),esc(P.fn1(P.myName())||"Tu"));v("p",p("var(--pt)","","li"),pt);v("l",p("var(--mint)"),"Liberi insieme")}
     if(c!=="im"&&G.some(k=>P.HOL[k]))v("f","<b>"+da(G.find(k=>P.HOL[k])).getDate()+"</b>","Festivo");

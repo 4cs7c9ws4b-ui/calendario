@@ -54,7 +54,7 @@
   function alto(){const e=$(".o-gg",box);if(!e)return;const p=e.children[posto(sel)];if(p)e.style.height=p.firstElementChild.offsetHeight+"px"}
   /* scegli un giorno: la striscia va alla sua settimana, sotto si scorre fino a lui */
   function scegli(k,dolce){clearTimeout(att);const d=Math.abs(diff(sel,k));sel=k;sett=Math.floor(diff(lun(),k)/7);fermo=Date.now()+(dolce?500:120);vai($(".o-st",box),sett+PRIMA,dolce);vai($(".o-gg",box),posto(k),dolce&&d<2);segna();alto();if(dolce&&d>1)entra()}
-  function disegna(){if(!P.VISTA||P.attesa)return;if(!sel||posto(sel)!==diff(primo(),sel))sel=oggiK();
+  function disegna(){if(window.UNO||!P.VISTA||P.attesa)return;if(!sel||posto(sel)!==diff(primo(),sel))sel=oggiK();
     const S=[...Array(PRIMA+DOPO+1)].map((_,s)=>[...Array(7)].map((_,i)=>piu(primo(),s*7+i)));
     const h=testa()+`<div class="o-sc7 o-st">${S.map(w=>`<div><s aria-hidden="true"></s>${w.map(cella).join("")}</div>`).join("")}</div><div class="o-sc7 o-gg">${S.flat().map(k=>`<div data-k="${k}"><section>${giorno(k)}</section></div>`).join("")}</div>`;
     if(h!==box.__h){box.__h=h;box.innerHTML=h}metti();if(Casa.home)Casa.home("arrivo")}

@@ -3,7 +3,7 @@
    Vale per In arrivo e per le due Home; negli altri schermi il dito di lato cambia mese o settimana, come sempre. */
 (function(){
   const Casa=window.Casa,K=Casa.k,{M,P,$,$$,lim}=K;
-  const V=["arrivo","miei","impegni"],GAP=18;
+  const V=window.UNO?["arrivo","miei"]:["arrivo","miei","impegni"],Z=V.length-1,GAP=18;
   const quale=()=>P.dk()||Casa.inModifica()?-1:P.tab==="arrivo"?0:P.tab==="miei"&&P.TV==="home"?1:P.tab==="impegni"&&P.impView==="casa"?2:-1;
   const pag=i=>$(`main>.page[data-page="${V[i]}"]`);
   let S=null;
@@ -18,16 +18,16 @@
     pillola(){const s=$(":scope>.iswrow",this.el[this.i]);this.pi=$(".iswp",s);this.pi.style.transition="none";this.B=$$("[data-sw]",s).map(b=>[b.offsetLeft,b.offsetWidth])}
     /* la schermata accanto, gia' aggiornata e sulla sua Home, ferma di fianco */
     vicino(j){for(const k in this.el)if(+k!==this.i&&+k!==j){this.riponi(+k)}
-      if(j<0||j>2||this.el[j])return;if(j===1&&P.TV!=="home")P.tvSet("home");if(j===2&&P.impView!=="casa")P.ivMette("casa");
+      if(j<0||j>Z||this.el[j])return;if(j===1&&P.TV!=="home")P.tvSet("home");if(j===2&&P.impView!=="casa")P.ivMette("casa");
       const p=this.el[j]=pag(j);P.dipingi(V[j]);this.fissa(p,this.r.top+this.sy-this.sy1);$$("textarea.n-nt",p).forEach(K.cresci);if(Casa.vista)Casa.vista(p)}
     fissa(p,y){p.classList.remove("n-corre");p.classList.add("mv","n-lato");p.style.cssText=`left:${this.r.left}px;top:${y}px;width:${this.r.width}px`;p.inert=true;p.hidden=false}
     libera(p){p.classList.remove("mv","n-lato","n-corre");p.style.cssText="";p.inert=false}
     riponi(k){const p=this.el[k];delete this.el[k];this.libera(p);p.hidden=true}
-    segui(dx){let x=this.b+dx;const j=this.da+(x<0?1:-1);if(j<0||j>2)x*=.3;this.vicino(j);this.x.set(x);this.scrivi()}
-    scrivi(){const x=this.x.x,f=lim(this.da-x/this.w,0,2),a=Math.floor(f),b=Math.min(2,a+1),t=f-a,mix=i=>this.B[a][i]+(this.B[b][i]-this.B[a][i])*t;
+    segui(dx){let x=this.b+dx;const j=this.da+(x<0?1:-1);if(j<0||j>Z)x*=.3;this.vicino(j);this.x.set(x);this.scrivi()}
+    scrivi(){const x=this.x.x,f=lim(this.da-x/this.w,0,Z),a=Math.floor(f),b=Math.min(Z,a+1),t=f-a,mix=i=>this.B[a][i]+(this.B[b][i]-this.B[a][i])*t;
       for(const k in this.el){const o=x+(k-this.da)*this.w;if(+k===this.i)this.el[k].style.setProperty("--x",o.toFixed(2)+"px");else this.el[k].style.transform=`translate3d(${o.toFixed(2)}px,0,0)`}
       this.pi.style.transform=`translateX(${mix(0).toFixed(2)}px)`;this.pi.style.width=mix(1).toFixed(2)+"px"}
-    lascia(via,v){const l=this.x.x+v*.12,j=via?this.da:lim(this.da+(l<-this.w*.34?1:l>this.w*.34?-1:0),0,2);
+    lascia(via,v){const l=this.x.x+v*.12,j=via?this.da:lim(this.da+(l<-this.w*.34?1:l>this.w*.34?-1:0),0,Z);
       if(j!==this.da&&this.el[j]){this.cambia(j);M.vibra(5)}
       this.x.v=v;this.x.to((this.da-this.i)*this.w);if(M.RED.matches)this.x.set(this.x.t);M.vivo(this)}
     /* la schermata accanto diventa quella vera, l'altra continua a scivolare via */
