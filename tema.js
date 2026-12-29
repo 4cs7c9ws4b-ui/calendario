@@ -132,10 +132,10 @@ window.Tema=(function(){
   /* per la guida: la pillola che si muove da sola nel canvas c. K dice quando parte la lente e dove va (0, 1, 2), buio quando il vetro diventa scuro (1) o chiaro (0), in millesimi;
      ogni(b) si chiama a ogni cambio. Il tempo e' quello di un'animazione vera: tenendo premuto si ferma insieme al resto della scena */
   function film(c,o){
-    var P=c.parentNode,K=o.K,B=o.buio||[[0,0]],W=P.clientWidth,A=P.clientHeight,f=getComputedStyle(P).fontFamily,era=-1,fatto="",DUR=680;
+    var P=c.parentNode,K=o.K,B=o.buio||[[0,0]],W=P.clientWidth,A=P.clientHeight,f=getComputedStyle(P).fontFamily,era=-1,fatto="",DUR=560;
     function punto(t){var x=K[0][1],l=0,b=B[0][1],s=b,i,p;
       for(i=1;i<K.length;i++){p=(t-K[i][0])/DUR;if(p<-.3)break;l=sale(p,-.3,0)*(1-sale(p,.62,1.05));if(p>0)x=mix(x,K[i][1],sale(p,0,1))}
-      for(i=1;i<B.length&&t>=B[i][0];i++){s=mix(b,B[i][1],sale(t,B[i][0],B[i][0]+300));b=B[i][1]}
+      for(i=1;i<B.length&&t>=B[i][0];i++){s=mix(b,B[i][1],sale(t,B[i][0],B[i][0]+240));b=B[i][1]}
       /* se non e' cambiato niente non si ridisegna */
       var n=[x,l,s].join();if(n!==fatto){fatto=n;disegna(c,{x:x,l:l,t:s,W:W,A:A,q:l?2:3,f:f})}
       if(b!==era){era=b;if(o.ogni)o.ogni(b)}}
@@ -146,7 +146,7 @@ window.Tema=(function(){
   /* ================================ la pillola ================================ */
   var wrap=document.querySelector(".wrap"),btn=null,cv,B=[],X,L,S,giu=null,alto=false,toccato=0,font="";
   /* la molla della lente: con calma, cosi' l'eclissi si vede passare */
-  var CORSA=[130,18.5];
+  var CORSA=[195,22.6];
   function RED(){return !!(M&&M.RED.matches)}
   function quale(){return VOCI.indexOf(window.__tema||"auto")}
   function mostra(q){if(!btn||!btn.clientWidth)return;font=font||getComputedStyle(btn).fontFamily;disegna(cv,{x:X.x,v:X.v,l:L.x,t:S.x,W:btn.clientWidth,A:btn.clientHeight,q:q,f:font})}
@@ -171,14 +171,14 @@ window.Tema=(function(){
     if(H.getAttribute("data-theme")===t&&!velo||RED()||!btn||!btn.animate){apply();return}
     sync();if(!velo){velo=document.createElement("div");velo.className="velo";velo.setAttribute("aria-hidden","true");document.body.appendChild(velo);btn.classList.add("va")}
     var v=velo,da=getComputedStyle(v).opacity;v.style.background=t==="dark"?"#000":"#F2F2F7";v.getAnimations().forEach(function(a){a.onfinish=null;a.cancel()});
-    v.animate([{opacity:da},{opacity:.92}],{duration:220,easing:"ease-in",fill:"forwards"});
+    v.animate([{opacity:da},{opacity:.92}],{duration:180,easing:"ease-in",fill:"forwards"});
     tv=setTimeout(function(){metti();requestAnimationFrame(function(){if(velo!==v)return;
-      var a=v.animate([{opacity:.92},{opacity:0}],{duration:460,easing:"cubic-bezier(.3,0,.3,1)",fill:"forwards"});a.onfinish=function(){if(velo===v)velo=null;v.remove();if(!velo)btn.classList.remove("va")}})},230)}
+      var a=v.animate([{opacity:.92},{opacity:0}],{duration:360,easing:"cubic-bezier(.3,0,.3,1)",fill:"forwards"});a.onfinish=function(){if(velo===v)velo=null;v.remove();if(!velo)btn.classList.remove("va")}})},190)}
   function scegli(i){var p=VOCI[i],era=window.__tema;window.__tema=p;try{if(p==="auto")localStorage.removeItem(KEY);else localStorage.setItem(KEY,p)}catch(e){}
     if(p!==era&&M)M.vibra(8);cambia()}
 
   if(!wrap||!M){metti();return {film:film,saluta:function(){}}}
-  X=new M.Molla(quale(),CORSA,.002);L=new M.Molla(0,"gioia",.004);S=new M.Molla(vero(window.__tema)==="dark"?1:0,[240,31],.004);
+  X=new M.Molla(quale(),CORSA,.002);L=new M.Molla(0,"gioia",.004);S=new M.Molla(vero(window.__tema)==="dark"?1:0,[360,38],.004);
   btn=document.createElement("div");btn.className="thm";btn.setAttribute("role","radiogroup");btn.setAttribute("aria-label","Aspetto");
   cv=document.createElement("canvas");cv.className="thc";cv.setAttribute("aria-hidden","true");btn.appendChild(cv);
   VOCI.forEach(function(k,i){var b=document.createElement("button");b.type="button";b.setAttribute("role","radio");b.dataset.tema=k;btn.appendChild(b);B.push(b)});

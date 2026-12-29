@@ -133,6 +133,6 @@
 /* la scena ha i suoi colori, qualunque sia il tema dell'app */
 #sto .q.asp.asp.asp{--fg:#000;--n-mut:#6C6C72;--fila:rgba(120,120,128,.14);background-color:#F2F2F7;color:var(--fg)}#sto .q.asp.asp.asp :is(.bx,.sd){background-color:#fff}
 #sto .q.asp.asp.asp.buio{--fg:#fff;--n-mut:#A1A1A9;--fila:rgba(120,120,128,.28);background-color:#101012}#sto .q.asp.asp.asp.buio :is(.bx,.sd){background-color:#1C1C1E}
-#sto .q.asp,#sto .q.asp :is(.bx,.sd,.rg>div){transition:background-color .42s ease,color .42s ease}
+#sto .q.asp,#sto .q.asp :is(.bx,.sd,.rg>div){transition:background-color .34s ease,color .34s ease}
 #sto .tpr{display:flex;align-items:center;gap:10px;margin-top:auto}#sto .sd .tpr u{flex:1;margin:0;font-size:13px}#sto .tpr .tpl{width:72px;height:34px}
 .g-m.aspetto .tpl{width:104px;height:40px}.g-ca>:only-child .g-m.aspetto .tpl{width:130px;height:50px}.g-m.aspetto,:root[data-theme="dark"] .g-m.aspetto{background:#FFEFD9;transition:background-color .45s ease}.g-m.aspetto.buio.buio.buio{background:#17171C}
