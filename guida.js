@@ -25,6 +25,19 @@ window.Guida=(function(){
   const finto=(()=>{const N=21,o=(x,y)=>{for(const [a,b] of [[0,0],[14,0],[0,14]]){const i=x-a,j=y-b;if(i>=-1&&i<8&&j>=-1&&j<8){const d=Math.max(Math.abs(i-3),Math.abs(j-3));return d===4||d===2?0:1}}return null};let d="";for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=o(x,y);if(k===null?(x*7+y*13+x*y*3)%5<2:k)d+=`M${x} ${y}h1v1h-1z`}return `<svg class="qr" viewBox="-1.500 -1.500 24 24"><path d="${d}"/></svg>`})();
   const legge=L=>`<div class="lg">${L.map(([n,c])=>`<span style="--c:${c}"><i></i>${n}</span>`).join("")}</div>`;
 
+  /* ================================ chiaro, automatico o scuro ================================ */
+  /* la pillola e' quella vera, disegnata da tema.js; la schermata della scena cambia colore insieme a lei (.asp, in guida.css) */
+  const PIL='<span class="tpl"><canvas></canvas></span>',LUCE='<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/>';
+  const asp=()=>{const h=app(`<div class="bx gio3"><small>Oggi</small>${riga("rt","Turno di mattina","Fino alle 15:00","7:00",SOLE,ARA)}${riga("ri","Palestra","Schiena e bicipiti","18:00",PESO,VER)}${riga("ri","Cena con Sara","In centro","20:30",CUORE,"#FF375F")}</div><div class="rq du3"><div class="bx"><i style="background:${ARA}"></i><small>Turno</small><b>8 h</b></div><div class="bx"><i style="background:${BLU}"></i><small>Impegni</small><b>2</b></div></div>`);
+    return pc()?h.replace("<u>Aggiungi</u>",`<span class="tpr"><u>Aggiungi</u>${PIL}</span>`):h.replace('</div><div class="mn">',PIL+'</div><div class="mn">')};
+  /* K e buio come in Tema.film; torna i tre posti della pillola, per il dito */
+  const aspVa=(x,ms,K,buio,ogni)=>{const c=x.$(".tpl"),p=x.pos(c),l=c.offsetWidth*.3;x.b.classList.add("asp");window.Tema.film(c.firstChild,{ms,K,buio,ogni:b=>{x.b.classList.toggle("buio",!!b);if(ogni)ogni(b)}});
+    x.sale(x.$(".gio3"),120);x.$$(".gio3 .rg").forEach((r,i)=>x.sale(r,300+i*90));x.$$(".rq>div").forEach((e,i)=>x.sale(e,560+i*90));return [[p[0]-l,p[1]],p,[p[0]+l,p[1]]]};
+  /* un tocco dalla parte della luna e tutto diventa scuro, uno sul sole e torna chiaro */
+  V.as1={ms:7600,h:asp,via(x){const [a,,z]=aspVa(x,7600,[[0,0],[1900,2],[5100,0]],[[0,0],[2080,1],[5280,0]]);x.dito([].concat(x.tocco(1900,z),[[3000,z]],x.tocco(5100,a),[[5900,a]]))}};
+  /* la lente si trascina al centro; poi viene sera, il telefono diventa scuro e l'app lo segue da sola */
+  V.as2={ms:7800,h:asp,via(x){const o=x.$(".ora"),[a,m]=aspVa(x,7800,[[0,0],[1600,1]],[[0,0],[4300,1]],b=>{if(o)o.textContent=b?"21:41":"9:41"});x.dito([[1100,a],[1500,a,1],[2280,m,1],[2480,m]])}};
+
   /* ================================ l'orario di un giorno ================================ */
   const MAT='<path d="M5 19l1-4.500L16 4.500l3.500 3.500-10 10z"/><path d="M13.500 7l3.500 3.500"/>',due=n=>String(n).padStart(2,"0"),R0=27;
   /* una rotella: le ore e i minuti sono due strisce lunghe, sotto la lente c'e' il numero */
@@ -156,6 +169,9 @@ window.Guida=(function(){
   /* l'ultimo giorno in cui hai lavorato, oppure il prossimo */
   const conTurno=()=>{const K=window.Casa.k;for(const n of [0,-1,-2,-3,-4,-5,-6,-7,...Array.from({length:30},(_,i)=>i+1)]){const k=K.piu(K.oggiK(),n),t=K.turno(k);if(K.lav(t)&&t.s&&t.e)return k}return ""};
   function temi(){const D=pc(),k=D?"Clicca":"Tocca",piu=D?"Aggiungi":"+",foto="La tua foto",p=S.pt(),in2=!!p&&!document.documentElement.classList.contains("solo"),pro=S.conC();return [
+    {id:"aspetto",v:105,ic:LUCE,c:"#FF9500",t:"Chiaro o scuro",s:"Con la pillola, o in automatico",m:PIL,via(){P().showTab("arrivo");dopo(()=>{scrollTo({top:0,behavior:RED.matches?"auto":"smooth"});dopo(()=>window.Tema.saluta(),480)},300)},passi:[
+      {s:"as1",t:"Il sole o la luna",p:`${D?"In fondo al menu":"In alto"} c’è la pillola dell’aspetto: a sinistra l’app è chiara, a destra è scura. ${k} il lato che vuoi, oppure trascina la lente.`},
+      {s:"as2",t:"In mezzo fa da sola",p:`Al centro c’è l’eclissi, che vuol dire automatico: quando il ${D?"computer":"telefono"} diventa scuro, diventa scura anche l’app.`,c:/iPhone/.test(navigator.userAgent)?"L’iPhone può cambiare da solo la sera: accendi «Automatico» nelle Impostazioni, dove scegli chiaro o scuro.":""}]},
     {id:"orario",v:104,ic:MAT,c:"#5E5CE6",t:"L’orario di un giorno",s:"Se entri o esci a un’altra ora",m:"<u></u><i></i><b></b>",via(){const k=conTurno();if(k)window.Casa.oraApri(k);else colorare()},passi:[
       {s:"or1",t:"Correggi un giorno solo",p:`Hai finito più tardi, o hai iniziato prima? Apri quel giorno e ${k.toLowerCase()} la matita sul turno.`,d:["Oggi","Il giorno","La matita"]},
       {s:"or2",t:"Metti l’orario vero",p:"Gira le rotelle, o sposta l’uscita con i tasti. Sotto leggi quante ore hai fatto, e quante in più o in meno del solito.",c:"Se il turno è spezzato, trovi gli orari di tutte e due le parti."},
@@ -196,14 +212,14 @@ window.Guida=(function(){
   const NUM=["","Una cosa nuova, spiegata","Due cose nuove, spiegate","Tre cose nuove, spiegate","Quattro cose nuove, spiegate","Cinque cose nuove, spiegate","Sei cose nuove, spiegate"];
   let G=null;
   /* o.da: l'ultima versione vista, e si vedono solo le novita'; senza, tutti gli argomenti. o.via quando si chiude */
-  function apri(o){o=o||{};if(G)return;const VERS=o.ver||104,L=temi(),nov=o.da!=null,N=nov?L.filter(t=>t.v>o.da):L.filter(t=>t.v===VERS),B=nov?[]:L.filter(t=>t.v!==VERS);if(!N.length&&!B.length||nov&&!N.length){if(o.via)o.via();return}
+  function apri(o){o=o||{};if(G)return;const VERS=o.ver||105,L=temi(),nov=o.da!=null,N=nov?L.filter(t=>t.v>o.da):L.filter(t=>t.v===VERS),B=nov?[]:L.filter(t=>t.v!==VERS);if(!N.length&&!B.length||nov&&!N.length){if(o.via)o.via();return}
     const e=document.createElement("div");e.id="gui";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-label",nov?"Novità":"Come funziona");if(nov)e.className="nov";
     const stato=t=>letti().includes(t.id+t.v)?`<em class="ok">${svg(OK)}Visto</em>`:`<em>${t.passi.length>1?t.passi.length+" passi":"1 passo"}</em>`;
     const carta=t=>`<button type="button" class="g-c" data-t="${t.id}" style="--c:${t.c}">${t.m?`<span class="g-m ${t.id}" aria-hidden="true">${t.m}</span>`:`<span class="g-m ico" aria-hidden="true"><i>${svg(t.ic)}</i></span>`}<b>${esc(t.t)}</b><small>${esc(t.s)}</small><span class="g-s">${stato(t)}</span></button>`;
     const fila=t=>`<button type="button" class="g-r" data-t="${t.id}" style="--c:${t.c}"><i>${svg(t.ic)}</i><span><b>${esc(t.t)}</b><small>${esc(t.s)}</small></span><span class="g-s">${stato(t)}</span>${svg(ICO.dx,"dx")}</button>`;
     e.innerHTML=`<div class="g-top"><button type="button" class="g-x" aria-label="Chiudi">${svg(ICO.x)}</button></div><div class="g-sc"><div class="g-in"><h1>${nov?"Novità":"Come funziona"}</h1><p>${nov?(NUM[N.length]||"Le cose nuove, spiegate")+" passo passo.":"Ogni argomento è spiegato passo passo."}</p>
       ${N.length?`${nov?"":"<h2>Novità</h2>"}<div class="g-ca">${N.map(carta).join("")}</div>`:""}${B.length?`<h2>Le basi</h2><div class="g-li">${B.map(fila).join("")}</div>`:""}</div></div>${nov?'<div class="g-pie"><button type="button" class="n1"></button><button type="button" class="n2"></button></div>':""}`;
-    document.body.append(e);const era=document.activeElement,q=s=>e.querySelector(s),pross=()=>N.find(t=>!letti().includes(t.id+t.v));G={e,o};
+    document.body.append(e);/* il disegno della carta parte dal tema che c'e' adesso */const pl=e.querySelector(".g-m .tpl"),n=document.documentElement.dataset.theme==="dark"?1:0;if(pl)window.Tema.film(pl.firstChild,{ms:7200,giri:1,K:[[0,2*n],[1300,1],[3300,2-2*n],[5700,2*n]],buio:[[0,n],[3420,1-n],[5820,n]],ogni:b=>pl.parentNode.classList.toggle("buio",!!b)});const era=document.activeElement,q=s=>e.querySelector(s),pross=()=>N.find(t=>!letti().includes(t.id+t.v));G={e,o};
     const tasti=()=>{if(!nov)return;const p=pross();q(".n1").textContent=p?p===N[0]?"Inizia":"Continua":"Ho capito";q(".n2").textContent="Più tardi";q(".n2").style.visibility=p?"":"hidden"};tasti();
     const A=window.Ios.A,su=[...e.querySelectorAll("h1,.g-in>p,h2,.g-c,.g-r,.g-pie")];A(e,[{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"});if(!RED.matches)su.forEach((x,i)=>M.sale(x,i,16));
     const fuori=()=>{const g=G;if(!g)return;G=null;document.removeEventListener("keydown",key,true);e.style.pointerEvents="none";M.poi(A(e,[{opacity:1,transform:"none"},{opacity:0,transform:"scale(1.03)"}],{duration:240,easing:"ease-in",fill:"forwards"}),()=>e.remove());if(era&&era.isConnected&&era!==document.body)try{era.focus({preventScroll:true})}catch(_){}if(o.via)o.via()};

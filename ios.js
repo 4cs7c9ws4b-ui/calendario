@@ -26,7 +26,7 @@ window.Ios=(function(){
 
   /* ---------- 1. il tocco ---------- */
   const strato=el('<div id="vv" aria-hidden="true"></div>');
-  const COMANDI="#piu,#mini,.vx,.thm,.hav,.n-rb1,.lgc,.wnb,#chelp",TESSERE=".pn,.pp,.n-g7,.n-r,.btn,.n-cta,.n-sc,.ibig",RIGHE=".n-ti,.n-gse,.n-rq,.n-mdw,.n-ind";
+  const COMANDI="#piu,#mini,.vx,.hav,.n-rb1,.lgc,.wnb,#chelp",TESSERE=".pn,.pp,.n-g7,.n-r,.btn,.n-cta,.n-sc,.ibig",RIGHE=".n-ti,.n-gse,.n-rq,.n-mdw,.n-ind";
   let g=null;
   const luce=(e,x,y,s)=>{const r=e.getBoundingClientRect(),l=el(`<div class="lu" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(e).borderRadius}"><i style="left:${x-r.left}px;top:${y-r.top}px"></i></div>`,strato);
     A(l.firstChild,[{opacity:0,transform:"scale(.3)"},{opacity:s||1,transform:"none"}],{duration:260,easing:"ease-out",fill:"both"});return l};

@@ -8,7 +8,7 @@
    VERSIONE BREVE di colora() e della pagina Account (coloraB, accountB): per ora la vede solo l'amministratore, vedi breve(). */
 (function(){
   "use strict";
-  var VER=104,RELEASE=Date.UTC(2026,11,29,11,19);
+  var VER=105,RELEASE=Date.UTC(2026,11,29,18,20);
   var M=window.Moto,RED=M.RED.matches;
   var ACC=/account\.html$/.test(location.pathname);
   var TOUCH=!!(window.matchMedia&&matchMedia("(pointer: coarse)").matches)||("ontouchstart" in window);
@@ -42,10 +42,9 @@
 
   /* chiude fogli, menu e modifica dei riquadri; dice quanto ci mettono ad andarsene */
   function closeAll(){
-    var w=prova("fine"),C=window.Casa,m=document.querySelector(".thmenu");if(window.Ios)window.Ios.chiudi();
+    var w=prova("fine"),C=window.Casa;if(window.Ios)window.Ios.chiudi();
     if(C&&C.inModifica&&C.inModifica()){C.fineModifica();w=420}
     ["ushbk","ishbk","lpbk"].forEach(function(id){var b=document.getElementById(id);if(b&&b.isConnected){b.click();w=440}});
-    if(m&&!m.hidden)document.body.click();
     return w;
   }
   /* porta a una schermata con l'animazione dell'app, dall'inizio della pagina; dice quanto aspettare prima di illuminarla */
