@@ -25,6 +25,29 @@ window.Guida=(function(){
   const finto=(()=>{const N=21,o=(x,y)=>{for(const [a,b] of [[0,0],[14,0],[0,14]]){const i=x-a,j=y-b;if(i>=-1&&i<8&&j>=-1&&j<8){const d=Math.max(Math.abs(i-3),Math.abs(j-3));return d===4||d===2?0:1}}return null};let d="";for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=o(x,y);if(k===null?(x*7+y*13+x*y*3)%5<2:k)d+=`M${x} ${y}h1v1h-1z`}return `<svg class="qr" viewBox="-1.500 -1.500 24 24"><path d="${d}"/></svg>`})();
   const legge=L=>`<div class="lg">${L.map(([n,c])=>`<span style="--c:${c}"><i></i>${n}</span>`).join("")}</div>`;
 
+  /* ================================ l'orario di un giorno ================================ */
+  const MAT='<path d="M5 19l1-4.500L16 4.500l3.500 3.500-10 10z"/><path d="M13.500 7l3.500 3.500"/>',due=n=>String(n).padStart(2,"0"),R0=27;
+  /* una rotella: le ore e i minuti sono due strisce lunghe, sotto la lente c'e' il numero */
+  const ruota=(h,m)=>{const st=(L,v)=>`<u style="transform:translateY(${-L.indexOf(v)*R0+R0}px)">${L.map(n=>`<b>${due(n)}</b>`).join("")}</u>`;return `<div class="wo"><s></s>${st([...Array(24).keys()],h)}<em>:</em>${st([58,59].concat([...Array(34).keys()]),m)}</div>`},
+    giraR=(x,w,k,a,z,t)=>{const u=w.querySelectorAll("u")[k],y=n=>`translateY(${-[...u.children].findIndex(b=>b.textContent===due(n))*R0+R0}px)`;x.poi(u,[{transform:y(a)},{transform:y(z)}],t,"morbida",{duration:700})};
+  const matita=`<em class="ma">${svg(MAT)}</em>`,oggiR=(b,o,n)=>`<div class="bx gio3"><small>Oggi</small>${riga("rt","Turno di mattina",n,o,SOLE,ARA).replace("</div></div>",matita+"</div></div>")}${b}</div>`;
+  /* la matita sul turno apre entrata e uscita */
+  V.or1={ms:7000,h:()=>app(`${oggiR(riga("ri","Palestra","Schiena e bicipiti","18:30",PESO,VER),"7:00","Turno, fino alle 15")}<div class="bx cz orz"><p><b>Entrata</b><b>Uscita</b></p><div>${ruota(7,0)}${ruota(15,0)}</div></div>`),
+    via(x){const m=x.$(".ma"),t=2600;x.sale(x.$(".gio3"),120);x.$$(".gio3 .rg").forEach((r,i)=>x.sale(r,340+i*110));x.poi(m,[{scale:"1"},{scale:"1.35",offset:.4},{scale:"1"}],1500,"morbida",{duration:700});x.batte(m,t);
+      x.va(x.$(".orz"),[{opacity:0,transform:"translateY(90px) scale(.92)"},{opacity:1,transform:"none"}],t+180);x.$$(".wo").forEach((e,i)=>x.va(e,[{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"}],t+340+i*90));
+      x.dito(x.tocco(t,m).concat([[t+700,m]]))}};
+  /* due tasti spostano l'uscita, la rotella gira, e sotto le ore si rifanno */
+  V.or2={ms:9400,h:()=>fo("Mattina, di solito 7 – 15",`<div class="bx orc"><div class="wd2"><div><small>Entrata</small>${ruota(7,0)}</div><div><small>Uscita</small>${ruota(15,0)}</div></div><div class="oq">${["− 30 min","+ 15 min","+ 30 min","+ 1 ora"].map(n=>`<b>${n}</b>`).join("")}</div><div class="oh">${[["8 ore","come al solito"],["9 ore","1 ora in più del solito"],["9 h 30","1 h 30 in più del solito"]].map(([a,b])=>`<span><b>${a}</b> ${b}</span>`).join("")}</div></div><div class="ag ars">Salva</div>`),
+    via(x){const Q=x.$$(".oq b"),H=x.$$(".oh span"),w=x.$$(".wo")[1],a=2300,b=4300;x.sale(x.$(".orc"),120);x.sale(x.$(".ag"),300);Q.forEach((e,i)=>x.pop(e,440+i*60,.7));
+      x.batte(Q[3],a);giraR(x,w,0,15,16,a+80);x.muta(H[0],H[1],a+300);x.batte(Q[2],b);giraR(x,w,1,0,30,b+80);x.va(H[2],[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],b+390);x.poi(H[1],[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-14px)"}],b+300,"scatto");
+      if(RED.matches){H[0].style.opacity=H[1].style.opacity=0}
+      x.batte(x.$(".ag"),6500);x.dito([].concat(x.tocco(a,Q[3]),x.tocco(b,Q[2]),x.tocco(6500,x.$(".ag")),[[7200,x.$(".ag")]]))}};
+  /* nel mese cambia un giorno solo: il colore resta, e il turno nell'elenco e' quello di prima */
+  V.or3={ms:7800,h:()=>app(`<div class="pn orp">${[["Mattina","7 – 15",C.M],["Pomeriggio","14 – 22",C.P]].map(([n,o,c])=>`<span style="--c:${c}">${n}<small>${o}</small></span>`).join("")}</div>${griglia(14)}<div class="orb">${oggiR("","7:00<small>16:30</small>","Di solito 7 – 15")}</div>`,"Mese"),
+    via(x){const P=x.$$(".pn>span"),t=2600,z=x.$$(".gr>span");P.forEach((e,i)=>x.pop(e,100+i*80,.7));apreGriglia(x,200);[0,1,2,7,8].forEach((i,k)=>x.pop(metti(x,i,"M"),520+k*60,.7));[3,4,9,10,11].forEach((i,k)=>x.pop(metti(x,i,"P"),580+k*60,.7));[5,6,12,13].forEach((i,k)=>x.pop(metti(x,i,"L"),640+k*60,.7));
+      const e=z[1].lastElementChild,u=e.lastElementChild,n=document.createElement("u");n.textContent="16:30";n.className="nu";u.after(n);x.batte(z[1],t);x.muta(u,n,t+60);x.sale(x.$(".orb"),t+300,26);
+      x.poi(P[0],[{scale:"1"},{scale:"1.06",offset:.4},{scale:"1"}],4700,"morbida",{duration:800});[0,2,7,8].forEach((i,k)=>x.batte(z[i].lastElementChild,4900+k*90))}};
+
   /* ================================ turni spezzati ================================ */
   /* il foglio del turno: da continuato a spezzato, la giornata si apre in due e in mezzo resta la pausa */
   V.sp1={ms:7600,h:()=>fo("Spezzato",`${seg(["Continuato","Spezzato"],0)}<div class="bx ba"><div class="bb"><u>3 ore libere</u><i><b>4 ore</b></i><i><b>4 ore</b></i></div><p><span>9</span><b>8 ore di turno</b><span>20</span></p></div><div class="bx oz tre"><div><em><span>Orario</span><span>Prima parte</span></em><b>9:00</b><s>–</s><b><span>17:00</span><span>13:00</span></b></div><div><em>Seconda parte</em><b>16:00</b><s>–</s><b>20:00</b></div></div>`,"Mese"),
@@ -130,7 +153,13 @@ window.Guida=(function(){
   const P=()=>window.Casa.k.P,U=()=>window.Unico,dopo=(f,n)=>setTimeout(f,n||420),tocca=q=>{const e=[...document.querySelectorAll(q)].find(e=>e.getClientRects().length&&!e.closest(".gl,.mv,.vt,[inert]"));if(e)e.click()};
   const colorare=()=>P().showTab("aggiungi"),mese=()=>{if(P().TV!=="month")P().tvSet("month",false);P().showTab("miei")};
   /* v: la versione in cui e' uscito o cambiato; m il disegno piccolo della carta; via: «Provalo adesso» porta li' */
+  /* l'ultimo giorno in cui hai lavorato, oppure il prossimo */
+  const conTurno=()=>{const K=window.Casa.k;for(const n of [0,-1,-2,-3,-4,-5,-6,-7,...Array.from({length:30},(_,i)=>i+1)]){const k=K.piu(K.oggiK(),n),t=K.turno(k);if(K.lav(t)&&t.s&&t.e)return k}return ""};
   function temi(){const D=pc(),k=D?"Clicca":"Tocca",piu=D?"Aggiungi":"+",foto="La tua foto",p=S.pt(),in2=!!p&&!document.documentElement.classList.contains("solo"),pro=S.conC();return [
+    {id:"orario",v:104,ic:MAT,c:"#5E5CE6",t:"L’orario di un giorno",s:"Se entri o esci a un’altra ora",m:"<u></u><i></i><b></b>",via(){const k=conTurno();if(k)window.Casa.oraApri(k);else colorare()},passi:[
+      {s:"or1",t:"Correggi un giorno solo",p:`Hai finito più tardi, o hai iniziato prima? Apri quel giorno e ${k.toLowerCase()} la matita sul turno.`,d:["Oggi","Il giorno","La matita"]},
+      {s:"or2",t:"Metti l’orario vero",p:"Gira le rotelle, o sposta l’uscita con i tasti. Sotto leggi quante ore hai fatto, e quante in più o in meno del solito.",c:"Se il turno è spezzato, trovi gli orari di tutte e due le parti."},
+      {s:"or3",t:"I tuoi turni non cambiano",p:"L’orario nuovo vale solo per quel giorno. Nell’elenco dei turni, e negli altri giorni, resta quello di sempre.",c:`Hai cambiato idea? ${k} di nuovo la matita, poi «Rimetti».`}]},
     {id:"spezzati",v:103,ic:SOLE,c:ARA,t:"Turni spezzati",s:"Due orari nello stesso giorno",m:"<i></i><u></u><i></i>",via(){colorare();dopo(()=>tocca("#addpage [data-fved]"),1000)},passi:[
       {s:"sp1",t:"Un turno in due parti",p:"Lavori mattina e sera, con una lunga pausa in mezzo? Apri il tuo turno, scegli «Spezzato» e scrivi i due orari.",d:[piu,"Turni","Modifica"]},
       {s:"sp2",t:"Si colora come gli altri",p:`Scegli il turno e ${k.toLowerCase()} i giorni in cui lo fai. Nel mese la casella si divide in due: sopra la prima parte, sotto la seconda.`,d:[piu,"Turni"]},
@@ -159,7 +188,7 @@ window.Guida=(function(){
         :{s:"insieme",t:"In due è più comodo",p:"Collega il tuo partner, e ognuno vede i turni dell’altro. L’app trova da sola i giorni liberi in comune.",d:[foto,(window.__fbMe||{}).modo==="coppia"?"Collega il tuo partner":"Account"]}]},
     {id:"tua",v:100,ic:'<path d="M4 7h8.500M19.500 7h.5M4 17h.5M11.500 17H20"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/>',c:"#8E8E93",t:"Falla come piace a te",s:"Riquadri, colore e icona",via(){window.Casa.gusti()},passi:[
       {s:"tua",t:"Falla come piace a te",p:"Scegli i riquadri da vedere, il colore principale e l’icona dell’app.",d:[foto,"Personalizza"],c:"Sulla schermata Home l’icona cambia quando togli l’app e la rimetti."}]}
-  ].filter(t=>U()||!/spezzati|precedenza|clienti|legenda/.test(t.id))}
+  ].filter(t=>U()||!/orario|spezzati|precedenza|clienti|legenda/.test(t.id))}
 
   /* ================================ l'indice ================================ */
   /* quali capitoli hai gia' letto: solo su questo telefono */
@@ -167,7 +196,7 @@ window.Guida=(function(){
   const NUM=["","Una cosa nuova, spiegata","Due cose nuove, spiegate","Tre cose nuove, spiegate","Quattro cose nuove, spiegate","Cinque cose nuove, spiegate","Sei cose nuove, spiegate"];
   let G=null;
   /* o.da: l'ultima versione vista, e si vedono solo le novita'; senza, tutti gli argomenti. o.via quando si chiude */
-  function apri(o){o=o||{};if(G)return;const VERS=o.ver||103,L=temi(),nov=o.da!=null,N=nov?L.filter(t=>t.v>o.da):L.filter(t=>t.v===VERS),B=nov?[]:L.filter(t=>t.v!==VERS);if(!N.length&&!B.length||nov&&!N.length){if(o.via)o.via();return}
+  function apri(o){o=o||{};if(G)return;const VERS=o.ver||104,L=temi(),nov=o.da!=null,N=nov?L.filter(t=>t.v>o.da):L.filter(t=>t.v===VERS),B=nov?[]:L.filter(t=>t.v!==VERS);if(!N.length&&!B.length||nov&&!N.length){if(o.via)o.via();return}
     const e=document.createElement("div");e.id="gui";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-label",nov?"Novità":"Come funziona");if(nov)e.className="nov";
     const stato=t=>letti().includes(t.id+t.v)?`<em class="ok">${svg(OK)}Visto</em>`:`<em>${t.passi.length>1?t.passi.length+" passi":"1 passo"}</em>`;
     const carta=t=>`<button type="button" class="g-c" data-t="${t.id}" style="--c:${t.c}">${t.m?`<span class="g-m ${t.id}" aria-hidden="true">${t.m}</span>`:`<span class="g-m ico" aria-hidden="true"><i>${svg(t.ic)}</i></span>`}<b>${esc(t.t)}</b><small>${esc(t.s)}</small><span class="g-s">${stato(t)}</span></button>`;

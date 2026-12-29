@@ -130,12 +130,12 @@
   const NOLAV=/^(libero|ferie|malattia|togli)$/,lavora=f=>!!f.v&&!NOLAV.test(f.v);
   const nuovaF=()=>({v:"",s:"09:00",e:"17:00",p:"0",l:P.myPl().length===1?P.myPl()[0].id:""});
   function formaDi(k){const d=doc(k),f=nuovaF();if(!d)return f;if(d.libero){f.v={fer:"ferie",mal:"malattia",lib:"libero"}[tipo(d)];return f}
-    if(!P.TIME.test(d.start||"")||!P.TIME.test(d.end||""))return f;const t=P.tDi(d);
-    return Object.assign(f,{v:t&&t.s===d.start&&t.e===d.end?t.id:"alt",s:d.start,e:d.end,p:String(Number(d.pausa)||0),sp:P.stacco(d),l:P.PL[d.luogo]?d.luogo:""})}
+    if(!P.TIME.test(d.start||"")||!P.TIME.test(d.end||""))return f;const t=P.tDi(d),z=P.solito(d);
+    return Object.assign(f,{v:t&&(z||t.s===d.start&&t.e===d.end)?t.id:"alt",ecc:z?d.ecc:null,s:d.start,e:d.end,p:String(Number(d.pausa)||0),sp:P.stacco(d),l:P.PL[d.luogo]?d.luogo:""})}
   /* un tuo turno porta con se' orario, pausa e luogo; con un altro orario si parte da quelli che c'erano */
-  function scegli(f,v){const t=P.FAV.find(x=>x.id===v);f.v=v;if(t){f.s=t.s;f.e=t.e;f.p=t.p;f.sp=t.sp||null;f.l=P.fDove(t)||f.l}}
-  const docDi=f=>f.v==="libero"?{libero:true}:NOLAV.test(f.v)?{libero:true,tipo:f.v}:Object.assign({start:f.s,end:f.e,pausa:Number(f.p)||0},f.sp&&P.stacco({start:f.s,end:f.e,sp:f.sp})?{sp:f.sp}:null,P.PL[f.l]?{luogo:f.l}:null);
-  const uguali=(a,b)=>!!a&&!!b&&["start","end","luogo","tipo"].every(x=>(a[x]||"")===(b[x]||""))&&!a.libero===!b.libero&&(Number(a.pausa)||0)===(Number(b.pausa)||0)&&String(a.sp||"")===String(b.sp||"");
+  function scegli(f,v){const t=P.FAV.find(x=>x.id===v);f.v=v;f.ecc=null;if(t){f.s=t.s;f.e=t.e;f.p=t.p;f.sp=t.sp||null;f.l=P.fDove(t)||f.l}}
+  const docDi=f=>f.v==="libero"?{libero:true}:NOLAV.test(f.v)?{libero:true,tipo:f.v}:Object.assign({start:f.s,end:f.e,pausa:Number(f.p)||0},f.sp&&P.stacco({start:f.s,end:f.e,sp:f.sp})?{sp:f.sp}:null,P.PL[f.l]?{luogo:f.l}:null,f.ecc?{ecc:f.ecc}:null);
+  const uguali=(a,b)=>!!a&&!!b&&["start","end","luogo","tipo"].every(x=>(a[x]||"")===(b[x]||""))&&!a.libero===!b.libero&&(Number(a.pausa)||0)===(Number(b.pausa)||0)&&String(a.sp||"")===String(b.sp||"")&&!a.ecc===!b.ecc;
   const ALTRI=[["alt","Altro","orario","piu",""],["libero","Libero","","tazza","var(--mint)"],["ferie","Ferie","","ferie","var(--fer)"],["malattia","Malattia","","mal","var(--mal)"]];
   const tasto=([v,n,s,i,c])=>`<button type="button" class="n-tl${c?"":" pl"}" data-tl="${esc(v)}" aria-pressed="false" style="--c:${c||"var(--n-or)"}">${ic(i)}<b>${esc(n)}</b>${s?`<small>${s}</small>`:""}</button>`;
   const tasti=togli=>P.FAV.map(f=>[f.id,f.nome,f.sp?h5(f.s)+"–"+h5(f.sp[0])+", "+h5(f.sp[1])+"–"+h5(f.e):h5(f.s)+"–"+h5(f.e),icoT({t:"lav",s:f.s,e:f.e}),P.fCol(f)]).concat(ALTRI,togli?[["togli","Togli","","gomma","#8E8E93"]]:[]).map(tasto).join("");
@@ -164,10 +164,11 @@
   /* ================================ il foglio di un giorno ================================ */
   Casa.turnoApri=k=>{if(pc()&&mese()==="tu"){apri("tu",k);return}P.appenaPuoi(()=>foglio(k))};
   function foglio(k){const d=doc(k),f=formaDi(k),n0=notaDi(k);
-    const sh=P.sheetOpen("n-fo n-gf",`${titoloG(k)}<section class="n-st">${cheTurno(false)}</section><section class="n-st"><span class="n-lb">Nota</span><textarea class="n-nt" rows="1" maxlength="300" aria-label="Nota del giorno" placeholder="Scrivi una nota">${esc(n0)}</textarea></section>
+    const sh=P.sheetOpen("n-fo n-gf",`${titoloG(k)}${conOra(d)?`<section class="n-st n-oe"><button type="button" data-v="ora">${q(icoT(turno(k)),colT(turno(k)))}<span><b>${K.oraT(turno(k))}</b><small>Cambia entrata e uscita</small></span>${ic("nota")}</button></section>`:""}<section class="n-st">${cheTurno(false)}</section><section class="n-st"><span class="n-lb">Nota</span><textarea class="n-nt" rows="1" maxlength="300" aria-label="Nota del giorno" placeholder="Scrivi una nota">${esc(n0)}</textarea></section>
       <p class="umsg" role="status"></p><button type="button" class="n-cta" data-v="ok">Salva</button><div class="n-lks">${d?'<button type="button" class="via" data-v="via">Rimuovi</button>':""}<button type="button" data-v="piu">Colora più giorni</button></div>`,"Il "+P.shortDay(k),e=>{
         if(giraR(e))return;const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
-        if(!v){const x=tocca(f,b);if(x){P.buzz();vesti(sh,f,x==="tl");$(".umsg",sh).textContent=""}return}
+        if(!v){const x=tocca(f,b),oe=$(".n-oe",sh);if(x){P.buzz();vesti(sh,f,x==="tl");$(".umsg",sh).textContent="";/* hai scelto altro: quell'orario non c'entra piu' */if(oe)oe.hidden=!uguali(docDi(f),d)}return}
+        if(v==="ora"){const t=$("textarea",sh).value.trim();if(t!==n0)P.dbSave(noteOps({[k]:t}),"La nota non è stata salvata");P.buzz();Casa.oraApri(k);return}
         if(v==="piu"){P.sheetClose();P.giorno(k);P.showTab("aggiungi");return}
         if(v==="via"){P.buzz();P.sheetClose();Casa.togliTurno(k);return}
         const t=$("textarea",sh).value.trim(),ops=[];
@@ -176,6 +177,39 @@
         if(!ops.length&&!f.v&&!d){$(".umsg",sh).textContent="Scegli prima un turno.";return}
         P.buzz();P.sheetClose();P.dbSave(ops,"Il turno del "+P.shortDay(k)+" non è stato salvato")});
     vesti(sh,f,true);sh.addEventListener("scroll",e=>leggeR(f,e),true);sh.addEventListener("input",e=>{if(e.target.matches(".n-nt"))cresci(e.target)});requestAnimationFrame(()=>cresci($("textarea",sh)));spuntano($$(".n-tl",sh),90)}
+
+  /* ================================ l'orario di un giorno solo ================================
+     a che ora sei entrato e a che ora sei uscito quel giorno. Il turno resta il suo (nome, colore, pausa, luogo) e l'elenco dei turni non cambia:
+     nel giorno si scrivono gli orari veri e, in ecc, quelli del turno, per poterli rimettere */
+  const conOra=d=>!!d&&!d.libero&&P.TIME.test(d.start||"")&&P.TIME.test(d.end||""),dur=m=>m<60?m+" min":Math.floor(m/60)+(m%60?" h "+m%60:m===60?" ora":" ore");
+  const orari=x=>P.parti(x).map(p=>h5(p[0])+" – "+h5(p[1])).join(", ");
+  Casa.oraApri=k=>P.appenaPuoi(()=>{const d=doc(k);if(!conOra(d)){foglio(k);return}
+    const t=turno(k),fv=P.tDi(d),z=P.solito(d)||(fv?{start:d.start,end:d.end,sp:P.stacco(d),pausa:Number(d.pausa)||0}:null),f={s:d.start,e:d.end,sp:P.stacco(d)},sp=!!f.sp,nm=K.nomeB(t),q0=P.mins;
+    /* di uno spezzato la pausa e' quella in mezzo; degli altri resta quella che c'era */
+    const nuovo=()=>{const n=Object.assign({},mio(d),{start:f.s,end:f.e});delete n.ore;delete n.ecc;if(sp){n.sp=f.sp.slice();n.pausa=Math.round(((q0(f.sp[1])-q0(f.sp[0])+1440)%1440)/60*1e4)/1e4}
+      if(z&&!(z.start===f.s&&z.end===f.e&&String(z.sp||"")===String(f.sp||"")))n.ecc=Object.assign({s:z.start,e:z.end},z.sp?{sp:z.sp,p:z.pausa}:z.pausa?{p:z.pausa}:null);return n};
+    const male=()=>f.s===f.e?"Entrata e uscita sono uguali: controlla gli orari.":sp&&!P.stacco({start:f.s,end:f.e,sp:f.sp})?"Controlla gli orari: la seconda parte comincia dopo la prima.":"";
+    const ore=()=>{const n=Math.round(P.hours(nuovo())*60),v=z?n-Math.round(P.hours(z)*60):0,lu=n>960;return male()?`<span>${male()}</span>`:`<b>${dur(n)}</b><span${lu?' class="no"':""}>${lu?"Sono tante: controlla gli orari":!z?"di lavoro":v?dur(Math.abs(v))+(v>0?" in più del solito":" in meno del solito"):"come al solito"}</span>`};
+    const cam=(n,a)=>`<label><input type="time" step="60" data-o="${a}" value="${a==="s"?f.s:a==="e"?f.e:f.sp[a]}" aria-label="${n}"></label>`,parte=(n,a,b)=>`<div class="fsr"><b>${n}</b>${cam(n+", entrata",a)}<i>–</i>${cam(n+", uscita",b)}</div>`;
+    const sh=P.sheetOpen("n-fo n-gf n-ora",`${titoloG(k)}<section class="n-st"><div class="n-ot">${q(icoT(t),colT(t))}<span><b>${esc(nm)}</b>${z?`<small>Di solito ${orari(z)}</small>`:""}</span></div>
+      ${sp?`<div class="n-os">${parte("Prima parte","s",0)}${parte("Seconda parte",1,"e")}</div>`:`<div class="wtime"><div class="wtc"><small>Entrata</small>${P.wheelHtml("IS",f.s)}</div><div class="wtc"><small>Uscita</small>${P.wheelHtml("IE",f.e)}</div></div>
+      <div class="n-oq" role="group" aria-label="Sposta l’uscita">${[[-30,"− 30 min"],[15,"+ 15 min"],[30,"+ 30 min"],[60,"+ 1 ora"]].map(([n,x])=>`<button type="button" class="n-ch" data-piu="${n}" aria-label="Uscita ${n<0?"mezz’ora prima":n===60?"un’ora dopo":n+" minuti dopo"}">${x}</button>`).join("")}</div>`}
+      <p class="n-oo" aria-live="polite">${ore()}</p></section>
+      <p class="n-on">Cambia solo questo giorno${z?", non i tuoi turni":""}.</p><button type="button" class="n-cta" data-v="ok">Salva</button><div class="n-lks">${P.solito(d)?`<button type="button" data-v="rim">Rimetti ${orari(z)}</button>`:""}<button type="button" data-v="tur">Cambia turno</button></div>`,"Entrata e uscita, il "+P.shortDay(k),e=>{
+        if(giraR(e))return;const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+        if(b.dataset.piu){P.buzz();f.e=P.hhmm((q0(f.e)+ +b.dataset.piu+1440)%1440);gira("IE",f.e);agg();return}
+        if(v==="tur"){P.buzz();P.sheetClose(true);Casa.turnoApri(k);return}
+        if(v==="rim"){f.s=z.start;f.e=z.end;f.sp=z.sp}else if(male()){M.anima($(".n-oo",sh),[0,-7,7,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),"scatto",{duration:320,easing:"ease-out"});return}
+        const n=nuovo();P.buzz();P.sheetClose();if(uguali(n,d))return;
+        fai([["miei",k,n]],"L’orario del "+P.shortDay(k)+" non è stato salvato",v==="rim"?"Rimesso l’orario del turno":"Orario cambiato solo per quel giorno",()=>[["miei",k,d]])});
+    const agg=()=>{const x=$(".n-oo",sh);x.innerHTML=ore();x.classList.toggle("no",!!male())};
+    /* un tasto porta la rotella sull'ora nuova; finche' gira non si legge */
+    let fermo=0;const gira=(w,v)=>{const p=v.split(":");fermo=performance.now()+(M.RED.matches?80:700);["h","m"].forEach((c,i)=>{const L=$(`[data-w="${w}"] [data-c="${c}"]`,sh),n=[...L.children].findIndex(x=>x.dataset.v===p[i]);L.scrollTo({top:n*36,behavior:M.RED.matches?"auto":"smooth"})})};
+    if(!sp)P.fWheels(sh);
+    sh.addEventListener("scroll",e=>{const r=P.wheelRead(e.target);if(!r||performance.now()<fermo)return;f[r.id==="IS"?"s":"e"]=r.v;agg()},true);
+    sh.addEventListener("pointerdown",e=>{if(e.target.closest(".wheel"))fermo=0},true);
+    sh.addEventListener("change",e=>{const a=e.target.dataset.o,v=e.target.value;if(a===undefined||!P.TIME.test(v))return;if(a==="s"||a==="e")f[a]=v;else f.sp=Object.assign(f.sp.slice(),{[a]:v});agg()});
+    M.RED.matches||$$(":scope>*:not(.ugrab)",sh).forEach((e,i)=>M.sale(e,i,14))});
 
   /* ================================ computer: il pannello per aggiungere ================================
      Il mese gli fa posto e il menu si stringe alle sole icone. Un turno si trascina su un giorno, oppure si tocca e poi si toccano i giorni.

@@ -83,7 +83,7 @@ window.Unico=window.UNO&&(function(){
   /* il partner ti mostra anche i suoi: si vedono nella giornata, ma non occupano la tua */
   const suoi=k=>P.impOn(k).filter(o=>!o.mine&&!o.x.coppia),lui=()=>P.fn1(P.hisName());
   const nomeC=o=>{const n=P.catOf(o.x.cat,o.mine).nome;return n.toLowerCase()===o.x.titolo.trim().toLowerCase()?"":n};
-  const sotto=x=>{const o=x.o;return x.tu?[x.pz?["Prima","Seconda"][x.pz-1]+" parte":"Turno",x.lu].filter(Boolean).join(", "):[o.x.coppia&&"Con "+lui(),o.x.nota||!o.x.coppia&&nomeC(o)].filter(Boolean).join(", ")};
+  const sotto=x=>{const o=x.o;const z=x.tu&&P.solito(turno(x.tu).x);return x.tu?[x.pz?["Prima","Seconda"][x.pz-1]+" parte":z?"Di solito "+corta(min(z.start))+" – "+corta(min(z.end)):"Turno",x.lu].filter(Boolean).join(", "):[o.x.coppia&&"Con "+lui(),o.x.nota||!o.x.coppia&&nomeC(o)].filter(Boolean).join(", ")};
   const apre=x=>x.tu?`data-nt="${x.tu}"`:apreI(x.o),OFF={fer:"Ferie",mal:"Malattia",lib:"Libero"};
 
   /* ---------- gli orari liberi ---------- */
@@ -129,7 +129,7 @@ window.Unico=window.UNO&&(function(){
   /* la giornata in fila */
   function riga(x,k){const g=dist(k),n=adesso(),in1=x.s<0,pa=g===0&&!in1&&x.e<=n,or=g===0&&!in1&&x.s<=n&&x.e>n,o=x.o,f=o&&fatto(o),mio=o&&o.mine;
     const so=!in1&&!x.pr&&!x.tu&&tutto(k).find(w=>w.pr&&w.s<x.e&&w.e>x.s);
-    return `<li class="u-r ${tipo(x)}${pa?" pa":""}${or?" ora":""}${f?" ok":""}${mio?" mio":""}" style="--c:${tinta(x)}"><button type="button" class="u-ap" ${apre(x)}><time>${in1?"<small>tutto il<br>giorno</small>":x.v<0?`<small>finisce</small><b>${ora(x.w)}</b>`:`<b>${ora(x.s)}</b><small>${oraV(x.w)}</small>`}</time><span class="bl">${tile(x,!x.lv)}<span>${or?'<small class="ad">Adesso</small>':""}<b>${esc(x.cl)}</b><small>${esc(sotto(x))}</small>${so?'<small class="att">${haPrec(so.o)}</small>':""}</span></span></button>${mio?`<button type="button" class="n-ck" role="checkbox" aria-checked="${!!f}" aria-label="Fatto: ${esc(x.cl)}" data-nf="${esc(o.id)}"${o.od?` data-od="${o.od}"`:""} data-k="${o.x.data}">${ic("ok")}</button>`:""}</li>`}
+    return `<li class="u-r ${tipo(x)}${pa?" pa":""}${or?" ora":""}${f?" ok":""}${mio?" mio":""}" style="--c:${tinta(x)}"><button type="button" class="u-ap" ${apre(x)}><time>${in1?"<small>tutto il<br>giorno</small>":x.v<0?`<small>finisce</small><b>${ora(x.w)}</b>`:`<b>${ora(x.s)}</b><small>${oraV(x.w)}</small>`}</time><span class="bl">${tile(x,!x.lv)}<span>${or?'<small class="ad">Adesso</small>':""}<b>${esc(x.cl)}</b><small>${esc(sotto(x))}</small>${so?`<small class="att">${haPrec(so.o)}</small>`:""}</span></span></button>${mio?`<button type="button" class="n-ck" role="checkbox" aria-checked="${!!f}" aria-label="Fatto: ${esc(x.cl)}" data-nf="${esc(o.id)}"${o.od?` data-od="${o.od}"`:""} data-k="${o.x.data}">${ic("ok")}</button>`:x.tu?`<button type="button" class="u-mat" data-no="${x.tu}" aria-label="Cambia entrata e uscita: ${esc(x.cl)}" title="Cambia entrata e uscita">${ic("nota")}</button>`:""}</li>`}
   const fissa=(k,c,i,t,n,s,a)=>`<li class="u-r ${a||"tu"}" style="--c:${c}"><button type="button" class="u-ap" ${k}><time>${t}</time><span class="bl">${q(i,c,1)}<span><b>${n}</b>${s?`<small>${s}</small>`:""}</span></span></button></li>`,GG="<small>tutto il<br>giorno</small>";
   function giornataC(k){const g=dist(k),n=adesso(),t=turno(k),R=[],nota=K.notaDi(k);
     if(assente(k))R.push(fissa(`data-nt="${k}"`,K.colT(t),K.icoT(t),GG,assente(k),P.HOL[k]?esc(P.HOL[k]):""));

@@ -57,6 +57,8 @@ html.uno .s-du button{position:relative;height:32px;margin:0;border:0;padding:0;
 .s-pag .u-r .bl .ad{font-weight:600;color:var(--n-ort)}.u-r.ora time b{color:var(--n-ort)}
 .u-r.pa .bl{opacity:.6}.u-r.pa time b{color:var(--n-mut);font-weight:500}.u-r.ok .bl b{text-decoration:line-through;text-decoration-thickness:1.5px}.u-r.su .n-q{opacity:.9}
 .s-pag .u-r .n-ck{position:absolute;right:1px;top:50%;margin:-22px 0 0;--c:var(--mint)}.s-pag .u-r .n-ck::before,.s-pag .u-r .n-ck::after{inset:9px}.s-pag .u-r .n-ck svg{inset:9px;width:26px!important;height:26px!important;padding:3px;box-sizing:border-box}
+/* la matita sul turno: entrata e uscita di quel giorno */
+.s-pag .u-r .u-mat{position:absolute;right:1px;top:50%;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0;border-radius:50%;color:var(--n-mut)}.u-mat svg{width:20px;height:20px}.u-r.tu:has(.u-mat) .bl{padding-right:46px}
 .s-now{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:center;padding:3px 0}.s-now time{font-weight:600;color:var(--n-ort)}.s-now i{height:2px;border-radius:1px;background:var(--red)}
 .s-pag .s-pi{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;font-weight:500;font-size:17px;letter-spacing:-.018em;color:var(--n-ort)}.s-pi i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--red) 16%,transparent)}.s-pag .s-pi svg{width:15px;height:15px;stroke-width:2.8}
 .s-pag .s-nota{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:44px;padding:10px 0;color:var(--n-mut)}.s-nota span{white-space:pre-line;overflow-wrap:anywhere}

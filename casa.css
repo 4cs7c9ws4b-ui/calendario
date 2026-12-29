@@ -766,6 +766,17 @@ body.n-mod .n-sta{bottom:176px}
 .n-gf .n-cta{position:sticky;bottom:max(6px,env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 0 0 7px var(--surf2)}
 .n-cta{flex:none;width:100%;height:54px;border-radius:99px;background:var(--n-or);color:#fff;font:700 17px/1 var(--font);text-align:center;transition:transform var(--t-scatto) var(--scatto),background-color .25s,color .25s}
 .n-cta.no{background:var(--n-ors);color:var(--n-ort)}
+/* l'orario di un giorno solo */
+.n-oe{padding:0}.n-oe[hidden]{display:none}.n-oe button,.n-ot{display:flex;align-items:center;gap:12px;width:100%;margin:0;border:0;background:none;color:inherit;text-align:left}.n-oe button{min-height:64px;padding:10px 16px 10px 12px;border-radius:24px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:is(.n-oe,.n-ot) span{flex:1;min-width:0}:is(.n-oe,.n-ot) b{display:block;font:600 17px/22px var(--font);letter-spacing:-.018em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}:is(.n-oe,.n-ot) small{display:block;font:400 14px/18px var(--font);color:var(--n-mut);font-variant-numeric:tabular-nums}
+.n-oe button>svg{flex:none;width:21px;height:21px;color:var(--n-ort)}.n-ot{margin:2px 2px 12px;width:auto}
+.n-ora .wtime{gap:10px;margin:0}.n-ora .wtc small{display:block;margin:0 0 6px;font:600 15px/20px var(--font);letter-spacing:-.015em;text-transform:none;text-align:center;color:var(--n-mut)}.n-ora .wheel{background:var(--tile)!important;border-radius:22px}
+.n-oq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.n-oq .n-ch{justify-content:center;height:44px;padding:0;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+@media(max-width:370px){.n-oq{gap:5px}.n-oq .n-ch{font-size:12.5px;letter-spacing:-.035em}}
+.n-oo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 7px;min-height:24px;margin:12px 4px 2px;text-align:center;font:400 15px/22px var(--font);color:var(--n-mut)}.n-oo b{font:600 20px/24px var(--tondo,var(--font));letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}.n-oo.no,.n-oo .no{color:var(--mal)}
+.n-on{margin:-2px 12px;text-align:center;font:400 14px/19px var(--font);color:var(--n-mut)}
+.n-os{border-radius:18px;background:var(--tile);padding:0 12px}.n-os .fsr{display:flex;align-items:center;gap:8px;min-height:56px}.n-os .fsr+.fsr{border-top:.5px solid var(--filo,rgba(120,120,128,.25))}.n-os .fsr>b{flex:1;font:400 16px/21px var(--font);letter-spacing:-.018em}.n-os .fsr>i{font-style:normal;color:var(--n-mut)}
+.n-os input{box-sizing:border-box;width:82px;height:44px;min-height:0;margin:0;padding:0 6px;border:0;border-radius:99px;background:var(--card);box-shadow:none;color:var(--fg);font:500 17px/44px var(--font);font-variant-numeric:tabular-nums;text-align:center;-webkit-appearance:none;appearance:none}.n-os input::-webkit-calendar-picker-indicator{display:none}.n-os input::-webkit-datetime-edit{padding:0}
 .n-lks{display:flex;justify-content:center;gap:4px 22px;margin:-4px 0 -10px}
 .n-lks button,.n-lk{height:44px;margin:0;padding:0 8px;border:0;background:none;color:var(--n-ort);font:600 15px/1 var(--font);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .n-lks .via{color:var(--mal)}
