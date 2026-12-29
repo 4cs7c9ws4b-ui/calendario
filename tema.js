@@ -28,17 +28,18 @@ window.Tema=(function(){
   function su(r,g,b,a){if(a<=.002)return;var k=1-a;cr=r*a+cr*k;cg=g*a+cg*k;cb=b*a+cb*k;ca=a+ca*k}
   /* il vetro della pillola in un punto: la tinta, le due punte un filo piu' scure, il bordo chiaro piu' forte sopra e sotto,
      e la luce del sole, dell'eclissi o della luna che ci passa dentro */
-  function vetro(x,y,q){
+  function vetro(x,y,q,bo){
     var R=F.R,b=y-R,px=x<R?x-R:x>F.W-R?x-F.W+R:0,l=Math.sqrt(px*px+b*b)||1e-6,d=l-R,c=.5-d*q;if(c<=0)return false;if(c>1)c=1;
     su(F.fr,F.fg,F.fb,F.fa*c);
-    if(d>-7){var nx=px/l,ny=b/l,v=1+d/7,e=1-abs(d+.45)/.6,f=1-abs(d+.7)/.9;if(v>1)v=1;
-      su(F.n,F.n,F.n,F.pa*nx*nx*v*v*c);su(F.br,F.bg,F.bb,((e>0?F.b1*e:0)+(f>0?F.b2*ny*ny*f:0))*c)}
+    if(d>-7){var nx=px/l,v=1+d/7;if(v>1)v=1;su(F.n,F.n,F.n,F.pa*nx*nx*v*v*c);orlo(d,b/l,c*bo)}
     return true}
+  /* il bordo chiaro della pillola, a d dal contorno: k e' quanto se ne mette */
+  function orlo(d,ny,k){var e=1-abs(d+.45)/.6,f=1-abs(d+.7)/.9;su(F.br,F.bg,F.bb,((e>0?F.b1*e:0)+(f>0?F.b2*ny*ny*f:0))*k)}
   function alone(x,y){var a=x-F.cx,b=y-F.R,v=(a*a+b*b)*F.ls;if(v<1000)su(F.lr,F.lg,F.lb,F.la*EXP[v|0])}
 
   function pixel(D,w,h,q){
     var a=F.a,b=F.b,rr=F.rr,L=F.L,T=F.T,cx=F.cx,R=F.R,W=F.W,i=0,fine=2*R+PAD,fascia=10,forza=15*L,
-      omb=L*mix(.16,.5,T),filo=L*mix(.1,.3,T),fa=F.sa*(1-L),ch=L*mix(.2,.045,T),sp=L*mix(.07,.08,T),ri=L*mix(.75,.16,T),
+      omb=L*mix(.16,.5,T),filo=L*mix(.1,.3,T),fa=F.sa*(1-L),giu=max(0,1-L*6),ch=L*mix(.2,.045,T),sp=L*mix(.07,.08,T),ri=L*mix(.75,.16,T),
       /* il bordo della lente: da ferma appena accennato, sollevata prende luce di sbieco */
       b1=mix(mix(.28,.45,L),mix(.05,.2,L),T),b2=mix(mix(.3,.55,L),mix(.2,.5,L),T);
     for(var j=0;j<h;j++){var y=(j+.5)/q-PAD,dy=y-R,sy=dy<0?-1:1,ay=dy*sy,qy=ay-b+rr,ey=abs(dy-3)-b+rr,sf=lim((fine-y)/6,0,1);
@@ -49,7 +50,7 @@ window.Tema=(function(){
         if(d>14&&(x<-1||y<-1||x>W+1||y>2*R+1))continue;
         var c=lim(.5-d*q,0,1);cr=cg=cb=ca=0;
         if(c<1){
-          if(vetro(x,y,q))alone(x,y);
+          if(vetro(x,y,q,1))alone(x,y);
           if(L>.01&&d<14){/* l'ombra della lente, e un filo scuro che la stacca dal fondo chiaro */
             e=((qx>0&&ey>0?Math.sqrt(qx*qx+ey*ey):max(qx,ey))-rr+3)/7;e=e<0?0:e>2.5?2.5:e;
             su(0,0,0,omb*EXP[e*e*200|0]*sf);if(d<1.2)su(0,0,0,filo*(1-abs(d-.4)/.8))}
@@ -57,12 +58,15 @@ window.Tema=(function(){
         if(c>0){
           /* al centro si vede dritto; verso il bordo l'immagine torna indietro, come in una goccia */
           var t=d>-fascia?min(1,1+d/fascia):0,s=t?forza*(1-Math.sqrt(1-t*t*.985)):0,ux=x-nx*s,uy=y-ny*s;
-          vetro(ux,uy,q*(1-.55*t*L));
+          vetro(ux,uy,q*(1-.55*t*L),1-giu);
           su(F.sr,F.sg,F.sb,fa);su(255,255,255,ch*(1-.55*(dy+b)/(2*b)));alone(ux,uy);
           if(t)su(F.n,F.n,F.n,sp*t*t*t*t);
           /* il riflesso in cima, e il bordo */
           if(ri&&dy<0){var gx=dx/(a*.42),gy=(dy+b*.8)/(b*.13),gg=gx*gx+gy*gy;if(gg<5)su(255,255,255,ri*EXP[gg*200|0])}
-          if(d>-1.4)su(F.br,F.bg,F.bb,(b1+b2*abs(nx*.5+ny*.86))*max(0,1-abs(d+.55)/.75));
+          /* da ferma e' alta quanto la pillola: li' il bordo e' uno solo, quello della pillola, e ci passa sopra intero. Se no la tinta della scelta lo spezza */
+          var px=x<R?x-R:x>W-R?x-W+R:0,l=Math.sqrt(px*px+dy*dy)||1e-6,o=l-R,uno=giu*lim((o+3)/2,0,1);
+          if(uno)orlo(o,dy/l,giu*lim(.5-o*q,0,1));
+          if(d>-1.4)su(F.br,F.bg,F.bb,(1-uno)*(b1+b2*abs(nx*.5+ny*.86))*max(0,1-abs(d+.55)/.75));
           if(c<1){cr=mix(or,cr,c);cg=mix(og,cg,c);cb=mix(ob,cb,c);ca=mix(oa,ca,c)}
         }else{cr=or;cg=og;cb=ob;ca=oa}
         if(ca>0){D[i]=cr/ca;D[i+1]=cg/ca;D[i+2]=cb/ca;D[i+3]=ca*255}
@@ -111,12 +115,14 @@ window.Tema=(function(){
     /* il nome sta nella parte libera, e la lente ci passa sopra; in mezzo, ai lati restano un sole e una luna piccoli */
     var col=T>.5?"255,255,255":"0,0,0",f=o.f||"system-ui,sans-serif",px=min(14,13*u),lib=W-K,ci=false;g.textAlign="center";g.textBaseline="alphabetic";
     if(g.letterSpacing!==undefined)g.letterSpacing="-0.2px";
-    for(var n=0;n<2&&!ci;n++){if(n)px*=.92;g.font="600 "+px+"px "+f;ci=g.measureText(NM[0]).width+11<=lib}
+    for(var n=0;n<2&&!ci;n++){if(n)px*=.92;g.font="600 "+px+"px "+f;ci=A>=36&&g.measureText(NM[0]).width+11<=lib}
     g.save();g.beginPath();g.rect(-PAD,-PAD,W+2*PAD,A+2*PAD);tondo(g,F.cx-F.a,F.R-F.b,2*F.a,2*F.b,F.rr);g.clip("evenodd");
     var n0=1-sale(s,.08,.5),n2=sale(s,1.5,1.92),m=1-sale(abs(s-1),.18,.62);
     if(ci){g.fillStyle="rgba("+col+","+.8*n0+")";if(n0>0)g.fillText(NM[0],K+lib/2-2*u,F.R+px*.35);g.fillStyle="rgba("+col+","+.86*n2+")";if(n2>0)g.fillText(NM[2],lib/2+2*u,F.R+px*.35);
       piccoli(g,[[0,lib/4+1.5*u,m],[2,W-lib/4-1.5*u,m]],F.R,u,col)}
-    else{var p=min(9*u,lib/4.6);/* poco spazio: niente nome, le altre due scelte restano in piccolo */
+    else if(lib>=34)/* pillola piccola: solo i segni. Il sole e la luna non cambiano mai posto, la lente ci passa sopra */
+      piccoli(g,[[0,lib/4+u,sale(s,.25,.75)],[1,K+lib/4,n0],[1,lib*.75,n2],[2,W-lib/4-u,1-sale(s,1.25,1.75)]],F.R,u*1.12,col);
+    else{var p=min(9*u,lib/4.6);/* poco spazio: le altre due scelte restano in un angolo */
       piccoli(g,[[1,K+lib/2-p-u,n0],[2,K+lib/2+p-u,n0],[0,lib/2-p+u,n2],[1,lib/2+p+u,n2],[0,lib/4+u,m],[2,W-lib/4-u,m]],F.R,min(u,lib/42),col)}
     g.restore();
     astro(g,F.cx,F.R,u*(1+.16*L),s,T);
@@ -202,11 +208,12 @@ window.Tema=(function(){
     giu={id:e.pointerId,x:e.clientX,da:X.x,i:quale(),mosso:false,cx:e.clientX,tm:e.timeStamp,v:0};try{btn.setPointerCapture(e.pointerId)}catch(_){}if(!RED())M.vivo(moto)});
   btn.addEventListener("pointermove",function(e){if(!giu||e.pointerId!==giu.id)return;var d=e.clientX-giu.x,dt=max(1,e.timeStamp-giu.tm)/1000;
     giu.v+=((e.clientX-giu.cx)/dt-giu.v)*min(1,dt*22);giu.cx=e.clientX;giu.tm=e.timeStamp;if(!giu.mosso&&abs(d)<4)return;giu.mosso=true;
-    var v=giu.da+d/passo();v=v<0?v*.16:v>2?2+(v-2)*.16:v;X.tipo("dito").to(v);
+    /* oltre le due punte la lente fa resistenza: cede al massimo 5px, cosi' non arriva mai sulla foto */
+    var p=passo(),v=giu.da+d/p,o=function(e){return 5*(1-Math.exp(-e*p/40))/p};v=v<0?-o(-v):v>2?2+o(v-2):v;X.tipo("dito").to(v);
     /* il vetro anticipa i colori di dove sei: la luna si vede solo su un vetro scuro */
     var i=lim(Math.round(v),0,2);if(i!==giu.i){giu.i=i;M.vibra(5);S.to(vero(VOCI[i])==="dark"?1:0)}if(RED())mostra()});
   function lascia(e,annulla){if(!giu||e.pointerId!==giu.id)return;var g=giu,ora=quale(),i=ora;giu=null;toccato=Date.now();
-    if(!annulla)if(g.mosso)i=lim(Math.round(X.t+(e.timeStamp-g.tm>90?0:g.v)/passo()*.11),0,2);
+    if(!annulla)if(g.mosso)i=lim(Math.round(X.t+(e.timeStamp-g.tm>90?0:g.v)/passo()*.08),0,2);
       else{i=vicino(e.clientX);if(i===ora)i=ora!==1?1:vero("auto")==="dark"?0:2}
     if(i===ora)sync();else scegli(i)}
   btn.addEventListener("pointerup",function(e){lascia(e)});btn.addEventListener("pointercancel",function(e){lascia(e,true)});

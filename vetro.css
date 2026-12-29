@@ -1,33 +1,33 @@
 /* il vetro della pillola in basso: vedi vetro.js */
 @media(max-width:999px){
-:is(.dlens,#suv).vetro{overflow:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
-:is(.dlens,#suv).vetro .vt{position:absolute;inset:0;overflow:hidden;border-radius:0;contain:strict;transition:opacity .16s}
-:is(.dlens,#suv).vetro.stale .vt{opacity:0}:is(.dlens,#suv).vetro.stale{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
-:is(.dlens,#suv).vetro .vt-d{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
-:is(.dlens,#suv).vetro #oggi::before{display:none!important}
-:is(.dlens,#suv).vetro .n-nas{scroll-snap-type:none}
-/* al centro il vetro e' satinato: dietro si vedono i colori, non le parole, e le voci si leggono sempre. Sul bordo resta nitido, e li' la pagina si piega */
-:is(.dlens.glass,#suv).vetro::before{z-index:2;background:rgba(252,252,254,.62)!important}
-:root[data-theme="dark"] :is(.dlens.glass,#suv).vetro::before{background:rgba(38,38,42,.58)!important}
-/* il bordo: un filo chiaro, piu' forte alle due punte, e un'ombra sottile appena dentro */
-:is(.dlens.glass,#suv).vetro::after{content:""!important;position:absolute;inset:0;z-index:3;border-radius:inherit;background:none!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.75),inset 0 1.5px 1.5px -.5px #fff,inset 0 -1.5px 1.5px -.5px rgba(255,255,255,.9),inset 6px 0 8px -7px rgba(0,0,0,.14),inset -6px 0 8px -7px rgba(0,0,0,.14)!important}
-:root[data-theme="dark"] :is(.dlens.glass,#suv).vetro::after{box-shadow:inset 0 0 0 .75px rgba(255,255,255,.22),inset 0 1.25px 1px -.5px rgba(255,255,255,.42),inset 0 -1.25px 1px -.5px rgba(255,255,255,.3),inset 6px 0 8px -7px rgba(255,255,255,.24),inset -6px 0 8px -7px rgba(255,255,255,.24)!important}
+/* sotto a tutto la sfocatura vera: si vede solo mentre la copia si rifa', o se il filtro non parte (vetro.js dice perche') */
+:is(.dlens,#suv,#mini).vetro{overflow:hidden;background:none!important;-webkit-backdrop-filter:blur(8px) saturate(1.6)!important;backdrop-filter:blur(8px) saturate(1.6)!important;-webkit-clip-path:none!important;clip-path:none!important;isolation:isolate}
+/* la copia sta una pillola piu' in basso, fuori dal vetro: la porta su il filtro. Ha un livello tutto suo (will-change), se no WebKit non la ridisegna mentre scorri */
+.vetro .vt{position:absolute;inset:0 0 auto;height:200%;overflow:hidden;border-radius:0;contain:strict;will-change:transform;transition:opacity .16s}.vetro.stale .vt{opacity:0}
+.vetro .vt-d{position:absolute;inset:50% 0 0;overflow:hidden;background:var(--bg)}
+/* la luce calda in cima alla pagina: sta ferma sullo schermo, e quindi anche dentro al vetro */
+.vt-d.alba::before{content:"";position:absolute;inset:0 0 auto;top:var(--giu);height:min(560px,70vh);background:var(--red);opacity:.15;-webkit-mask:var(--alba);mask:var(--alba)}:root[data-theme="dark"] .vt-d.alba::before{opacity:.17}
+.vt-d *::before,.vt-d *::after{animation:none!important;transition:none!important;will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}/* il resto lo fa «.gl *» in v20.css */
+:is(.dlens,#suv,#mini).vetro #oggi::before{display:none!important}
+:is(.dlens,#suv,#mini).vetro .n-nas{scroll-snap-type:none}
+/* trasparente come la pillola del tema: la tinta c'e' appena, quel tanto che fa leggere le voci. Vicino al bordo la pagina si piega */
+:is(.dlens.glass,#suv,#mini).vetro.vetro::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:rgba(255,255,255,.26)!important}
+:root[data-theme="dark"] :is(.dlens.glass,#suv,#mini).vetro.vetro::before{background:rgba(20,20,24,.28)!important}
+/* il bordo: un filo di luce, piu' forte in alto a sinistra e in basso a destra */
+:is(.dlens.glass,#suv,#mini).vetro.vetro::after{content:""!important;position:absolute;inset:0;z-index:3;border-radius:inherit;background:none!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.62),inset 1px 1.6px 1.2px -.6px #fff,inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.95),inset 0 0 9px rgba(255,255,255,.35),inset 0 0 0 1.5px rgba(0,0,0,.035)!important}
+:root[data-theme="dark"] :is(.dlens.glass,#suv,#mini).vetro.vetro::after{box-shadow:inset 0 0 0 .75px rgba(255,255,255,.2),inset 1px 1.6px 1.2px -.6px rgba(255,255,255,.62),inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.44),inset 0 0 9px rgba(255,255,255,.08)!important}
 html.ios #dock.tbar,html.ios body.onimp #idock.tbar{box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 10px 28px -10px rgba(0,0,0,.28)!important}
-#mini.vetro{overflow:hidden;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#mini.vetro::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(252,252,254,.62)}:root[data-theme="dark"] #mini.vetro::before{background:rgba(38,38,42,.58)}
-#mini .vt{position:absolute;inset:0;z-index:-2;overflow:hidden;contain:strict}#mini .vt-d{position:absolute;inset:0;overflow:hidden;background:var(--bg)}#mini #oggi::before{display:none!important}
-/* la voce scelta: capsula piena, come nel video */
-.tbar>.tcap{background:rgba(60,60,67,.12)}:root[data-theme="dark"] .tbar>.tcap{background:rgba(0,0,0,.42)}
+#mini>svg{position:relative;z-index:4}
+/* la voce scelta: capsula piena, come nel video. Di giorno e' chiara e copre di piu': la voce e' colorata, e si deve leggere anche sopra ai colori */
+.tbar>.tcap{background:rgba(226,226,232,.64)}:root[data-theme="dark"] .tbar>.tcap{background:rgba(0,0,0,.42)}
 /* la voce scelta si legge anche al sole: il colore dell'app, un tono piu' scuro */
 html.ios:not([data-theme="dark"]) .tbar{--tbs:var(--n-ort)}html.ios:not([data-theme="dark"]) .tbar button[aria-current="true"],html.ios:not([data-theme="dark"]) .tbar button[aria-current="true"] .dl{color:var(--tbs)!important}
 /* in alto: scorrendo, le tre voci si raccolgono in una pillola di vetro. Niente fascia dietro: la pagina ci passa sotto e si piega */
 #suv{position:fixed;z-index:19;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12.5px);height:47px;border-radius:24px;pointer-events:none;opacity:0;transform:scale(1.12,1.1);transform-origin:0 50%;box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 10px 28px -10px rgba(0,0,0,.28);transition:opacity .22s,transform var(--t-morbida) var(--morbida)}
 :root[data-theme="dark"] #suv{box-shadow:0 0 0 .5px rgba(255,255,255,.06),0 10px 28px -10px rgba(0,0,0,.7)}
 body.n-su:not(.n-mod):not(:has(#addpage:not([hidden]))) #suv{opacity:1;transform:none}
-#suv::before{content:"";position:absolute;inset:0;border-radius:inherit}
-/* qui sopra ci sono parole da leggere: la tinta e' un filo piu' piena che in basso */
-#suv.vetro.vetro::before{background:rgba(252,252,254,.66)!important}:root[data-theme="dark"] #suv.vetro.vetro::before{background:rgba(38,38,42,.62)!important}
-/* sotto all'ora la pagina sfuma: niente bordo netto, e l'ora si legge */
-#suf{position:fixed;z-index:18;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 12px);pointer-events:none;opacity:0;transition:opacity .22s;background:linear-gradient(var(--bg) 20%,color-mix(in srgb,var(--bg) 82%,transparent) 52%,color-mix(in srgb,var(--bg) 34%,transparent) 80%,transparent)}
+/* sotto all'ora la pagina sfuma come fa l'iPhone: si vela e si appanna, senza una fascia di colore. Se ci pensa gia' il telefono (li' l'inset e' 0) non c'e' proprio */
+#suf{position:fixed;z-index:18;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);pointer-events:none;opacity:0;transition:opacity .22s;--v:linear-gradient(#000 34%,rgba(0,0,0,.46) 64%,rgba(0,0,0,.18) 80%,transparent);background:color-mix(in srgb,var(--bg) 52%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask:var(--v);mask:var(--v)}
 body.n-su:not(.n-mod):not(:has(#addpage:not([hidden]))) #suf{opacity:1}
 html.ios.ios .page>.iswrow::before{content:none}
 html.ios.ios .page>.iswrow .isw{margin-left:-6px;transform-origin:0 50%;transition:transform var(--t-morbida) var(--morbida)}
@@ -36,7 +36,10 @@ html.ios.ios .page>.iswrow .isw>button{padding:0 10px!important}
 html.ios.ios .page>.iswrow .iswp{display:block;top:0;bottom:0;height:auto;background:none!important;box-shadow:none!important}
 html.ios.ios .page>.iswrow .iswp::before{content:"";position:absolute;inset:0 -6px;border-radius:24px;background:rgba(60,60,67,.12);opacity:0;transition:opacity .22s}:root[data-theme="dark"].ios.ios .page>.iswrow .iswp::before{background:rgba(0,0,0,.5)}
 body.n-su .page>.iswrow .iswp::before{opacity:1!important}
-html.ios.ios body.n-su .page>.iswrow .isw>button:not([aria-selected="true"]){color:color-mix(in srgb,var(--fg) 82%,var(--bg))!important}
+/* dietro alle voci, un alone del colore dello sfondo: si leggono sopra a tutto */
+html.ios.ios body.n-su .page>.iswrow .isw>button,html.ios .tbar button{text-shadow:0 0 7px color-mix(in srgb,var(--bg) 70%,transparent),0 0 2px color-mix(in srgb,var(--bg) 45%,transparent)}
+html.ios .tbar button svg,#mini>svg{filter:drop-shadow(0 0 2.5px color-mix(in srgb,var(--bg) 60%,transparent))}
+html.ios.ios body.n-su .page>.iswrow .isw>button:not([aria-selected="true"]){color:color-mix(in srgb,var(--fg) 90%,var(--bg))!important}
 }
 @media(min-width:351px) and (max-width:379px){html.ios.ios .page>.iswrow .isw>button{font-size:22px!important;padding:0 8.5px!important}}
 @media(min-width:1000px){#suv,#suf{display:none}}

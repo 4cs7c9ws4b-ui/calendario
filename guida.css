@@ -129,7 +129,7 @@
 
 /* ---------- chiaro, automatico o scuro ---------- */
 .tpl{position:relative;display:block;flex:none;width:84px;height:32px}.tpl canvas{position:absolute;left:-20px;top:-20px;width:calc(100% + 40px);height:calc(100% + 40px)}
-#sto .hd .tpl{align-self:center;margin:-3px 0 -3px auto}/* la lente sollevata passa sopra ai riquadri */#sto .q.asp :is(.hd,.sd){position:relative;z-index:2}
+#sto .hd .tpl{align-self:center;width:76px;height:30px;margin:-2px 0 -2px auto}#sto .hd .tpf{flex:none;width:27px;height:27px;margin:-1px 1px -1px -2px;border-radius:50%;outline:1.25px solid color-mix(in srgb,var(--fg) 28%,transparent);outline-offset:1.5px}/* la lente sollevata passa sopra ai riquadri */#sto .q.asp :is(.hd,.sd){position:relative;z-index:2}
 /* la scena ha i suoi colori, qualunque sia il tema dell'app */
 #sto .q.asp.asp.asp{--fg:#000;--n-mut:#6C6C72;--fila:rgba(120,120,128,.14);background-color:#F2F2F7;color:var(--fg)}#sto .q.asp.asp.asp :is(.bx,.sd){background-color:#fff}
 #sto .q.asp.asp.asp.buio{--fg:#fff;--n-mut:#A1A1A9;--fila:rgba(120,120,128,.28);background-color:#101012}#sto .q.asp.asp.asp.buio :is(.bx,.sd){background-color:#1C1C1E}
