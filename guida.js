@@ -27,9 +27,9 @@ window.Guida=(function(){
 
   /* ================================ chiaro, automatico o scuro ================================ */
   /* la pillola e' quella vera, disegnata da tema.js; la schermata della scena cambia colore insieme a lei (.asp, in guida.css) */
-  const PIL='<span class="tpl"><canvas></canvas></span>',LUCE='<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/>';
+  const PIL='<span class="tpl"><canvas></canvas></span>',FOTO='<svg class="tpf" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#6F9BBB"/><path d="M4.800 24.500a9.300 7.600 0 0 1 18.400 0A14 14 0 0 1 4.800 24.500z" fill="#F4EDE3"/><circle cx="14" cy="11.600" r="4.900" fill="#E9B995"/><path d="M8.900 11.400a5.100 5.100 0 0 1 10.200 0z" fill="#2E2622"/></svg>',LUCE='<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/>';
   const asp=()=>{const h=app(`<div class="bx gio3"><small>Oggi</small>${riga("rt","Turno di mattina","Fino alle 15:00","7:00",SOLE,ARA)}${riga("ri","Palestra","Schiena e bicipiti","18:00",PESO,VER)}${riga("ri","Cena con Sara","In centro","20:30",CUORE,"#FF375F")}</div><div class="rq du3"><div class="bx"><i style="background:${ARA}"></i><small>Turno</small><b>8 h</b></div><div class="bx"><i style="background:${BLU}"></i><small>Impegni</small><b>2</b></div></div>`);
-    return pc()?h.replace("<u>Aggiungi</u>",`<span class="tpr"><u>Aggiungi</u>${PIL}</span>`):h.replace('</div><div class="mn">',PIL+'</div><div class="mn">')};
+    return pc()?h.replace("<u>Aggiungi</u>",`<span class="tpr"><u>Aggiungi</u>${PIL}</span>`):h.replace('</div><div class="mn">',PIL+FOTO+'</div><div class="mn">')};
   /* K e buio come in Tema.film; torna i tre posti della pillola, per il dito */
   const aspVa=(x,ms,K,buio,ogni)=>{const c=x.$(".tpl"),p=x.pos(c),l=c.offsetWidth*.3;x.b.classList.add("asp");window.Tema.film(c.firstChild,{ms,K,buio,ogni:b=>{x.b.classList.toggle("buio",!!b);if(ogni)ogni(b)}});
     x.sale(x.$(".gio3"),120);x.$$(".gio3 .rg").forEach((r,i)=>x.sale(r,300+i*90));x.$$(".rq>div").forEach((e,i)=>x.sale(e,560+i*90));return [[p[0]-l,p[1]],p,[p[0]+l,p[1]]]};
@@ -169,8 +169,8 @@ window.Guida=(function(){
   /* l'ultimo giorno in cui hai lavorato, oppure il prossimo */
   const conTurno=()=>{const K=window.Casa.k;for(const n of [0,-1,-2,-3,-4,-5,-6,-7,...Array.from({length:30},(_,i)=>i+1)]){const k=K.piu(K.oggiK(),n),t=K.turno(k);if(K.lav(t)&&t.s&&t.e)return k}return ""};
   function temi(){const D=pc(),k=D?"Clicca":"Tocca",piu=D?"Aggiungi":"+",foto="La tua foto",p=S.pt(),in2=!!p&&!document.documentElement.classList.contains("solo"),pro=S.conC();return [
-    {id:"aspetto",v:105,ic:LUCE,c:"#FF9500",t:"Chiaro o scuro",s:"Con la pillola, o in automatico",m:PIL,via(){P().showTab("arrivo");dopo(()=>{scrollTo({top:0,behavior:RED.matches?"auto":"smooth"});dopo(()=>window.Tema.saluta(),480)},300)},passi:[
-      {s:"as1",t:"Il sole o la luna",p:`${D?"In fondo al menu":"In alto"} c’è la pillola dell’aspetto: a sinistra l’app è chiara, a destra è scura. ${k} il lato che vuoi, oppure trascina la lente.`},
+    {id:"aspetto",v:106,ic:LUCE,c:"#FF9500",t:"Chiaro o scuro",s:D?"Con la pillola, o in automatico":"Con la pillola, accanto alla foto",m:PIL,via(){P().showTab("arrivo");dopo(()=>{scrollTo({top:0,behavior:RED.matches?"auto":"smooth"});dopo(()=>window.Tema.saluta(),480)},300)},passi:[
+      {s:"as1",t:"Il sole o la luna",p:`${D?"In fondo al menu":"In alto, accanto alla tua foto,"} c’è la pillola dell’aspetto: a sinistra l’app è chiara, a destra è scura. ${k} il lato che vuoi, oppure trascina la lente.`},
       {s:"as2",t:"In mezzo fa da sola",p:`Al centro c’è l’eclissi, che vuol dire automatico: quando il ${D?"computer":"telefono"} diventa scuro, diventa scura anche l’app.`,c:/iPhone/.test(navigator.userAgent)?"L’iPhone può cambiare da solo la sera: accendi «Automatico» nelle Impostazioni, dove scegli chiaro o scuro.":""}]},
     {id:"orario",v:104,ic:MAT,c:"#5E5CE6",t:"L’orario di un giorno",s:"Se entri o esci a un’altra ora",m:"<u></u><i></i><b></b>",via(){const k=conTurno();if(k)window.Casa.oraApri(k);else colorare()},passi:[
       {s:"or1",t:"Correggi un giorno solo",p:`Hai finito più tardi, o hai iniziato prima? Apri quel giorno e ${k.toLowerCase()} la matita sul turno.`,d:["Oggi","Il giorno","La matita"]},
@@ -212,7 +212,7 @@ window.Guida=(function(){
   const NUM=["","Una cosa nuova, spiegata","Due cose nuove, spiegate","Tre cose nuove, spiegate","Quattro cose nuove, spiegate","Cinque cose nuove, spiegate","Sei cose nuove, spiegate"];
   let G=null;
   /* o.da: l'ultima versione vista, e si vedono solo le novita'; senza, tutti gli argomenti. o.via quando si chiude */
-  function apri(o){o=o||{};if(G)return;const VERS=o.ver||105,L=temi(),nov=o.da!=null,N=nov?L.filter(t=>t.v>o.da):L.filter(t=>t.v===VERS),B=nov?[]:L.filter(t=>t.v!==VERS);if(!N.length&&!B.length||nov&&!N.length){if(o.via)o.via();return}
+  function apri(o){o=o||{};if(G)return;const VERS=o.ver||106,L=temi(),nov=o.da!=null,N=nov?L.filter(t=>t.v>o.da):L.filter(t=>t.v===VERS),B=nov?[]:L.filter(t=>t.v!==VERS);if(!N.length&&!B.length||nov&&!N.length){if(o.via)o.via();return}
     const e=document.createElement("div");e.id="gui";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-label",nov?"Novità":"Come funziona");if(nov)e.className="nov";
     const stato=t=>letti().includes(t.id+t.v)?`<em class="ok">${svg(OK)}Visto</em>`:`<em>${t.passi.length>1?t.passi.length+" passi":"1 passo"}</em>`;
     const carta=t=>`<button type="button" class="g-c" data-t="${t.id}" style="--c:${t.c}">${t.m?`<span class="g-m ${t.id}" aria-hidden="true">${t.m}</span>`:`<span class="g-m ico" aria-hidden="true"><i>${svg(t.ic)}</i></span>`}<b>${esc(t.t)}</b><small>${esc(t.s)}</small><span class="g-s">${stato(t)}</span></button>`;

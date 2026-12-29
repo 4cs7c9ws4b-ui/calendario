@@ -111,12 +111,14 @@ window.Tema=(function(){
     /* il nome sta nella parte libera, e la lente ci passa sopra; in mezzo, ai lati restano un sole e una luna piccoli */
     var col=T>.5?"255,255,255":"0,0,0",f=o.f||"system-ui,sans-serif",px=min(14,13*u),lib=W-K,ci=false;g.textAlign="center";g.textBaseline="alphabetic";
     if(g.letterSpacing!==undefined)g.letterSpacing="-0.2px";
-    for(var n=0;n<2&&!ci;n++){if(n)px*=.92;g.font="600 "+px+"px "+f;ci=g.measureText(NM[0]).width+11<=lib}
+    for(var n=0;n<2&&!ci;n++){if(n)px*=.92;g.font="600 "+px+"px "+f;ci=A>=36&&g.measureText(NM[0]).width+11<=lib}
     g.save();g.beginPath();g.rect(-PAD,-PAD,W+2*PAD,A+2*PAD);tondo(g,F.cx-F.a,F.R-F.b,2*F.a,2*F.b,F.rr);g.clip("evenodd");
     var n0=1-sale(s,.08,.5),n2=sale(s,1.5,1.92),m=1-sale(abs(s-1),.18,.62);
     if(ci){g.fillStyle="rgba("+col+","+.8*n0+")";if(n0>0)g.fillText(NM[0],K+lib/2-2*u,F.R+px*.35);g.fillStyle="rgba("+col+","+.86*n2+")";if(n2>0)g.fillText(NM[2],lib/2+2*u,F.R+px*.35);
       piccoli(g,[[0,lib/4+1.5*u,m],[2,W-lib/4-1.5*u,m]],F.R,u,col)}
-    else{var p=min(9*u,lib/4.6);/* poco spazio: niente nome, le altre due scelte restano in piccolo */
+    else if(lib>=34)/* pillola piccola: solo i segni. Il sole e la luna non cambiano mai posto, la lente ci passa sopra */
+      piccoli(g,[[0,lib/4+u,sale(s,.25,.75)],[1,K+lib/4,n0],[1,lib*.75,n2],[2,W-lib/4-u,1-sale(s,1.25,1.75)]],F.R,u*1.12,col);
+    else{var p=min(9*u,lib/4.6);/* poco spazio: le altre due scelte restano in un angolo */
       piccoli(g,[[1,K+lib/2-p-u,n0],[2,K+lib/2+p-u,n0],[0,lib/2-p+u,n2],[1,lib/2+p+u,n2],[0,lib/4+u,m],[2,W-lib/4-u,m]],F.R,min(u,lib/42),col)}
     g.restore();
     astro(g,F.cx,F.R,u*(1+.16*L),s,T);
@@ -202,11 +204,12 @@ window.Tema=(function(){
     giu={id:e.pointerId,x:e.clientX,da:X.x,i:quale(),mosso:false,cx:e.clientX,tm:e.timeStamp,v:0};try{btn.setPointerCapture(e.pointerId)}catch(_){}if(!RED())M.vivo(moto)});
   btn.addEventListener("pointermove",function(e){if(!giu||e.pointerId!==giu.id)return;var d=e.clientX-giu.x,dt=max(1,e.timeStamp-giu.tm)/1000;
     giu.v+=((e.clientX-giu.cx)/dt-giu.v)*min(1,dt*22);giu.cx=e.clientX;giu.tm=e.timeStamp;if(!giu.mosso&&abs(d)<4)return;giu.mosso=true;
-    var v=giu.da+d/passo();v=v<0?v*.16:v>2?2+(v-2)*.16:v;X.tipo("dito").to(v);
+    /* oltre le due punte la lente fa resistenza: cede al massimo 5px, cosi' non arriva mai sulla foto */
+    var p=passo(),v=giu.da+d/p,o=function(e){return 5*(1-Math.exp(-e*p/40))/p};v=v<0?-o(-v):v>2?2+o(v-2):v;X.tipo("dito").to(v);
     /* il vetro anticipa i colori di dove sei: la luna si vede solo su un vetro scuro */
     var i=lim(Math.round(v),0,2);if(i!==giu.i){giu.i=i;M.vibra(5);S.to(vero(VOCI[i])==="dark"?1:0)}if(RED())mostra()});
   function lascia(e,annulla){if(!giu||e.pointerId!==giu.id)return;var g=giu,ora=quale(),i=ora;giu=null;toccato=Date.now();
-    if(!annulla)if(g.mosso)i=lim(Math.round(X.t+(e.timeStamp-g.tm>90?0:g.v)/passo()*.11),0,2);
+    if(!annulla)if(g.mosso)i=lim(Math.round(X.t+(e.timeStamp-g.tm>90?0:g.v)/passo()*.08),0,2);
       else{i=vicino(e.clientX);if(i===ora)i=ora!==1?1:vero("auto")==="dark"?0:2}
     if(i===ora)sync();else scegli(i)}
   btn.addEventListener("pointerup",function(e){lascia(e)});btn.addEventListener("pointercancel",function(e){lascia(e,true)});

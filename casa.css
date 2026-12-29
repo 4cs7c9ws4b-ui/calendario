@@ -36,7 +36,7 @@
 .page>.iswrow .isw{transition:background-color .3s,box-shadow .3s}
 body.n-su .page>.iswrow::before{opacity:1}
 body.n-su .page>.iswrow .isw{background:color-mix(in srgb,var(--card) 66%,transparent);box-shadow:var(--n-vetro);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8)}
-.dlens .iswrow,.lpl .iswrow,.mv>.iswrow{position:relative!important;top:auto!important}
+.dlens .iswrow,#suv .iswrow,.lpl .iswrow,.mv>.iswrow{position:relative!important;top:auto!important}
 .isw.n-tre{grid-template-columns:repeat(3,minmax(0,1fr))}
 .iswrow .isw.n-tre>button{gap:6px;font-size:15px}
 .iswrow .isw.n-tre svg{width:18px;height:18px}

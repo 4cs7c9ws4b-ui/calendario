@@ -1,8 +1,9 @@
 /* Le pillole di vetro, quella in basso e quella in alto (#suv), come nell'Orologio di iOS: al centro il vetro e' satinato, dietro si vedono i colori ma non le parole; vicino al bordo e' nitido e quello che passa si piega.
    Safari non sa piegare lo sfondo vero, quindi sotto al vetro c'e' una copia della pagina, ferma al suo posto, e si piega quella.
-   La copia segue la pagina mentre scorri (in alto, in basso e di lato) e si rifa' quando la pagina cambia. */
+   La copia segue la pagina mentre scorri (in alto, in basso e di lato) e si rifa' quando la pagina cambia.
+   Sull'iPhone pero' il filtro che piega e sfuma non parte (WebKit 313914): la copia resterebbe nitida, con le scritte doppie. Li' il vetro e' satinato e basta (.satin), con la sfocatura vera del telefono. */
 (function(){
-  const MAIN=document.querySelector("main"),NS="http://www.w3.org/2000/svg";let N=0;
+  const MAIN=document.querySelector("main"),NS="http://www.w3.org/2000/svg",SAT=!!window.CSS&&(CSS.supports("-webkit-touch-callout","none")||CSS.supports("font","-apple-system-body"));let N=0;
   /* quanto si sposta ogni punto: niente al centro, sempre di piu' verso il bordo, dove l'immagine torna indietro come in uno specchio curvo */
   const FASCIA=.80,FORZA=.70;
   function mappa(w,h){const q=2,W=Math.round(w*q),H=Math.round(h*q),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),I=g.createImageData(W,H),r=H/2,D=FORZA*r;
@@ -12,7 +13,7 @@
     /* dove il vetro resta nitido: un filo lungo il bordo, che sfuma verso l'interno */
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const cx=Math.max(r,Math.min(W-r,x+.5)),b=(r-Math.hypot(x+.5-cx,y+.5-r))/q,i=(y*W+x)*4;I.data[i]=I.data[i+1]=I.data[i+2]=255;I.data[i+3]=Math.round(255*.7*Math.max(0,Math.min(1,1-(b-1)/3)))}
     g.putImageData(I,0,0);return {u,b:c.toDataURL(),s:D/q*2}}
-  window.Vetro=function(w,_,largo){const su=w.id==="suv";
+  window.Vetro=function(w,_,largo){const su=w.id==="suv";if(SAT){w.classList.add("live","vetro","satin");return}
     const id="vetro"+ ++N,svg=document.createElementNS(NS,"svg");svg.setAttribute("aria-hidden","true");svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
     const lg=document.createElement("div"),dn=document.createElement("div");lg.className="gl vt";dn.className="vt-d";lg.append(dn);if(largo){lg.style.width=largo+"px";lg.style.right="auto"}w.prepend(lg);document.body.append(svg);w.classList.add("live","vetro");
     let L=null,mis="",t=0,corre=0,copia=null,P=[];
@@ -28,11 +29,13 @@
           const l0=n.getBoundingClientRect().left;for(const f of n.children){const r=f.getBoundingClientRect(),o=r.left-l0+x;if(o>x+2*W||o+r.width<x-W)continue;const d=clona(f);if(!d.style)continue;d.style.position="absolute";d.style.left=o+"px";d.style.top=r.top-n.getBoundingClientRect().top+"px";d.style.width=r.width+"px";d.style.margin="0";g.append(d)}
           c.append(g);R.push([n,g,x]);return c}
         if(/^(SCRIPT|TEXTAREA)$/.test(n.tagName))return n.tagName==="TEXTAREA"?Object.assign(c,{value:n.value}):document.createTextNode("");
-        if(n.classList.contains("mv")||n.hidden||su&&n.classList.contains("iswrow"))return document.createTextNode("");
+        if(n.classList.contains("mv")||n.hidden)return document.createTextNode("");
+        /* i nomi stanno gia' sopra al vetro: qui resta solo il loro posto */
+        if(su&&n.classList.contains("iswrow")){c.style.cssText+=`;visibility:hidden;height:${n.offsetHeight}px`;return c}
         for(const f of n.childNodes)c.append(clona(f));return c};
       const c=clona(p);S.forEach(e=>{delete e.__vt});c.inert=true;c.removeAttribute("id");c.querySelectorAll("input,select,textarea,button,a").forEach(b=>{b.tabIndex=-1;b.removeAttribute("name")});
       if(p.id)c.id=p.id;c.style.cssText+=`;position:absolute;margin:0;left:0;top:0;width:${p.offsetWidth}px;height:${p.offsetHeight}px;transform-origin:0 0`;dn.replaceChildren(c);copia=c;L=p;P=R;w.classList.remove("stale");segui()}
-    function segui(){if(!copia||!L.isConnected)return;const a=L.getBoundingClientRect(),k=w.getBoundingClientRect(),s=largo?1:k.width/(w.offsetWidth||1)||1;
+    function segui(){if(!copia||!L.isConnected)return;const a=L.getBoundingClientRect(),k=su?{left:w.offsetLeft,top:w.offsetTop}:w.getBoundingClientRect(),s=largo||su?1:k.width/(w.offsetWidth||1)||1;
       copia.style.transform=`translate(${((a.left-k.left)/s).toFixed(2)}px,${((a.top-k.top)/s).toFixed(2)}px)`;for(const [n,g] of P)g.style.transform=`translateX(${-n.scrollLeft}px)`}
     const dopo=(n)=>{clearTimeout(t);t=setTimeout(prova,n)};
     /* si rifa' appena la pagina e' ferma: mai mentre il dito si muove */

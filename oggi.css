@@ -4,17 +4,27 @@
 /* ============ le schermate: il nome grande e' anche il modo di cambiarla ============ */
 html.ios.ios .page>.hday.hhome{position:absolute!important;z-index:21;top:0;right:var(--ml,16px);left:auto;width:auto!important;padding:0!important;margin:0!important;min-height:0;height:56px}
 html.ios .hday.hhome .hcol{display:none}
-html.ios.ios .hday.hhome .hav{position:absolute;top:16px;right:0;width:40px!important;height:40px!important}
-/* foto, pillola del tema e nomi hanno lo stesso centro: 36px dall'alto */
-/* la pillola del tema prende il posto che resta fra i nomi e la foto */
-html.ios.ios .thm{top:16px;width:clamp(72px,100vw - 297px,104px);right:calc(var(--ml,16px) + 48px)}
-@media(max-width:379px){html.ios.ios .thm{width:min(100vw - 271px,104px)}}@media(max-width:350px){html.ios.ios .thm{width:calc(47.9vw - 76px)}}
-/* con Turni e Impegni separati i nomi sono tre: un filo piu' piccoli, e la pillola piu' corta */
-@media(min-width:380px){html.ios.ios:not(.uno) .page>.iswrow .isw>button{font-size:22px!important}}
-html.ios.ios:not(.uno) .thm{width:clamp(56px,100vw - 312px,104px)}@media(max-width:350px){html.ios.ios:not(.uno) .page>.iswrow .isw>button{font-size:16px!important}}
-html.ios.ios body:has(#addpage:not([hidden])) .thm{width:104px;right:var(--ml,16px)}
+/* a destra la foto viene prima di tutto: grande, con un filo attorno. La pillola del tema le sta accanto, piu' bassa e staccata: nemmeno la lente sollevata la tocca.
+   Foto, pillola e nomi hanno lo stesso centro: 36px dall'alto */
+html.ios.ios{--fot:42px;--sta:12px}
+html.ios.ios .hday.hhome .hav{position:absolute;top:calc(36px - var(--fot)/2);right:3.5px;width:var(--fot)!important;height:var(--fot)!important;overflow:visible}
+html.ios.ios .hday.hhome .hav::after{content:"";position:absolute;inset:-3.5px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--fg) 26%,transparent);pointer-events:none}
+html.ios.ios .thm{box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 7px 18px -9px rgba(0,0,0,.26);top:20px;height:32px;width:clamp(68px,100vw - 310px,84px);right:calc(var(--ml,16px) + var(--fot) + 7px + var(--sta))}
+html.ios.ios .thm button{top:-8px;bottom:-8px}/* si tocca facile anche se e' bassa */
+@media(max-width:379px){html.ios.ios .thm{width:min(100vw - 284px,84px)}}@media(max-width:350px){html.ios.ios{--fot:38px;--sta:10px}html.ios.ios .thm{width:calc(47.9vw - 83px)}}
+:root[data-theme="dark"].ios.ios .thm{box-shadow:0 0 0 .5px rgba(255,255,255,.06),0 7px 18px -9px rgba(0,0,0,.7)}
+/* scorrendo resta solo il vetro con i nomi: foto e pillola svaniscono, invece di passare sotto all'ora */
+html.ios.ios body:not(.n-mot) .page>.hday.hhome,html.ios.ios body:not(.n-mot) .wrap>.thm{transition:opacity .2s,visibility .2s}
+html.ios.ios body.n-su .page>.hday.hhome,html.ios.ios body.n-su:not(:has(#addpage:not([hidden]))) .wrap>.thm{opacity:0;visibility:hidden}
+/* quando cambia il tema la foto resta al suo posto, sopra al velo insieme alla pillola */
+html.ios.ios body:has(>.velo) .page>.hday.hhome{z-index:392}
+/* con Turni e Impegni separati i nomi sono tre, e quindi piu' piccoli */
+html.ios.ios:not(.uno) .page>.iswrow .isw>button{font-size:min(22px,5vw)!important}
+@media(max-width:379px){html.ios.ios:not(.uno) .thm{width:min(100vw - 299px,84px)}}@media(max-width:350px){html.ios.ios:not(.uno) .page>.iswrow .isw>button{font-size:4.8vw!important}html.ios.ios:not(.uno) .thm{width:52px}}
+/* colorando i turni la foto non c'e': la pillola va a destra, alla stessa altezza del «?». A 20px dal bordo, quanto sporge il canvas: se no la pagina si allarga */
+html.ios.ios body:has(#addpage:not([hidden])) .thm{width:84px;right:20px;top:28px}
 /* sui telefoni bassi, colorando i turni, il titolo sta alla stessa altezza */
-@media(min-width:350px) and (max-height:740px){html.ios.ios body:has(#addpage:not([hidden])) .thm{width:clamp(60px,50vw - 114px,104px)}}
+@media(min-width:350px) and (max-height:740px){html.ios.ios body:has(#addpage:not([hidden])) .thm{width:clamp(60px,50vw - 118px,84px)}}
 html.ios .page>.iswrow{margin:0;height:56px;align-items:center;justify-content:flex-start}
 html.ios.ios .page>.iswrow .isw{width:auto!important;padding:0!important;gap:0!important;background:none!important;display:flex}
 html.ios.ios .page>.iswrow .isw>button{flex:none!important;height:48px;padding:0 7px!important;font:700 min(25px,6.5vw)/1 var(--font)!important;letter-spacing:-.03em!important;color:color-mix(in srgb,var(--fg) 50%,var(--bg))!important;transition:color .25s}
@@ -25,7 +35,9 @@ html.ios #narr{display:none!important}
 
 /* ============ Oggi ============ */
 #oggi{position:relative;isolation:isolate;margin:0 calc(-1*var(--ml,16px))}
-#oggi::before{content:"";position:fixed;z-index:-1;inset:0 0 auto;height:min(560px,70vh);background:var(--red);opacity:.15;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);pointer-events:none}
+#oggi::before{content:"";position:fixed;z-index:-1;inset:0 0 auto;height:min(560px,70vh);background:var(--red);opacity:.15;-webkit-mask:var(--alba);mask:var(--alba);pointer-events:none}
+/* sul telefono la luce parte dal colore del fondo e cresce: sopra, dietro all'ora, la pagina non puo' colorare, e si vedrebbe uno stacco */
+:root{--alba:linear-gradient(#000,transparent)}@media(max-width:999px){:root{--alba:linear-gradient(transparent,rgba(0,0,0,.2) 24px,rgba(0,0,0,.62) 72px,rgba(0,0,0,.86) 120px,rgba(0,0,0,.8) 170px,transparent)}}
 :root[data-theme="dark"] #oggi::before{opacity:.17}
 #oggi button:where(:not(.n-ck,.vv-sw *)){margin:0;border:0;background:none;color:inherit;font-family:var(--font);text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .o-te{display:flex;align-items:center;gap:10px;height:44px;padding:0 20px}

@@ -24,7 +24,7 @@ html.uno .page[data-tv]>.s-mese{order:1}html.uno .page[data-tv]>#stats{order:2}
 
 /* ---------- Oggi: la settimana in alto ---------- */
 html.uno #su-oggi{position:relative;isolation:isolate}:is(.dlens,#suv).vetro #su-oggi::before,#mini #su-oggi::before{display:none!important}:root[data-theme="dark"] #su-oggi::before{opacity:.17}
-#su-oggi::before{content:"";position:fixed;z-index:-1;inset:0 0 auto;height:min(560px,70vh);background:var(--red);opacity:.15;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);pointer-events:none}
+#su-oggi::before{content:"";position:fixed;z-index:-1;inset:0 0 auto;height:min(560px,70vh);background:var(--red);opacity:.15;-webkit-mask:var(--alba);mask:var(--alba);pointer-events:none}
 html.uno #su-oggi{gap:10px}.s-str,.s-rig{touch-action:pan-y}
 .s-te{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px}.s-me{display:flex;align-items:center;gap:3px;min-height:40px}.s-str .s-me{font:600 17px/22px var(--font);letter-spacing:-.02em}.s-me svg{width:14px;height:14px;stroke-width:2.8;color:var(--n-ort)}
 .s-te>span{flex:1;font-size:15px;color:var(--n-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
