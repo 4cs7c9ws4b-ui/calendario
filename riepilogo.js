@@ -103,7 +103,7 @@
   Object.assign(AZ,{
     /* dal Riepilogo cambia vista, dalle altre schermate ci porta */
     gg:b=>{if(P.tab!=="riepilogo"){Casa.riepApri(b.dataset.f);return}RI.f=b.dataset.f;vista("gg")},
-    dett:b=>{const d=b.nextElementSibling,v=!d.classList.contains("ap");d.classList.toggle("ap",v);b.setAttribute("aria-expanded",String(v));$$("button",d).forEach((x,i)=>{x.tabIndex=v?0:-1;if(v)M.anima(x,[{opacity:0,scale:".6"},{opacity:1,scale:"1"}],"gioia",{delay:40+Math.min(i,12)*22})});M.vibra(4)},
+    dett:b=>{const d=b.nextElementSibling,v=!d.classList.contains("ap");M.piega([d],()=>d.classList.toggle("ap",v));b.setAttribute("aria-expanded",String(v));$$("button",d).forEach((x,i)=>{x.tabIndex=v?0:-1;if(v)M.anima(x,[{opacity:0,scale:".6"},{opacity:1,scale:"1"}],"gioia",{delay:40+Math.min(i,12)*22})});M.vibra(4)},
     algiorno:b=>K.alGiorno(b.dataset.k),
     filtro:b=>filtra(b.dataset.f),
     riepm:b=>{M.vibra(4);Casa.riepVa(+b.dataset.n)},

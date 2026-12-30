@@ -1002,7 +1002,7 @@ button.upr:active .uavw,a.upr:active .uavw{transform:scale(.95)}
 .uhrt svg{width:17px;height:17px;fill:#FF2D55;stroke:none}
 .uhrt.no{background:var(--card)}.uhrt.no svg{fill:var(--mut)}
 /* le scelte per la foto si aprono solo quando servono */
-.ufo{display:grid;grid-template-rows:0fr;margin-top:-12px;opacity:0;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1),margin-top .42s cubic-bezier(.22,1,.36,1),opacity .24s}
+.ufo{display:grid;grid-template-rows:0fr;margin-top:-12px;opacity:0}
 .ufo>div{min-height:0;overflow:hidden}
 .foto .ufo{grid-template-rows:1fr;margin-top:0;opacity:1}
 .ufob{display:flex;gap:8px;padding:2px 0 4px}
@@ -1105,14 +1105,13 @@ button.upr:active .uavw,a.upr:active .uavw{transform:scale(.95)}
 
 /* ripetizione settimanale: interruttore, durata e spiegazione. La parte sotto si apre e si chiude, non salta */
 
-.ripx{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .46s cubic-bezier(.22,1,.36,1),opacity .3s,visibility 0s .46s}
-.rip.on .ripx{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .46s cubic-bezier(.22,1,.36,1),opacity .4s .06s,visibility 0s}
+.ripx{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
+.rip.on .ripx{grid-template-rows:1fr;opacity:1;visibility:visible}
 .ripx>div{min-height:0;overflow:hidden}
 
 #wrip:not(:empty){margin-top:12px}
 #wrip .rip{margin-bottom:0}
 
-@media (prefers-reduced-motion:reduce){.ripx,.rip.on .ripx{transition:none}}
 .ifrip{padding:7px 14px;border-radius:18px;background:var(--card)}
 .ifrip[hidden]{display:none}
 

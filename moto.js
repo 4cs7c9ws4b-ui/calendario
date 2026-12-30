@@ -113,6 +113,54 @@ window.Moto=(function(){
   const sposta=(L,P,chi)=>{for(const x of L){const o=P.get(chi(x));if(!o)continue;const r=x.getBoundingClientRect(),a=o[0]-r.left-scrollX,b=o[1]-r.top-scrollY;
     if(Math.abs(a)>.5||Math.abs(b)>.5)anima(x,[{transform:`translate(${a}px,${b}px)`},{transform:"none"}])}};
 
+  /* ---------- quello che si apre e si chiude ----------
+     L sono i pannelli (una griglia che passa da 0fr a 1fr, col contenuto dentro), cambia() mette e toglie le classi. La misura cambia una volta sola, subito; poi la pagina non si rifa' piu', si muovono solo i pezzi:
+     quello che sta intorno scivola dal posto di prima a quello nuovo, lo sfondo della scheda corre dietro ai suoi bordi (un telo) e il contenuto esce da sotto alla riga che lo apre.
+     Toccando di nuovo a meta' strada, tutto riparte da dove si vede */
+  const PIEGHE=new Map(),VUOTO=/^(transparent|rgba\(.*, 0\))$/;
+  function piega(L,cambia){L=[...L].filter(p=>p.getClientRects().length);if(RED.matches||!L.length){cambia();return}
+    const r=e=>e.getBoundingClientRect(),S=new Set();let radice,foglio;
+    for(const p of L)for(let n=p.parentElement;n&&n!==document.body&&n.tagName!=="MAIN";n=n.parentElement){S.add(n);radice=n;if(foglio=getComputedStyle(n).position==="fixed")break}
+    if(!radice){cambia();return}
+    const pezzi=f=>{const M=new Map([[radice,f(radice)]]);for(const n of S)for(const e of n.children)if(!M.has(e)&&e.getClientRects().length)M.set(e,f(e));return M};
+    /* A: dove si vede ogni pezzo adesso, anche a meta' di un'altra corsa */
+    const era=PIEGHE.get(radice),A=pezzi(e=>{const t=era&&era.teli.get(e),q=r(t?t.parentElement:e),z=t?r(t):q,y=Math.max(q.top,z.top);return {y,h:Math.max(0,Math.min(q.bottom,z.bottom)-y)}});
+    if(era)era.fine();
+    const N=new Map([...S,...L].map(e=>[e,r(e).height])),via=[],an=[],teli=new Map(),
+      veste=(e,o)=>{const s=e.style,v={};for(const k in o){v[k]=s[k];s[k]=o[k]}via.unshift(()=>Object.assign(s,v))},
+      metti=(css,dove)=>{const i=document.createElement("i");i.className="mv";i.style.cssText="pointer-events:none;"+css;dove(i);via.unshift(()=>i.remove());return i},
+      va=(e,a,b)=>an.push(corri(e,[{translate:`0 ${a.toFixed(2)}px`},{translate:`0 ${b.toFixed(2)}px`}],CU.morbida,{fill:"both"}));
+    for(const p of L)veste(p,{transition:"opacity .22s"});
+    cambia();
+    /* B: dove arrivano. T: dove sono nella pagina mentre si muovono, di solito lo stesso posto. Un foglio che si stringe pero' resta grande com'era finche' i pezzi non sono scesi, se no quello che esce si vedrebbe fuori dal bordo */
+    const B=pezzi(r),a0=A.get(radice),b0=B.get(radice);let T=B;
+    if(foglio&&a0.h-b0.height>.5){const c=getComputedStyle(radice);
+      if(c.boxShadow!=="none"){const o=metti(`position:fixed;z-index:${c.zIndex};left:${b0.left}px;top:${b0.top}px;width:${b0.width}px;height:${b0.height}px;border-radius:${c.borderTopLeftRadius};background-color:${c.backgroundColor};box-shadow:${c.boxShadow}`,i=>radice.before(i));va(o,a0.y-b0.top,0);veste(radice,{boxShadow:"none"})}
+      veste(radice,{height:a0.h+"px",maxHeight:"none",boxSizing:"border-box"});T=pezzi(r)}
+    function sfondo(e,a,b,k){const c=getComputedStyle(e);if(Math.abs(a.h-b.height)<.5||e.scrollTop>0||c.backgroundImage==="none"&&VUOTO.test(c.backgroundColor))return;
+      const h=Math.max(N.get(e),a.h,b.height),t=document.createElement("i");t.style.cssText=`position:absolute;inset:0;border-radius:inherit;background-color:${c.backgroundColor};background-image:${c.backgroundImage}`;
+      const o={background:"none",isolation:"isolate"};if(c.position==="static")o.position="relative";if(e!==radice&&b.height<h&&c.overflowY!=="visible")o.overflow="visible";veste(e,o);
+      metti(`position:absolute;z-index:-1;left:0;right:0;top:0;height:${h}px;overflow:hidden;border-radius:inherit`,i=>{i.append(t);e.append(i)});teli.set(e,t);
+      if(e===radice&&Math.abs(b.top-k.top)>.5)va(t,a.y-k.top,b.top-k.top);else va(t,a.h-h,b.height-h)}
+    /* s0 e s1: di quanto lo sposta gia' chi lo contiene, in partenza e all'arrivo */
+    (function scendi(e,s0,s1){const a=A.get(e),b=B.get(e),k=T.get(e),dentro=S.has(e);if(!b||!k)return;
+      /* una copia che sfuma segue il bordo del foglio */
+      if(e.classList.contains("mv")){if(T!==B&&e.parentNode===radice)va(e,0,b0.top-T.get(radice).top);return}
+      if(!a){anima(e,[{opacity:0},{opacity:1}],"scatto",{duration:240,delay:90,easing:"ease-out"});return}
+      let d0=a.y-k.top,d1=b.top-k.top;if(e===radice&&T!==B)d0=d1=0;
+      else if(Math.abs(d0-s0)<.5&&Math.abs(d1-s1)<.5||!dentro&&(a.y+a.h<-60||a.y>innerHeight+60)&&(b.bottom<-60||b.top>innerHeight+60)){d0=s0;d1=s1}else va(e,d0-s0,d1-s1);
+      if(dentro){sfondo(e,a,b,k);for(const c of [...e.children])scendi(c,d0,d1)}})(radice,0,0);
+    for(const p of L){const a=A.get(p),b=B.get(p),d=p.firstElementChild;if(!a||!b||!d||Math.abs(a.h-b.height)<.5)continue;
+      const h=Math.max(N.get(p),b.height),o={overflow:"hidden"};
+      /* si chiude: resta della sua misura, senza occupare posto, finche' il contenuto non e' rientrato */
+      if(b.height<h)Object.assign(o,{height:h+"px",marginBottom:parseFloat(getComputedStyle(p).marginBottom)-h+b.height+"px",gridTemplateRows:"1fr",visibility:"visible"});
+      veste(p,o);teli.set(p,d);va(d,Math.min(a.h,h)-h,b.height-h)}
+    const io={teli,tick:()=>PIEGHE.get(radice)===io,fine(){if(PIEGHE.get(radice)!==io)return;PIEGHE.delete(radice);vivi.delete(io);for(const a of an){a.onfinish=null;a.cancel()}via.forEach(f=>f())}};
+    if(!an.length){via.forEach(f=>f());return}
+    PIEGHE.set(radice,io);an[an.length-1].onfinish=()=>io.fine();
+    /* chi aspetta che sia tutto fermo (la copia sotto al vetro) lo sa da qui; un ciclo di fotogrammi non serve */
+    vivi.add(io)}
+
   /* ---------- lettera per lettera ----------
      il testo vero resta sempre al suo posto, intero (lo leggono anche le voci del telefono): sopra passa una copia che alla fine coincide con lui */
   const testo=e=>{const n=[...e.childNodes].find(x=>x.nodeType===3&&x.data.trim());return n?n.data:""};
@@ -170,5 +218,5 @@ window.Moto=(function(){
     anima(x.querySelector("b"),[{opacity:0,transform:"translateY(10px) scale(.6)"},{opacity:1,transform:"none"}],"gioia",{delay:(d||0)+i*70+230})});
   const allunga=(L,d,p)=>L.forEach((e,i)=>anima(e,[{clipPath:`inset(0 100% 0 0 ${TONDO})`},{clipPath:`inset(0 0% 0 0 ${TONDO})`}],"morbida",{delay:(d||0)+i*(p===undefined?80:p)}));
 
-  return {RED,MO,CU,curva,corri,colpo,Volo,capsula,Molla,vivi,vivo,passi,anima,poi,sale,spunta,batte,vibra,tutti,visto,copiaF,esci,scambia,muta,scioglie,sciogli,rimpiazza,posti,sposta,testo,ferma,lettere,misN,gira,conta,cresce,allunga};
+  return {RED,MO,CU,curva,corri,colpo,Volo,capsula,Molla,vivi,vivo,passi,anima,poi,sale,spunta,batte,vibra,tutti,visto,copiaF,esci,scambia,muta,scioglie,sciogli,rimpiazza,posti,sposta,piega,testo,ferma,lettere,misN,gira,conta,cresce,allunga};
 })();

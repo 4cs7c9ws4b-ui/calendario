@@ -167,7 +167,7 @@
     const sh=P.sheetOpen("n-fo n-gf",`${titoloG(k)}${conOra(d)?`<section class="n-st n-oe"><button type="button" data-v="ora">${q(icoT(turno(k)),colT(turno(k)))}<span><b>${K.oraT(turno(k))}</b><small>Cambia entrata e uscita</small></span>${ic("nota")}</button></section>`:""}<section class="n-st">${cheTurno(false)}</section><section class="n-st"><span class="n-lb">Nota</span><textarea class="n-nt" rows="1" maxlength="300" aria-label="Nota del giorno" placeholder="Scrivi una nota">${esc(n0)}</textarea></section>
       <p class="umsg" role="status"></p><button type="button" class="n-cta" data-v="ok">Salva</button><div class="n-lks">${d?'<button type="button" class="via" data-v="via">Rimuovi</button>':""}<button type="button" data-v="piu">Colora più giorni</button></div>`,"Il "+P.shortDay(k),e=>{
         if(giraR(e))return;const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
-        if(!v){const x=tocca(f,b),oe=$(".n-oe",sh);if(x){P.buzz();vesti(sh,f,x==="tl");$(".umsg",sh).textContent="";/* hai scelto altro: quell'orario non c'entra piu' */if(oe)oe.hidden=!uguali(docDi(f),d)}return}
+        if(!v){const x=tocca(f,b),oe=$(".n-oe",sh);if(x){P.buzz();M.piega($$(".n-ap",sh),()=>{vesti(sh,f,x==="tl");$(".umsg",sh).textContent="";/* hai scelto altro: quell'orario non c'entra piu' */if(oe){const h=!uguali(docDi(f),d);if(h&&!oe.hidden)M.esci(oe);oe.hidden=h}})}return}
         if(v==="ora"){const t=$("textarea",sh).value.trim();if(t!==n0)P.dbSave(noteOps({[k]:t}),"La nota non è stata salvata");P.buzz();Casa.oraApri(k);return}
         if(v==="piu"){P.sheetClose();P.giorno(k);P.showTab("aggiungi");return}
         if(v==="via"){P.buzz();P.sheetClose();Casa.togliTurno(k);return}
@@ -230,7 +230,7 @@
     return k?L.concat({k:"dy"+k,h:titoloG(k)},K.carteG("im",k).map(x=>Object.assign({},x,{k:x.k+k}))):L}
   /* rilegge il pannello: cambia solo quello che serve */
   function rifai(fermo,ruote){const s=PN.el&&$(".n-pns",PN.el);if(!s)return;accorda(s,pezzi(),fermo);const {c,k,arm,f}=PN,d=k?c==="tu"?doc(k):P.impOn(k).length>0:null;
-    if(c==="tu"){vesti(s,arm?Object.assign({},f,{v:arm}):f,ruote||fermo);const n=$('[data-i="3"]',s),t=$("textarea",n);n.classList.toggle("dopo",!d);t.disabled=!d;
+    if(c==="tu"){const v=()=>vesti(s,arm?Object.assign({},f,{v:arm}):f,ruote||fermo);if(fermo)v();else M.piega($$(".n-ap",s),v);const n=$('[data-i="3"]',s),t=$("textarea",n);n.classList.toggle("dopo",!d);t.disabled=!d;
       /* la casella e' una sola: cambia di quale giorno e' la nota */
       if(t.dataset.nn!=="t|"+k||t!==document.activeElement){t.dataset.nn="t|"+k;const v=k?notaDi(k):"";if(t.value!==v)t.value=v;t.__v=v}cresci(t)}
     else $$("[data-tl]",s).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tl===arm)));
