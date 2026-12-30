@@ -38,6 +38,21 @@ window.Guida=(function(){
   /* la lente si trascina al centro; poi viene sera, il telefono diventa scuro e l'app lo segue da sola */
   V.as2={ms:7800,h:asp,via(x){const o=x.$(".ora"),[a,m]=aspVa(x,7800,[[0,0],[1600,1]],[[0,0],[4300,1]],b=>{if(o)o.textContent=b?"21:41":"9:41"});x.dito([[1100,a],[1500,a,1],[2280,m,1],[2480,m]])}};
 
+  /* ================================ il vetro di barre e pulsanti ================================ */
+  /* lo stesso vetro di comandi.css, in piccolo. .vz e' un comando: la prima s e' il suo vetro, .lx la luce sotto al dito */
+  const VETRO='<rect x="2.500" y="8" width="12" height="8" rx="4"/><circle cx="19" cy="12" r="3"/>',LX='<s></s><s class="lx"><i></i></s>',vz=(t,c)=>`<b class="vz${c?" "+c:""}">${LX}<span>${t}</span></b>`;
+  const vetri=()=>app(`<div class="vz vzb">${LX}<u></u><span>Totali</span><span>Per giorno</span></div><div class="bx vzm"><div>${vz(svg('<path d="M15 5l-7 7 7 7"/>'))}<em>Dicembre</em>${vz(svg(ICO.dx))}</div>${griglia(14)}</div><div class="vzr">${vz("Annulla")}${vz("Salva","ok")}</div>`,"Mese");
+  const vzVa=(x,t)=>{x.sale(x.$(".vzb"),t);x.sale(x.$(".vzm"),t+110);x.sale(x.$(".vzr"),t+220);apreGriglia(x,t+200)};
+  /* da: dove nasce la luce, contando dal centro del comando; a: dove arriva */
+  const luceVa=(x,e,t,ms,da,a)=>x.va(e.querySelector(".lx i"),[{opacity:0,transform:`translateX(${da}px) scale(.4)`},{opacity:1,transform:`translateX(${da+(a-da)*.2}px)`,offset:.2},{opacity:1,transform:`translateX(${a}px)`,offset:.8},{opacity:0,transform:`translateX(${a}px)`}],t,"scatto",{duration:ms,easing:"ease-in-out"});
+  /* uno alla volta i comandi diventano di vetro; il calendario in mezzo resta pieno */
+  V.ve1={ms:6200,h:vetri,via(x){vzVa(x,100);x.$$(".vz").forEach((e,i)=>{const t=1350+i*360,w=e.offsetWidth/2;x.va(e.querySelector("s"),[{opacity:0},{opacity:1}],t);x.poi(e,[{scale:"1"},{scale:String(1+Math.min(.14,8/w)),offset:.35},{scale:"1"}],t,"gioia");luceVa(x,e,t-60,820,-w,w)})}};
+  /* il dito tiene premuto «Salva»: si allarga, si illumina, lo segue e torna al suo posto; poi un tocco sulla barra */
+  V.ve2={ms:6600,h:vetri,via(x){vzVa(x,60);const k=x.$(".vz.ok"),b=x.$(".vzb"),u=x.$(".vzb>u"),p=x.pos(k),q=x.pos(b),w=b.offsetWidth/4,z=[p[0]+28,p[1]+5],r=[q[0]+w,q[1]];
+      x.poi(k,[{scale:"1"},{scale:"1.05"}],1400,"gioia");x.poi(k,[{scale:"1.05",translate:"0 0"},{scale:"1.07 1.03",translate:"4px 2px"}],1950);x.poi(k,[{scale:"1.07 1.03",translate:"4px 2px"},{scale:"1",translate:"0 0"}],3000,"gioia");luceVa(x,k,1400,1750,0,24);
+      luceVa(x,b,4350,1000,w,w);x.poi(u,[{transform:"translateX(0)"},{transform:"translateX(100%)"}],4400);
+      x.dito([[960,p],[1400,p,1],[1950,p,1],[2400,z,1],[2950,z,1],[3100,z],[3950,r],[4350,r,1],[4560,r],[5000,r]])}};
+
   /* ================================ l'orario di un giorno ================================ */
   const MAT='<path d="M5 19l1-4.500L16 4.500l3.500 3.500-10 10z"/><path d="M13.500 7l3.500 3.500"/>',due=n=>String(n).padStart(2,"0"),R0=27;
   /* una rotella: le ore e i minuti sono due strisce lunghe, sotto la lente c'e' il numero */
@@ -169,6 +184,9 @@ window.Guida=(function(){
   /* l'ultimo giorno in cui hai lavorato, oppure il prossimo */
   const conTurno=()=>{const K=window.Casa.k;for(const n of [0,-1,-2,-3,-4,-5,-6,-7,...Array.from({length:30},(_,i)=>i+1)]){const k=K.piu(K.oggiK(),n),t=K.turno(k);if(K.lav(t)&&t.s&&t.e)return k}return ""};
   function temi(){const D=pc(),k=D?"Clicca":"Tocca",piu=D?"Aggiungi":"+",foto="La tua foto",p=S.pt(),in2=!!p&&!document.documentElement.classList.contains("solo"),pro=S.conC();return [
+    {id:"comandi",v:107,ic:VETRO,c:"#0A84FF",t:"Vetro su barre e pulsanti",s:"Solo su quello che si tocca",m:"<u><i></i></u><b></b>",via(){mese()},passi:[
+      {s:"ve1",t:"È di vetro quello che tocchi",p:"Barre e pulsanti hanno tutti lo stesso vetro, come sull’iPhone. Giorni, turni e impegni restano pieni, così si leggono meglio."},
+      {s:"ve2",t:"Si accende sotto al dito",p:`Tieni premuto un pulsante${D?" con il mouse":""}: il vetro si allarga, si illumina e ${D?"segue il puntatore":"segue il dito"}. Quando lo lasci, torna al suo posto.`}]},
     {id:"aspetto",v:106,ic:LUCE,c:"#FF9500",t:"Chiaro o scuro",s:D?"Con la pillola, o in automatico":"Con la pillola, accanto alla foto",m:PIL,via(){P().showTab("arrivo");dopo(()=>{scrollTo({top:0,behavior:RED.matches?"auto":"smooth"});dopo(()=>window.Tema.saluta(),480)},300)},passi:[
       {s:"as1",t:"Il sole o la luna",p:`${D?"In fondo al menu":"In alto, accanto alla tua foto,"} c’è la pillola dell’aspetto: a sinistra l’app è chiara, a destra è scura. ${k} il lato che vuoi, oppure trascina la lente.`,c:D?"":"Mentre scorri, la pagina passa sotto al vetro, in alto e in basso. La foto e la pillola ti aspettano in cima."},
       {s:"as2",t:"In mezzo fa da sola",p:`Al centro c’è l’eclissi, che vuol dire automatico: quando il ${D?"computer":"telefono"} diventa scuro, diventa scura anche l’app.`,c:/iPhone/.test(navigator.userAgent)?"L’iPhone può cambiare da solo la sera: accendi «Automatico» nelle Impostazioni, dove scegli chiaro o scuro.":""}]},
@@ -212,7 +230,7 @@ window.Guida=(function(){
   const NUM=["","Una cosa nuova, spiegata","Due cose nuove, spiegate","Tre cose nuove, spiegate","Quattro cose nuove, spiegate","Cinque cose nuove, spiegate","Sei cose nuove, spiegate"];
   let G=null;
   /* o.da: l'ultima versione vista, e si vedono solo le novita'; senza, tutti gli argomenti. o.via quando si chiude */
-  function apri(o){o=o||{};if(G)return;const VERS=o.ver||106,L=temi(),nov=o.da!=null,N=nov?L.filter(t=>t.v>o.da):L.filter(t=>t.v===VERS),B=nov?[]:L.filter(t=>t.v!==VERS);if(!N.length&&!B.length||nov&&!N.length){if(o.via)o.via();return}
+  function apri(o){o=o||{};if(G)return;const VERS=o.ver||107,L=temi(),nov=o.da!=null,N=nov?L.filter(t=>t.v>o.da):L.filter(t=>t.v===VERS),B=nov?[]:L.filter(t=>t.v!==VERS);if(!N.length&&!B.length||nov&&!N.length){if(o.via)o.via();return}
     const e=document.createElement("div");e.id="gui";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-label",nov?"Novità":"Come funziona");if(nov)e.className="nov";
     const stato=t=>letti().includes(t.id+t.v)?`<em class="ok">${svg(OK)}Visto</em>`:`<em>${t.passi.length>1?t.passi.length+" passi":"1 passo"}</em>`;
     const carta=t=>`<button type="button" class="g-c" data-t="${t.id}" style="--c:${t.c}">${t.m?`<span class="g-m ${t.id}" aria-hidden="true">${t.m}</span>`:`<span class="g-m ico" aria-hidden="true"><i>${svg(t.ic)}</i></span>`}<b>${esc(t.t)}</b><small>${esc(t.s)}</small><span class="g-s">${stato(t)}</span></button>`;

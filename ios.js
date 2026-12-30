@@ -26,26 +26,29 @@ window.Ios=(function(){
 
   /* ---------- 1. il tocco ---------- */
   const strato=el('<div id="vv" aria-hidden="true"></div>');
-  const COMANDI="#piu,#mini,.vx,.hav,.n-rb1,.lgc,.wnb,#chelp",TESSERE=".pn,.pp,.n-g7,.n-r,.btn,.n-cta,.n-sc,.ibig",RIGHE=".n-ti,.n-gse,.n-rq,.n-mdw,.n-ind";
+  /* i comandi sono di vetro (comandi.css): si accendono sotto al dito e crescono di pochi punti, uguali per quello piccolo e per quello largo */
+  const COMANDI="#piu,#mini,.vx,.hav,.n-rb1,.lgc,.wnb,#chelp,.n-cta,.ibig,.n-ogg,.n-mdw,.n-ind,.n-pers,.n-ch,.n-ok1,.n-tgl,.ichip,.icpill,.itoday,.iedok,.g-x,.sdadd,.u-lav,.btn,.idel,.fvsh .wchip,.fvsh .wpb,.n-det button,.n-pil,.n-avv button,.cab button,.s-7 button,.u-re button,.c-b button,.c-w,.c-sg button,.u-chip .lgno,#gui .n1,#sto .sk,#sto .ind,#sto .via",BARRE=".n-seg .isw,#cquanto,.ish .isw.two,.fsg,.s-du",TESSERE=".pn,.pp,.n-g7,.n-r,.n-sc",RIGHE=".n-ti,.n-gse,.n-rq";
+  const cresce=e=>1+Math.min(.09,8/Math.max(e.offsetWidth,e.offsetHeight,1));
   let g=null;
-  const luce=(e,x,y,s)=>{const r=e.getBoundingClientRect(),l=el(`<div class="lu" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(e).borderRadius}"><i style="left:${x-r.left}px;top:${y-r.top}px"></i></div>`,strato);
+  /* la luce ha la forma del vetro, che a volte e' piu' piccolo di quanto si tocca: le frecce dentro alle schede, i meno di Personalizza */
+  const luce=(e,x,y,s)=>{const v=e.matches(".n-tgl")?e.firstElementChild:e,m=e.matches(".n-rb1")&&parseFloat(getComputedStyle(e,"::before").top)||0,r=v.getBoundingClientRect(),l=el(`<div class="lu" style="left:${r.left+m}px;top:${r.top+m}px;width:${r.width-m*2}px;height:${r.height-m*2}px;border-radius:${getComputedStyle(v).borderRadius}"><i style="left:${x-r.left-m}px;top:${y-r.top-m}px"></i></div>`,strato);
     A(l.firstChild,[{opacity:0,transform:"scale(.3)"},{opacity:s||1,transform:"none"}],{duration:260,easing:"ease-out",fill:"both"});return l};
   function lascia(){if(!g)return;const o=g;g=null;o.a.forEach(a=>a&&a.cancel());const e=o.e;
-    if(o.tipo==="v"){const da=e.style.translate||"0px 0px",s=e.style.scale||"1";e.style.translate=e.style.scale="";A(e,[{translate:da,scale:s},{translate:"0px 0px",scale:"1"}],VETRO,{fill:"none"})}
+    if(o.tipo==="v"){const da=e.style.translate||"0px 0px",s=e.style.scale||"1";[e,o.l[0]].forEach(x=>{x.style.translate=x.style.scale="";A(x,[{translate:da,scale:s},{translate:"0px 0px",scale:"1"}],VETRO,{fill:"none"})})}
     else if(o.tipo==="t")A(e,[{scale:".96"},{scale:"1"}],VETRO,{fill:"none"});
     o.l.forEach(l=>M.poi(A(l,[{opacity:1},{opacity:0}],{duration:o.tipo==="r"?380:300,easing:"ease-out",fill:"forwards"}),()=>l.remove()))}
   addEventListener("pointerdown",e=>{lascia();if(RED.matches||e.button||!e.target.closest)return;
     let tipo="v",t=e.target.closest(COMANDI);if(!t){tipo="t";t=e.target.closest(TESSERE)}if(!t){tipo="r";t=e.target.closest(RIGHE)}
-    const barra=e.target.closest("#dock,#idock");if(!vero(t)&&!barra||t&&t.disabled)return;const x=e.clientX,y=e.clientY;
+    const barra=e.target.closest("#dock,#idock"),seg=e.target.closest(BARRE);if(seg&&vero(seg)){g={e:seg,tipo:"b",l:[luce(seg,e.clientX,e.clientY,.7)],a:[]};return}if(!vero(t)&&!barra||t&&t.disabled)return;const x=e.clientX,y=e.clientY;
     /* la barra ha gia' la sua lente: qui la luce passa al vetro vicino */
     if(!t){const p=q("#piu");g={e:barra,tipo:"b",l:p?[luce(p,x,y,.8)]:[],a:[]};return}
-    if(tipo==="v"){t.style.scale="1.09";g={e:t,tipo,x,y,l:[luce(t,x,y)],a:[A(t,[{scale:"1"},{scale:"1.09"}],VETRO)]};const d=t.id==="piu"&&q("#dock,#idock");if(d&&+getComputedStyle(d).opacity>.5)g.l.push(luce(d,x,y,.8))}
+    if(tipo==="v"){/* la luce cresce e si sposta insieme al suo vetro */const k=cresce(t),l=luce(t,x,y);g={e:t,tipo,x,y,k,l:[l],a:[t,l].map(e=>{e.style.scale=k;return A(e,[{scale:"1"},{scale:String(k)}],VETRO)})};const d=t.id==="piu"&&q("#dock,#idock");if(d&&+getComputedStyle(d).opacity>.5)g.l.push(luce(d,x,y,.8))}
     else if(tipo==="t")g={e:t,tipo,l:[],a:[A(t,[{scale:"1"},{scale:".96"}],{duration:160,easing:"ease-out",fill:"forwards"})]};
     else{const c=t.closest(".n-bx,.n-gse,.n-w>.n-in")||t,r=c.getBoundingClientRect();const w=setTimeout(()=>{if(g&&g.e===t)g.l.push(el(`<div class="ri" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(c).borderRadius}"></div>`,strato))},70);g={e:t,tipo,l:[],a:[{cancel(){clearTimeout(w)}}]}}
   },{capture:true,passive:true});
   /* il vetro segue il dito e si tende verso di lui */
   addEventListener("pointermove",e=>{if(!g||g.tipo!=="v")return;const k=v=>v/(1+Math.abs(v)/14)*.62,dx=k(e.clientX-g.x),dy=k(e.clientY-g.y);
-    g.e.style.translate=`${dx.toFixed(1)}px ${dy.toFixed(1)}px`;g.e.style.scale=`${(1.09+(Math.abs(dx)-Math.abs(dy)*.5)*.014).toFixed(3)} ${(1.09+(Math.abs(dy)-Math.abs(dx)*.5)*.014).toFixed(3)}`},{passive:true});
+    const t=(g.k-1)*.156,S=[g.e,g.l[0]].map(e=>e.style);S.forEach(s=>{s.translate=`${dx.toFixed(1)}px ${dy.toFixed(1)}px`;s.scale=`${(g.k+(Math.abs(dx)-Math.abs(dy)*.5)*t).toFixed(3)} ${(g.k+(Math.abs(dy)-Math.abs(dx)*.5)*t).toFixed(3)}`})},{passive:true});
   ["pointerup","pointercancel"].forEach(n=>addEventListener(n,lascia,{capture:true,passive:true}));addEventListener("scroll",()=>{if(g&&g.tipo!=="v")lascia()},{passive:true});
 
   /* ---------- 2. il + ---------- */
@@ -97,7 +100,7 @@ window.Ios=(function(){
     if(!c||!vero(c)||!c.querySelector(".n-ck")||t.closest(".n-nt:focus"))return null;
     let s=ap&&ap.c===c?ap:null;const x0=s?s.x:0;let no=false;
     const o={muovi(dx,dy){if(no)return;if(!o.on){if(Math.abs(dy)>9&&Math.abs(dy)>Math.abs(dx)){no=true;return}if(Math.abs(dx)<8)return;if(dx>0&&!x0){no=true;return}o.on=true;lascia();
-          if(!s){const f=c.classList.contains("ok"),w=el(`<div class="vv-sw" style="top:${c.offsetTop}px;height:${c.offsetHeight}px"><button type="button" data-a="m" aria-label="Modifica">${ic('<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/>')}</button><button type="button" data-a="f" aria-label="Fatto">${ic(f?X:OK)}</button></div>`,c.parentNode);s={c,w,x:0,l:false};
+          if(!s){const f=c.classList.contains("ok"),w=el(`<div class="vv-sw" style="top:${c.offsetTop}px;height:${c.offsetHeight}px;--d:${Math.min(60,c.offsetHeight-8)}px"><button type="button" data-a="m" aria-label="Modifica">${ic('<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/>')}</button><button type="button" data-a="f" aria-label="Fatto">${ic(f?X:OK)}</button></div>`,c.parentNode);s={c,w,x:0,l:false};
             w.addEventListener("click",z=>{const b=z.target.closest("button");if(!b)return;M.vibra(8);if(b.dataset.a==="f")fatto(s);else{torna(s,0);c.querySelector(".o-ap,.u-ap").click()}})}}
         const v=x0+dx;posa(s,v>0?v*.2:v<-270?-270+(v+270)*.3:v,true)},
       fine(via){if(!o.on||!s)return;const v=o.vx||0;if(!via&&s.l)fatto(s);else torna(s,!via&&(s.x<-68&&v<250||v<-450)?-136:0)}};return o});
