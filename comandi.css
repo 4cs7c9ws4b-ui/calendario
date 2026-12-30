@@ -1,0 +1,84 @@
+/* Il vetro dei comandi, come GlassView di expo-glass-effect (il vetro di iOS): quello normale, quello con la tinta e quello pieno del colore dell'app.
+   Sta SOLO sulle barre e sui pulsanti. Schede, giorni, turni, categorie, fogli e avvisi restano pieni: sono il contenuto.
+   --gv il vetro, --go il filo di luce (piu' forte in alto a sinistra e in basso a destra, come nelle barre di vetro.css), --gs l'ombra sotto.
+   --ct la tinta di un pulsante. La sfocatura vera c'e' solo dove sotto passa qualcosa: sul resto lo sfondo e' fermo e non cambierebbe niente, se non la batteria.
+   Il dito che lo accende e lo tende sta in ios.js (COMANDI). */
+.ios{
+  --gv:linear-gradient(170deg,rgba(255,255,255,.95),rgba(255,255,255,.62) 55%,rgba(255,255,255,.8));
+  --go:inset 0 0 0 .75px rgba(255,255,255,.9),inset 1px 1.6px 1.2px -.6px #fff,inset -1px -1.6px 1.2px -.6px #fff,inset 0 0 8px rgba(110,110,140,.13);
+  --gs:0 0 0 .5px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.05),0 7px 16px -7px rgba(0,0,0,.24);
+  --gb:rgba(255,255,255,.5);--gp:rgba(120,120,128,.2);--gpo:none;--ct:var(--n-or)}
+:root[data-theme="dark"].ios{
+  --gv:linear-gradient(170deg,rgba(255,255,255,.15),rgba(255,255,255,.065) 55%,rgba(255,255,255,.1));
+  --go:inset 0 0 0 .75px rgba(255,255,255,.17),inset 1px 1.6px 1.2px -.6px rgba(255,255,255,.62),inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.42),inset 0 0 10px rgba(255,255,255,.07);
+  --gs:0 0 0 .5px rgba(0,0,0,.4),0 8px 18px -10px rgba(0,0,0,.8);
+  --gb:rgba(255,255,255,.045);--gp:rgba(255,255,255,.17);--gpo:inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 1px 1px -.5px rgba(255,255,255,.4)}
+
+/* ---------- i pulsanti ---------- */
+/* il vetro normale */
+html.ios :is(.n-rb1,.n-ogg,.n-mdw,.n-ind,.n-pers:not(.si),.n-ch:not([aria-pressed="true"]),.chp,.wnb,.lgc:not(.on),.ichip:not(.on),.vx,.g-x,.itoday,.iedok,.u-chip .lgno,.idel,.btn.ghost,.fvsh :is(.wchip,.wpb):not(.on),.n-det button,.n-pil,.n-avv button,.cab button:not(.si),.s-7 button:not([aria-pressed="true"]),.c-b button:not(.si),.c-sg button:not([aria-pressed="true"])),
+html.ios #sto .sk,html.ios #sto.cap :is(.ind,.x),html.ios #piu.ics{background:var(--gv)!important;box-shadow:var(--go),var(--gs)!important}
+/* dentro alle schede il cerchio e' piu' piccolo di quanto si tocca (#_ non esiste: serve solo a vincere sulla regola qui sopra) */
+html.ios :is(.n-mh,.s-pag,#_) .n-rb1{background:none!important;box-shadow:none!important}
+html.ios :is(.n-mh,.s-pag) .n-rb1::before{background:var(--gv);box-shadow:var(--go),var(--gs)}
+/* i meno di Personalizza stanno a cavallo dell'angolo: sotto hanno il loro colore, se no si vede l'angolo passare */
+html.ios .n-tgl i{background:var(--gv),var(--tile);box-shadow:var(--go),var(--gs)}
+/* tanti e vicini: l'ombra si fa piccola */
+html.ios :is(.n-det,.s-7) button{--gs:0 0 0 .5px rgba(0,0,0,.09),0 2px 5px -2px rgba(0,0,0,.16)}
+/* le file di pulsanti che scorrono di lato: serve aria sopra e sotto, se no l'ombra dei pulsanti viene tagliata */
+html.uno.ios .page[data-tv="month"]>.u-chip{margin-block:-12px -20px;padding-block:12px 20px}html.ios .c-inv .c-sg{margin-block:-8px -8px;padding-block:8px 20px}
+
+/* con la tinta: luoghi e categorie accese, la scelta fatta, il pulsante che viene dopo quello principale. --gt la tinta, --gx la scritta */
+html.ios .lgc.on{--gt:var(--pc)}html.ios :is(.icpill,.n-ch){--gt:var(--c)}html.ios .cab .si{--gt:#FF3B30}html.ios .wpb.on{--gt:var(--pc,var(--ct))}
+html.ios :is(.lgc.on,.icpill,.n-ch[aria-pressed="true"],.n-cta.no,.ibig,.ichip.on,.fvsh :is(.wchip,.wpb).on,.cab .si,.u-nl .u-re button){background:linear-gradient(170deg,color-mix(in srgb,var(--gt,var(--ct)) 22%,#fff),color-mix(in srgb,var(--gt,var(--ct)) 13%,#fff) 55%,color-mix(in srgb,var(--gt,var(--ct)) 19%,#fff))!important;box-shadow:var(--go),var(--gs)!important}
+:root[data-theme="dark"].ios :is(.lgc.on,.icpill,.n-ch[aria-pressed="true"],.n-cta.no,.ibig,.ichip.on,.fvsh :is(.wchip,.wpb).on,.cab .si,.u-nl .u-re button){background:linear-gradient(170deg,color-mix(in srgb,var(--gt,var(--ct)) 34%,transparent),color-mix(in srgb,var(--gt,var(--ct)) 16%,transparent) 55%,color-mix(in srgb,var(--gt,var(--ct)) 24%,transparent))!important}
+html.ios :is(.n-ch,#_)[aria-pressed="true"]{box-shadow:var(--go),inset 0 0 0 2px var(--gt,var(--ct)),var(--gs)!important}
+/* sul vetro chiaro l'arancione delle scritte e' quello scuro, che si legge */
+html.ios :is(.ibig:not(.cp),.ichip,.n-cta.no,.fvsh :is(.wchip,.wpb).on){color:var(--gx,var(--n-ort))!important}html.ios :is(.c-pre,.c-inv){--gx:var(--clt)}
+
+/* pieno del colore dell'app: il + e il pulsante principale di ogni schermata. --ga e' il giro di colore che stacca dal resto quelli fermi in fondo a un foglio */
+html.ios :is(#piu:not(.ics),.n-cta:not(.no),.n-ok1,.n-pers.si,.sdadd,.vv-sw button,.btn:not(.ghost),.s-7 [aria-pressed="true"],.c-b .si,.c-w,.c-sg [aria-pressed="true"]),html.ios #sto .via,html.ios #gui .n1,html.ios #afoot.su .btn:not(.ghost){background:linear-gradient(174deg,color-mix(in srgb,var(--ct) 93%,#fff),var(--ct) 40%,color-mix(in srgb,var(--ct) 97%,#000))!important;
+  box-shadow:inset 0 0 0 .75px rgba(255,255,255,.3),inset 1px 1.6px 1.2px -.6px rgba(255,255,255,.92),inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.6),inset 0 0 12px rgba(255,255,255,.16),0 0 0 .5px color-mix(in srgb,var(--ct) 60%,rgba(0,0,0,.5)),0 9px 20px -10px color-mix(in srgb,var(--ct) 80%,#000),var(--ga,0 0 transparent)!important}
+/* sotto al + la pagina passa, e si intravede */
+html.ios #piu:not(.ics){background:linear-gradient(174deg,color-mix(in srgb,color-mix(in srgb,var(--ct) 93%,#fff) 84%,transparent),color-mix(in srgb,var(--ct) 86%,transparent) 40%)!important}
+html.ios .n-gf .n-cta{--ga:0 0 0 7px var(--surf2)}html.uno.ios .u-nl .n-cta{--ga:0 0 0 12px var(--bg)}
+/* i clienti sono blu, WhatsApp e' verde, i gesti di lato hanno i loro colori */
+html.ios :is(.c-pre,.c-inv,.c-al,.u-nl) :is(.n-cta,.u-re button),html.ios :is(.c-b .si,.c-sg [aria-pressed="true"]){--ct:var(--clb,var(--n-or))}html.ios :is(.c-inv .c-wa,.c-w){--ct:#128C4B}
+html.ios .vv-sw button{--ct:#8E8E93;color:#fff!important;width:var(--d,60px);height:var(--d,60px)}html.ios .vv-sw [data-a="f"]{--ct:#34C759}
+/* i due cerchi stanno interi dentro alla riga, che spesso e' piu' bassa di 60px */
+html.ios .vv-sw{box-sizing:border-box;padding-right:8px}html.ios .vv-sw.lungo [data-a="f"]{width:calc(var(--w) - 14px)}html.ios .vv-sw.lungo [data-a="m"]{width:0}
+/* il pulsante grande di «Cosa aggiungi?» */
+html.ios .u-lav{box-shadow:inset 0 0 0 .75px rgba(255,255,255,.2),inset 1px 1.6px 1.2px -.6px rgba(255,255,255,.8),inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.42),inset 0 0 14px rgba(255,255,255,.1)}
+
+/* ---------- le barre ---------- */
+html.ios :is(.n-seg .isw,#cquanto.isw,.ish .isw.two,.sdsw .isw,.fsg,.s-du){background:var(--gb)!important;box-shadow:var(--go),var(--gs)!important}
+html.ios :is(.n-seg .iswp,#cquanto .iswp,.ish .isw.two .iswp,.sdsw .iswp,.fsg>i,.s-du .th){background:var(--gp)!important;box-shadow:var(--gpo)!important}
+html.ios .n-fil i{background:var(--gv)}html.ios .n-fil button{transition:color .22s,box-shadow .25s}html.ios .n-fil button[aria-pressed="true"]{box-shadow:var(--go)}
+html.ios #cquanto>button[aria-selected="true"]{color:var(--fg)!important}
+/* al computer la barra e' quella di lato */
+html.ios .side{background:linear-gradient(170deg,rgba(255,255,255,.97),rgba(255,255,255,.72) 55%,rgba(255,255,255,.88));box-shadow:var(--go),var(--gs)}
+:root[data-theme="dark"].ios .side{background:linear-gradient(170deg,#262628,#161618 55%,#1E1E20)}
+html.ios .n-ve{box-shadow:var(--go),0 0 0 .5px rgba(0,0,0,.08),0 16px 40px -14px rgba(0,0,0,.45)}
+
+/* ---------- quello che non e' un comando resta pieno ---------- */
+/* le categorie di un impegno: le stesse icone piene di «Cosa aggiungi?», e un anello attorno a quella scelta */
+html.ios .icb:not(.add) .icbc{background:var(--c);color:#fff;box-shadow:none!important}
+html.ios .icb:not(.add) .icbc svg{stroke:#fff}html.ios .icb:not(.add) .icbc svg .f{fill:#fff}
+html.ios .icb.add .icbc{background:var(--fila);box-shadow:none}
+html.ios .icglass{background:none;box-shadow:inset 0 0 0 2.5px var(--g)}
+/* avvisi e menu */
+html.ios :is(#cap,#bo,.status,.c-no,.n-avv){background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 .5px var(--filo),0 14px 34px -14px rgba(0,0,0,.45)}
+html.ios .status:not(:empty){box-shadow:none}
+html.ios :is(.hav,.uav){-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---------- il dito ---------- */
+/* il vetro si allarga e si accende sotto al dito (ios.js): niente che si restringe nello stesso momento */
+#vv{z-index:9001}
+:root:not([data-theme="dark"]).ios #vv>.lu i::before{background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,.17) 42%,transparent 70%)}
+html.ios :is(.n-rb1,.n-ogg,.n-mdw,.n-ind,.n-pers,.n-ch,.chp,.wnb,.lgc,.ichip,.icpill,.ibig,.itoday,.n-ok1,.n-cta,.sdadd,.btn,.cab button,.s-7 button):active{transform:none}
+/* col mouse si schiarisce appena ci passi sopra; a chi ha tolto i movimenti basta che si attenui */
+@media(hover:hover) and (pointer:fine){html.ios :is(.n-rb1,.n-ogg,.n-mdw,.n-ind,.n-pers,.n-ch,.chp,.lgc,.ichip,.icpill,.ibig,.itoday,.n-ok1,.n-cta,.btn,.idel,.vx,.g-x,.fvsh .wchip,.fvsh .wpb,.n-det button,.cab button,.s-7 button,.c-b button,.c-w,.c-sg button,.u-re button,.n-avv button):hover{filter:brightness(var(--gh,.97))}:root[data-theme="dark"].ios{--gh:1.16}}
+@media(prefers-reduced-motion:reduce){html.ios :is(.n-rb1,.n-ogg,.n-mdw,.n-ind,.n-pers,.n-ch,.chp,.lgc,.ichip,.icpill,.ibig,.itoday,.n-ok1,.n-cta,.btn,.idel,.vx,.g-x,.fvsh .wchip,.fvsh .wpb,.n-det button,.cab button,.s-7 button,.c-b button,.c-w,.c-sg button,.u-lav,.u-re button,.n-avv button,#piu,.sdadd):active{opacity:.7}}
+/* chi vuole meno trasparenza o piu' contrasto ha pulsanti pieni, con un bordo netto */
+@media(prefers-reduced-transparency:reduce){.ios{--gv:var(--card);--gb:var(--card)}:root[data-theme="dark"].ios{--gv:#2C2C2E;--gb:#2C2C2E}}
+@media(prefers-contrast:more){.ios,:root[data-theme="dark"].ios{--go:inset 0 0 0 1.25px color-mix(in srgb,var(--fg) 60%,transparent)}}

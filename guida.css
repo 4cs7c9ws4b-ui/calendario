@@ -136,3 +136,23 @@
 #sto .q.asp,#sto .q.asp :is(.bx,.sd,.rg>div){transition:background-color .34s ease,color .34s ease}
 #sto .tpr{display:flex;align-items:center;gap:10px;margin-top:auto}#sto .sd .tpr u{flex:1;margin:0;font-size:13px}#sto .tpr .tpl{width:72px;height:34px}
 .g-m.aspetto .tpl{width:104px;height:40px}.g-ca>:only-child .g-m.aspetto .tpl{width:130px;height:50px}.g-m.aspetto,:root[data-theme="dark"] .g-m.aspetto{background:#FFEFD9;transition:background-color .45s ease}.g-m.aspetto.buio.buio.buio{background:#17171C}
+
+/* ---------- il vetro di barre e pulsanti: gli stessi vetri di comandi.css, in piccolo ---------- */
+#sto .vz{position:relative;display:grid;place-items:center;border-radius:99px;background:var(--fila);color:var(--fg);font:600 14.5px/1 var(--font);letter-spacing:-.01em}
+#sto .vz>s{position:absolute;inset:0;border-radius:inherit;background:var(--gv);box-shadow:var(--go),var(--gs)}#sto .vz>span{position:relative;z-index:2}
+#sto .vz>.lx{z-index:1;overflow:hidden;background:none;box-shadow:none}#sto .lx i{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.62),rgba(255,255,255,.2) 42%,transparent 70%);opacity:0}
+:root[data-theme="dark"] #sto .lx i{background:radial-gradient(circle,rgba(255,255,255,.42),rgba(255,255,255,.14) 42%,transparent 70%)}
+#sto .vzb{grid-template-columns:1fr 1fr;height:42px}#sto .vzb>s:first-child{background:var(--gb)}#sto .vzb>u{position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:99px;background:var(--gp);box-shadow:var(--gpo)}
+#sto .vzm>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}#sto .vzm>div>em{font:600 16px/20px var(--font);letter-spacing:-.02em}#sto .vzm .vz{width:32px;height:32px}#sto .vzm .vz svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#sto .vzr{display:grid;grid-template-columns:1fr 1.5fr;gap:9px}#sto .vzr .vz{height:44px}#sto .vz.ok{background:var(--n-or);color:#fff}
+/* anche i comandi delle altre scene sono di vetro, come quelli veri */
+#sto .sg,#sto .do{background:var(--gb);box-shadow:var(--go),var(--gs)}#sto .sg i,:root[data-theme="dark"] #sto .sg i{background:var(--gp);box-shadow:var(--gpo)}
+#sto .tb:not(.si)>:not(b),#sto .oq b{background:var(--gv);box-shadow:var(--go),var(--gs)}
+#sto :is(.ag,.tb b,.do b,.sd u,.pp),#sto .vz.ok>s:first-child{background:linear-gradient(174deg,color-mix(in srgb,var(--ct) 93%,#fff),var(--ct) 40%,color-mix(in srgb,var(--ct) 97%,#000));box-shadow:inset 0 0 0 .75px rgba(255,255,255,.3),inset 1px 1.6px 1.2px -.6px rgba(255,255,255,.92),inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.6),inset 0 0 12px rgba(255,255,255,.16),0 0 0 .5px color-mix(in srgb,var(--ct) 60%,rgba(0,0,0,.5)),0 7px 16px -9px color-mix(in srgb,var(--ct) 80%,#000)}
+#sto :is(.ag:not(.ars),.tb b){--ct:var(--clb)}#sto :is(.ag.wa,.tb.si b){--ct:#128C4B}
+/* l'immagine del capitolo: una barra e un pulsante, e una luce che passa */
+.g-m.comandi{grid-template-columns:104px 46px;gap:10px;justify-content:center;justify-items:stretch;background:linear-gradient(115deg,#FFD9B0,#FFC3CF 45%,#BBD9FF)}:root[data-theme="dark"] .g-m.comandi{background:linear-gradient(115deg,#5A3312,#5B2338 45%,#1C3B66)}
+.g-m.comandi :is(u,b){position:relative;display:block;height:46px;border-radius:99px;overflow:hidden;background:linear-gradient(170deg,rgba(255,255,255,.62),rgba(255,255,255,.24) 55%,rgba(255,255,255,.42));box-shadow:var(--go),var(--gs)}:root[data-theme="dark"] .g-m.comandi :is(u,b){background:var(--gv)}
+.g-m.comandi i{position:absolute;left:4px;top:4px;bottom:4px;width:46px;border-radius:99px;background:rgba(120,120,128,.26)}.g-c .g-m.comandi b{margin:0;color:var(--fg)}.g-m.comandi b::before,.g-m.comandi b::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:2.6px;margin:-1.3px 0 0 -9px;border-radius:9px;background:currentColor}.g-m.comandi b::after{rotate:90deg}
+.g-m.comandi u::after{content:"";position:absolute;inset:-20px 0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-100%)}
+@media(prefers-reduced-motion:no-preference){.g-m.comandi i{animation:g-co 5s .6s cubic-bezier(.34,1.3,.64,1) infinite}@keyframes g-co{0%,12%{transform:none}24%,62%{transform:translateX(50px)}76%,100%{transform:none}}.g-m.comandi u::after{animation:g-lu 5s .6s ease-in-out infinite}@keyframes g-lu{0%,30%{transform:translateX(-100%)}52%,100%{transform:translateX(100%)}}.g-m.comandi b{animation:g-pr 5s .6s cubic-bezier(.34,1.56,.64,1) infinite}@keyframes g-pr{0%,40%{transform:none}48%{transform:scale(1.14)}60%,100%{transform:none}}}

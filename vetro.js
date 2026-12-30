@@ -44,12 +44,16 @@
     function segui(){if(!copia||!L.isConnected)return;const a=L.getBoundingClientRect(),k=su?{left:w.offsetLeft,top:w.offsetTop}:w.getBoundingClientRect(),s=largo||su?1:k.width/(w.offsetWidth||1)||1;
       copia.style.transform=`translate(${((a.left-k.left)/s).toFixed(2)}px,${((a.top-k.top)/s).toFixed(2)}px)`;for(const [n,g] of P)g.style.transform=`translateX(${-n.scrollLeft}px)`}
     /* la copia segue solo il vetro che si vede: scorrendo, la barra in basso diventa un tondo, e quella in alto c'e' solo se hai scorso */
-    const H=document.documentElement,B=document.body,visto=()=>su?B.classList.contains("n-su"):H.classList.contains("vv-mini")===!!largo;let era=visto();
-    new MutationObserver(()=>{const v=visto();if(v&&!era)segui();era=v}).observe(su?B:H,{attributes:true,attributeFilter:["class"]});
+    const H=document.documentElement,B=document.body,visto=()=>su?B.classList.contains("n-su"):H.classList.contains("vv-mini")===!!largo;let era=visto(),da=0;
+    new MutationObserver(()=>{const v=visto();if(v&&!era){if(da){clearTimeout(t);da=0;rifai()}else segui()}era=v}).observe(su?B:H,{attributes:true,attributeFilter:["class"]});
     const dopo=(n)=>{clearTimeout(t);t=setTimeout(prova,n)};
-    /* si rifa' appena la pagina e' ferma: mai mentre il dito si muove */
-    function prova(){if(!w.isConnected)return;if(window.__touching||Date.now()-corre<130){dopo(90);return}rifai()}
-    new MutationObserver(M=>{let g=false;for(const m of M){const e=m.target.nodeType===1?m.target:m.target.parentElement;if(m.type==="attributes"&&m.attributeName==="style")continue;if(e){g=true;if(m.attributeName==="hidden"&&e.classList.contains("page"))w.classList.add("stale")}}if(g)dopo(w.classList.contains("stale")?60:140)}).observe(MAIN,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class","hidden","aria-checked","aria-selected","aria-pressed"]});
+    /* si rifa' appena la pagina e' ferma: mai mentre il dito si muove, ne' mentre qualcosa si sta disegnando un fotogramma alla volta (la pillola del tema, una schermata che scorre). Al massimo aspetta un secondo.
+       Se il vetro in questo momento non si vede c'e' tempo: prima finiscono le animazioni */
+    function prova(){if(!w.isConnected)return;const M=window.Moto,ora=Date.now();da=da||ora;if(window.__touching||ora-corre<130||(M&&M.vivi.size||!visto())&&ora-da<1000){dopo(80);return}da=0;rifai()}
+    /* gli abbellimenti di passaggio (le copie che sfumano, le lettere che arrivano, la lente della barra) non cambiano quello che c'e' sotto */
+    const resta=s=>(s||"").split(/\s+/).filter(x=>x&&x!=="mv-sc").sort().join(" "),finto=n=>n.nodeType===1&&n.classList.contains("mv"),
+      conta=(m,e)=>!(m.type==="childList"?[...m.addedNodes,...m.removedNodes].every(finto):m.attributeName==="class"&&resta(m.oldValue)===resta(e.getAttribute("class")));
+    new MutationObserver(M=>{let g=false;for(const m of M){const e=m.target.nodeType===1?m.target:m.target.parentElement;if(e&&conta(m,e)){g=true;if(m.attributeName==="hidden"&&e.classList.contains("page"))w.classList.add("stale")}}if(g)dopo(w.classList.contains("stale")?60:140)}).observe(MAIN,{childList:true,subtree:true,characterData:true,attributes:true,attributeOldValue:true,attributeFilter:["class","hidden","aria-checked","aria-selected","aria-pressed"]});
     new MutationObserver(()=>dopo(60)).observe(document.documentElement,{attributes:true,attributeFilter:largo?["data-theme","data-disp","class"]:["data-theme","data-disp"]});
     let rf=0,fin=0;const muovi=()=>{corre=Date.now();if(!rf&&visto())rf=requestAnimationFrame(()=>{rf=0;segui()});clearTimeout(fin);if(P.some(([n,,x])=>Math.abs(n.scrollLeft-x)>n.clientWidth*.6))fin=setTimeout(prova,120)};
     window.addEventListener("scroll",muovi,{capture:true,passive:true});window.addEventListener("resize",()=>dopo(120));

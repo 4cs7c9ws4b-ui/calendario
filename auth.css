@@ -24,7 +24,7 @@ h2{font:700 13px/1.2 var(--font);text-transform:uppercase;letter-spacing:.04em;c
 .card{background:var(--card);border-radius:20px;padding:6px 16px;overflow:hidden}
 .card.pad{padding:16px}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:rgba(120,120,128,.14);border-radius:999px;padding:3px;margin:0 0 18px}
-.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--pill-bg);box-shadow:var(--pill-sh);transition:transform .45s cubic-bezier(.34,1.4,.64,1)}
+.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--pill-bg);box-shadow:var(--pill-sh);transition:transform .45s cubic-bezier(.34,1,.64,1)}
 .seg[data-v="1"] i{transform:translateX(100%)}
 .seg button{position:relative;z-index:1;border:0;background:none;min-height:44px;padding:9px 6px;font-weight:600;font-size:15px;border-radius:999px;transition:color .2s ease}
 .seg button[aria-selected="false"]{color:var(--mut)}
@@ -130,21 +130,36 @@ body.welc.go #main{transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .
 #wel .wbg i{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),inset 18px 18px 40px rgba(255,255,255,.55),0 20px 60px rgba(150,90,40,.18)}
 :root[data-theme="dark"] #wel .wbg i{box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),inset 18px 18px 40px rgba(255,255,255,.05),0 20px 60px rgba(0,0,0,.6)}
 
-/* pillole piatte, senza vetro */
-.seg i{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-:root[data-theme="dark"] .seg i{background:#636366;box-shadow:none}
+/* barre e pulsanti di vetro, gli stessi dell'app (comandi.css). Schede, campi e scelte restano pieni */
+:root{--gv:linear-gradient(170deg,rgba(255,255,255,.95),rgba(255,255,255,.62) 55%,rgba(255,255,255,.8));
+  --go:inset 0 0 0 .75px rgba(255,255,255,.9),inset 1px 1.6px 1.2px -.6px #fff,inset -1px -1.6px 1.2px -.6px #fff,inset 0 0 8px rgba(110,110,140,.13);
+  --gs:0 0 0 .5px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.05),0 7px 16px -7px rgba(0,0,0,.24);--gb:rgba(255,255,255,.5);--gp:rgba(120,120,128,.2);--gpo:none}
+:root[data-theme="dark"]{--gv:linear-gradient(170deg,rgba(255,255,255,.15),rgba(255,255,255,.065) 55%,rgba(255,255,255,.1));
+  --go:inset 0 0 0 .75px rgba(255,255,255,.17),inset 1px 1.6px 1.2px -.6px rgba(255,255,255,.62),inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.42),inset 0 0 10px rgba(255,255,255,.07);
+  --gs:0 0 0 .5px rgba(0,0,0,.4),0 8px 18px -10px rgba(0,0,0,.8);--gb:rgba(255,255,255,.045);--gp:rgba(255,255,255,.17);--gpo:inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 1px 1px -.5px rgba(255,255,255,.4)}
+.seg{background:var(--gb);box-shadow:var(--go),var(--gs)}
+.seg i{background:var(--gp);box-shadow:var(--gpo)}
+.btn{border-radius:999px}
+.btn,.mini{background:linear-gradient(174deg,color-mix(in srgb,var(--red) 93%,#fff),var(--red) 40%,color-mix(in srgb,var(--red) 97%,#000));transition:transform .4s cubic-bezier(.25,1,.5,1),filter .25s,opacity .2s;
+  box-shadow:inset 0 0 0 .75px rgba(255,255,255,.3),inset 1px 1.6px 1.2px -.6px rgba(255,255,255,.92),inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.6),inset 0 0 12px rgba(255,255,255,.16),0 0 0 .5px color-mix(in srgb,var(--red) 60%,rgba(0,0,0,.5)),0 9px 20px -10px color-mix(in srgb,var(--red) 80%,#000)}
+.btn.alt,.btn.danger,.mini.alt{background:var(--gv);box-shadow:var(--go),var(--gs)}
+/* il vetro si allarga e si accende sotto al dito */
+.btn:active{transform:scale(1.02);filter:brightness(1.07)}.mini:active{transform:scale(1.06);filter:brightness(1.07)}
+@media (prefers-reduced-motion:reduce){.btn:active,.mini:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){:root{--gv:var(--card);--gb:var(--card)}}
+@media (prefers-contrast:more){:root,:root[data-theme="dark"]{--go:inset 0 0 0 1.25px color-mix(in srgb,var(--fg) 60%,transparent)}}
 
 /* desktop: accesso e account dentro una scheda centrata */
 @media (min-width:900px){
   body:not(.welc) .wrap:not(.wide),body.welc .wrap:not(.wide){margin-top:7vh;margin-bottom:7vh;background:var(--card);border-radius:34px;padding:34px 40px 40px;box-shadow:0 30px 80px -40px rgba(0,0,0,.35)}
-  .wrap:not(.wide) .card,.wrap:not(.wide) .modo,.wrap:not(.wide) .btn.alt,.wrap:not(.wide) .btn.danger{background:var(--bg)}
+  .wrap:not(.wide) .card,.wrap:not(.wide) .modo{background:var(--bg)}
   .wrap.wide{padding-top:48px}
   button,a{cursor:pointer}
 }
 /* inviti (pagina admin) */
 .inv .row{gap:8px}
 .inv .ic{font:700 16px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em}
-.mini{flex:none;border:0;border-radius:999px;padding:8px 13px;background:var(--red);color:#fff;font:600 14px/1 var(--font);cursor:pointer}
-.mini.alt{background:rgba(120,120,128,.14);color:var(--err)}
+.mini{flex:none;border:0;border-radius:999px;padding:8px 13px;color:#fff;font:600 14px/1 var(--font);cursor:pointer}
+.mini.alt{color:var(--err)}
 .mini:disabled,.btn:disabled{opacity:.5}
 .logo img{width:100%;height:100%;border-radius:inherit}

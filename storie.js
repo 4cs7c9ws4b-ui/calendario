@@ -16,13 +16,13 @@ window.Storie=(function(){
   /* gli attrezzi di una scena: b e' il riquadro, tutto parte da t millesimi */
   function banco(b){const $=s=>b.querySelector(s),$$=s=>[...b.querySelectorAll(s)];
     const va=(e,f,t,m,o)=>{if(!e)return null;if(RED.matches){const u=Object.assign({},f[f.length-1]);delete u.offset;delete u.easing;for(const k in u)e.style[k]=u[k];return null}
-      return e.animate(f,Object.assign({duration:M.CU[m||"morbida"].d,easing:M.CU[m||"morbida"].e,delay:t,fill:"both"},o))};
+      return M.corri(e,f,M.CU[m||"morbida"],Object.assign({delay:t,fill:"both"},o))};
     /* come va, ma prima del suo momento non tocca niente: serve quando un pezzo si muove piu' volte */
     const poi=(e,f,t,m,o)=>va(e,f,t,m,Object.assign({fill:"forwards"},o));
     const sale=(e,t,y)=>va(e,[{opacity:0,transform:`translateY(${y||18}px) scale(.96)`},{opacity:1,transform:"none"}],t),
       pop=(e,t,s)=>va(e,[{opacity:0,transform:`scale(${s||.4})`},{opacity:1,transform:"none"}],t,"gioia"),
       ink=(e,t)=>va(e,[{opacity:0,transform:"scale(.72)"},{opacity:1,transform:"none"}],t,"morbida"),
-      batte=(e,t)=>poi(e,[{scale:"1"},{scale:".92",offset:.3},{scale:"1"}],t,"gioia"),
+      batte=(e,t)=>!e||RED.matches?null:M.colpo(e,.92,M.CU.gioia,{delay:t}),
       segno=(e,t)=>va(e,[{strokeDasharray:"1 1.2",strokeDashoffset:"1.05",opacity:0},{opacity:1,offset:.1},{strokeDasharray:"1 1.2",strokeDashoffset:"0",opacity:1}],t,"scatto",{duration:380,easing:"ease-out"}),
       /* un testo lascia il posto a un altro */
       muta=(a,z,t)=>{va(z,[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],t+90);poi(a,[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-14px)"}],t,"scatto")};
@@ -92,7 +92,7 @@ window.Storie=(function(){
     /* i riquadri si scambiano, poi il colore, poi l'icona */
     tua:{ms:10500,h:()=>{const L=window.Tinta.L,n=nuovo(),I=["notte","ara","viola","blu","ver"];
         return app(`<div class="rq">${[["Ore","142"],["Notti","4"],["Liberi","9"],["Impegni","6"]].map(([k,v])=>`<div class="bx"><i></i><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=106" alt=""></i>`).join("")}</div></div>`)},
+          <div class="bx pz"><small>Colore principale</small><div class="cl">${L.map(c=>`<i data-c="${c[0]}" style="--c:${c[2]}"></i>`).join("")}</div><small>Icona dell’app</small><div class="ic">${I.map(k=>`<i data-c="${k}"><img src="${window.Icona.file(k)}?v=107" alt=""></i>`).join("")}</div></div>`)},
       via(x){const Q=x.$$(".rq>div"),id=nuovo(),c=window.Tinta.L.find(l=>l[0]===id)[2],un=(s,k)=>x.$(`${s} [data-c="${k}"]`),da=un(".cl",window.Tinta.ora()),al=un(".cl",id),i0=un(".ic",window.Icona.ora())||un(".ic","notte"),i1=un(".ic",i0.dataset.c===id?"ara":id);
         Q.forEach((e,i)=>x.sale(e,100+i*70));x.sale(x.$(".pz"),420);
         const d=Q[1].offsetLeft-Q[0].offsetLeft,t=1500,su="0 18px 30px -12px rgba(0,0,0,.45)",giu="0 0 0 rgba(0,0,0,0)";Q[0].style.zIndex=3;

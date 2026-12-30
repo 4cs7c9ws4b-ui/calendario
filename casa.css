@@ -176,7 +176,7 @@ body.n-mod .n-home~.n-mdw{opacity:0;pointer-events:none}
   /* menu: In arrivo sta da solo in cima; quando e' aperto, Turni e Impegni sono spenti */
   .sdar{flex:none;margin:-4px 0 -6px}
   .sdar[aria-current="page"]{background:var(--pl-bg)}
-  .sdsw .iswp{transition:opacity .25s,transform .5s cubic-bezier(.3,1.35,.5,1),width .5s cubic-bezier(.3,1.35,.5,1)}
+  .sdsw .iswp{transition:opacity .25s,width .5s cubic-bezier(.3,1,.5,1)}
   .side.ar .sdsw .iswp{opacity:0}
   .side.ar .sdsw .isw>button[aria-selected="true"]{color:var(--mut)!important}
   .side.ar .sdsw .isw>button[aria-selected="true"] svg{color:inherit!important;stroke:currentColor!important}
@@ -434,7 +434,7 @@ body.n-mod .n-vas{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .n-voce:disabled{color:inherit}
 .n-voce:disabled .n-fr{visibility:hidden}
 .n-num{position:relative;font-variant-numeric:tabular-nums}
-.n-det{display:grid;grid-template-rows:0fr;margin-left:48px;transition:grid-template-rows var(--t-morbida) var(--morbida)}
+.n-det{display:grid;grid-template-rows:0fr;margin-left:48px}
 .n-det.ap{grid-template-rows:1fr}
 .n-det>div{display:flex;flex-wrap:wrap;gap:6px;overflow:hidden}
 .n-det>div::after{content:"";flex:0 0 100%;height:6px}
@@ -744,7 +744,8 @@ body.n-mod .n-sta{bottom:176px}
 .n-tl small{font:600 12px/15px var(--font);white-space:nowrap;opacity:.86}
 .n-tl[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--c)}
 .n-tl:active,.n-ch:active,.n-cta:active{transform:scale(.95)}
-.n-ap{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--t-morbida) var(--morbida),opacity .2s}
+/* chi lo apre passa da Moto.piega(): la misura cambia una volta sola */
+.n-ap{display:grid;grid-template-rows:0fr;opacity:0;transition:opacity .22s}
 .n-ap.ap{grid-template-rows:1fr;opacity:1}
 .n-ap>div{min-height:0;overflow:hidden}
 .n-ap .n-or{padding-top:12px}
