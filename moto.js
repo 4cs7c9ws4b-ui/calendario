@@ -126,11 +126,10 @@ window.Moto=(function(){
     /* A: dove si vede ogni pezzo adesso, anche a meta' di un'altra corsa */
     const era=PIEGHE.get(radice),A=pezzi(e=>{const t=era&&era.teli.get(e),q=r(t?t.parentElement:e),z=t?r(t):q,y=Math.max(q.top,z.top);return {y,h:Math.max(0,Math.min(q.bottom,z.bottom)-y)}});
     if(era)era.fine();
-    const N=new Map([...S,...L].map(e=>[e,r(e).height])),via=[],an=[],teli=new Map(),
+    const N=new Map([...S,...L].map(e=>[e,r(e).height])),via=[],an=[],teli=new Map(),alte=new Map(),
       veste=(e,o)=>{const s=e.style,v={};for(const k in o){v[k]=s[k];s[k]=o[k]}via.unshift(()=>Object.assign(s,v))},
       metti=(css,dove)=>{const i=document.createElement("i");i.className="mv";i.style.cssText="pointer-events:none;"+css;dove(i);via.unshift(()=>i.remove());return i},
       va=(e,a,b)=>an.push(corri(e,[{translate:`0 ${a.toFixed(2)}px`},{translate:`0 ${b.toFixed(2)}px`}],CU.morbida,{fill:"both"}));
-    for(const p of L)veste(p,{transition:"opacity .22s"});
     cambia();
     /* B: dove arrivano. T: dove sono nella pagina mentre si muovono, di solito lo stesso posto. Un foglio che si stringe pero' resta grande com'era finche' i pezzi non sono scesi, se no quello che esce si vedrebbe fuori dal bordo */
     const B=pezzi(r),a0=A.get(radice),b0=B.get(radice);let T=B;
@@ -138,7 +137,7 @@ window.Moto=(function(){
       if(c.boxShadow!=="none"){const o=metti(`position:fixed;z-index:${c.zIndex};left:${b0.left}px;top:${b0.top}px;width:${b0.width}px;height:${b0.height}px;border-radius:${c.borderTopLeftRadius};background-color:${c.backgroundColor};box-shadow:${c.boxShadow}`,i=>radice.before(i));va(o,a0.y-b0.top,0);veste(radice,{boxShadow:"none"})}
       veste(radice,{height:a0.h+"px",maxHeight:"none",boxSizing:"border-box"});T=pezzi(r)}
     function sfondo(e,a,b,k){const c=getComputedStyle(e);if(Math.abs(a.h-b.height)<.5||e.scrollTop>0||c.backgroundImage==="none"&&VUOTO.test(c.backgroundColor))return;
-      const h=Math.max(N.get(e),a.h,b.height),t=document.createElement("i");t.style.cssText=`position:absolute;inset:0;border-radius:inherit;background-color:${c.backgroundColor};background-image:${c.backgroundImage}`;
+      const h=Math.max(N.get(e)||0,a.h,b.height),t=document.createElement("i");t.style.cssText=`position:absolute;inset:0;border-radius:inherit;background-color:${c.backgroundColor};background-image:${c.backgroundImage}`;
       const o={background:"none",isolation:"isolate"};if(c.position==="static")o.position="relative";if(e!==radice&&b.height<h&&c.overflowY!=="visible")o.overflow="visible";veste(e,o);
       metti(`position:absolute;z-index:-1;left:0;right:0;top:0;height:${h}px;overflow:hidden;border-radius:inherit`,i=>{i.append(t);e.append(i)});teli.set(e,t);
       if(e===radice&&Math.abs(b.top-k.top)>.5)va(t,a.y-k.top,b.top-k.top);else va(t,a.h-h,b.height-h)}
@@ -149,13 +148,14 @@ window.Moto=(function(){
       if(!a){anima(e,[{opacity:0},{opacity:1}],"scatto",{duration:240,delay:90,easing:"ease-out"});return}
       let d0=a.y-k.top,d1=b.top-k.top;if(e===radice&&T!==B)d0=d1=0;
       else if(Math.abs(d0-s0)<.5&&Math.abs(d1-s1)<.5||!dentro&&(a.y+a.h<-60||a.y>innerHeight+60)&&(b.bottom<-60||b.top>innerHeight+60)){d0=s0;d1=s1}else va(e,d0-s0,d1-s1);
-      if(dentro){sfondo(e,a,b,k);for(const c of [...e.children])scendi(c,d0,d1)}})(radice,0,0);
+      /* anche una scheda li' accanto puo' diventare piu' alta, se stanno in fila */
+      sfondo(e,a,b,k);if(dentro)for(const c of [...e.children])scendi(c,d0,d1)})(radice,0,0);
     for(const p of L){const a=A.get(p),b=B.get(p),d=p.firstElementChild;if(!a||!b||!d||Math.abs(a.h-b.height)<.5)continue;
-      const h=Math.max(N.get(p),b.height),o={overflow:"hidden"};
+      const h=Math.max(N.get(p),b.height,era&&era.alte.get(p)||0),o={overflow:"hidden"};alte.set(p,h);
       /* si chiude: resta della sua misura, senza occupare posto, finche' il contenuto non e' rientrato */
       if(b.height<h)Object.assign(o,{height:h+"px",marginBottom:parseFloat(getComputedStyle(p).marginBottom)-h+b.height+"px",gridTemplateRows:"1fr",visibility:"visible"});
       veste(p,o);teli.set(p,d);va(d,Math.min(a.h,h)-h,b.height-h)}
-    const io={teli,tick:()=>PIEGHE.get(radice)===io,fine(){if(PIEGHE.get(radice)!==io)return;PIEGHE.delete(radice);vivi.delete(io);for(const a of an){a.onfinish=null;a.cancel()}via.forEach(f=>f())}};
+    const io={teli,alte,tick:()=>PIEGHE.get(radice)===io,fine(){if(PIEGHE.get(radice)!==io)return;PIEGHE.delete(radice);vivi.delete(io);for(const a of an){a.onfinish=null;a.cancel()}via.forEach(f=>f())}};
     if(!an.length){via.forEach(f=>f());return}
     PIEGHE.set(radice,io);an[an.length-1].onfinish=()=>io.fine();
     /* chi aspetta che sia tutto fermo (la copia sotto al vetro) lo sa da qui; un ciclo di fotogrammi non serve */
