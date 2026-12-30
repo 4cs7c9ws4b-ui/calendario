@@ -41,14 +41,16 @@ html.ios #dock.tbar,html.ios body.onimp #idock.tbar{box-shadow:var(--orlo)!impor
 #piu,#mini{position:fixed;z-index:31;bottom:calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;width:62px;height:62px;margin:0;padding:0;border:0;border-radius:31px;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 }
 @media(min-width:1000px){#piu,#mini{display:none}}
-#piu{right:max(14px,50vw - 196px);color:#fff;background-color:color-mix(in srgb,var(--red) 90%,transparent);box-shadow:inset 0 0 0 .75px rgba(255,255,255,.4),inset 0 1.5px 1px -.5px rgba(255,255,255,.85),0 0 0 .5px rgba(0,0,0,.08),0 8px 22px -8px color-mix(in srgb,var(--red) 80%,#000);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);transition:opacity .22s,background-color .3s,color .3s,visibility .22s}
+#piu{right:max(14px,50vw - 196px);color:#fff;background-color:color-mix(in srgb,var(--red) 90%,transparent);box-shadow:inset 0 0 0 .75px rgba(255,255,255,.4),inset 0 1.5px 1px -.5px rgba(255,255,255,.85),0 0 0 .5px rgba(0,0,0,.08),0 8px 22px -8px color-mix(in srgb,var(--red) 80%,#000);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1),background-color .3s,color .3s,visibility .22s}
 #piu svg{width:28px;height:28px;transition:rotate var(--ve-t) var(--ve-e)}
 #piu.ics{color:var(--fg);background-color:var(--lastra);box-shadow:var(--orlo)}#piu.ics svg{rotate:45deg}
-#piu.ap{opacity:0;transition-duration:.05s}
-#mini{left:max(14px,50vw - 196px);isolation:isolate;color:var(--n-ort);width:var(--dw,300px);background:var(--lastra);box-shadow:var(--orlo);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);opacity:0;visibility:hidden;transition:width var(--ve-t) var(--ve-e),opacity .16s,visibility .16s}
+#piu.ap{opacity:0;transform:scale(1.5);transition:opacity .14s,transform .24s cubic-bezier(.2,.8,.3,1)}
+#mini{left:max(14px,50vw - 196px);isolation:isolate;color:var(--n-ort);background:var(--lastra);box-shadow:var(--orlo);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);opacity:0;visibility:hidden;transform:scale(.7);transition:transform var(--ve-t) var(--ve-e),opacity .16s,visibility .16s}
 #mini svg{width:25px;height:25px}#mini svg .f{fill:currentColor;stroke:none}
-html.vv-mini #mini{width:62px;opacity:1;visibility:visible}
-html.vv-mini :is(#dock,#idock,.dlens){opacity:0!important;pointer-events:none!important;transition:opacity .12s!important}
+html.vv-mini #mini{opacity:1;visibility:visible;transform:none}
+/* la barra si raccoglie verso il tondo, e da li' si riapre */
+html.ios :is(#dock,#idock,.dlens){transition:opacity .16s,transform var(--ve-t) var(--ve-e)}
+html.ios.vv-mini :is(#dock,#idock,.dlens){opacity:0!important;transform:translateX(-19%) scale(.62,.9);pointer-events:none!important;transition:opacity .13s,transform .24s cubic-bezier(.3,.2,.2,1)!important}
 body:is(.n-mod,.n-tra) :is(#piu,#mini){opacity:0!important;visibility:hidden;pointer-events:none}
 #bov{position:fixed;inset:0;z-index:58}
 #bo{position:fixed;z-index:59;right:max(14px,50vw - 196px);bottom:calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;width:276px;overflow:hidden;border-radius:34px;background-color:var(--lastra);box-shadow:var(--orlo),0 24px 60px -16px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(26px) saturate(1.9);backdrop-filter:blur(26px) saturate(1.9)}
@@ -58,7 +60,7 @@ body:is(.n-mod,.n-tra) :is(#piu,#mini){opacity:0!important;visibility:hidden;poi
 #bo i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--c);color:#fff}#bo svg{width:23px;height:23px;stroke-width:2}
 #bo b{display:block;font:600 17px/22px var(--font);letter-spacing:-.02em}#bo small{display:block;font:400 14px/18px var(--font);color:var(--mut)}
 :root:not([data-theme="dark"]) #bo small{color:#515156}
-.zo{position:fixed;z-index:57;background:var(--bg);box-shadow:0 20px 60px -10px rgba(0,0,0,.35)}
+.zo{position:fixed;z-index:57;left:0;top:0;width:300px;height:300px;border-radius:50%;transform-origin:0 0;background:var(--bg)}
 
 /* i fogli: staccati dai bordi quando sono bassi, con la X sempre in vista */
 html.ios :is(.ish,#ush){background:var(--bg)}

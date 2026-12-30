@@ -176,7 +176,7 @@ body.n-mod .n-home~.n-mdw{opacity:0;pointer-events:none}
   /* menu: In arrivo sta da solo in cima; quando e' aperto, Turni e Impegni sono spenti */
   .sdar{flex:none;margin:-4px 0 -6px}
   .sdar[aria-current="page"]{background:var(--pl-bg)}
-  .sdsw .iswp{transition:opacity .25s,transform .5s cubic-bezier(.3,1.35,.5,1),width .5s cubic-bezier(.3,1.35,.5,1)}
+  .sdsw .iswp{transition:opacity .25s,width .5s cubic-bezier(.3,1,.5,1)}
   .side.ar .sdsw .iswp{opacity:0}
   .side.ar .sdsw .isw>button[aria-selected="true"]{color:var(--mut)!important}
   .side.ar .sdsw .isw>button[aria-selected="true"] svg{color:inherit!important;stroke:currentColor!important}

@@ -33,8 +33,8 @@
   .sdm::-webkit-scrollbar{display:none}
   .sdn,.sdlg{position:relative;display:flex;flex-direction:column;gap:2px;flex:none}
   .sdn[hidden]{display:none}
-  .sdp{position:absolute;left:0;right:0;top:0;height:44px;border-radius:14px;background:var(--pl-bg);opacity:0;pointer-events:none;transition:transform .46s cubic-bezier(.22,1.2,.36,1),opacity .25s}
-  .sdi{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:14px;background:none;color:var(--fg);font:600 15px/1.2 var(--font);text-align:left;transition:background-color .2s,opacity .3s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+  .sdp{position:absolute;left:0;right:0;top:0;height:44px;border-radius:14px;background:var(--pl-bg);opacity:0;pointer-events:none;transition:transform .46s cubic-bezier(.22,1,.36,1),opacity .25s}
+  .sdi{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:14px;background:none;color:var(--fg);font:600 15px/1.2 var(--font);text-align:left;transition:background-color .2s,opacity .3s,transform .3s cubic-bezier(.3,1,.5,1)}
   .sdi:active{transform:scale(.98)}
   .sdi svg{width:20px;height:20px;color:var(--mut);transition:color .3s}
   .sdi[aria-current="page"] svg,.sdi.sda svg{color:var(--red)}
@@ -48,7 +48,7 @@
   .sdt:not(:first-child){margin-top:10px}
   .sdlg .sdi{min-height:40px}
   .sdft{position:relative;display:flex;align-items:center;gap:10px}
-  .sdadd{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 12px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 15px/1 var(--font);white-space:nowrap;transition:transform .3s cubic-bezier(.3,1.4,.5,1),filter .2s}
+  .sdadd{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 12px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 15px/1 var(--font);white-space:nowrap;transition:transform .3s cubic-bezier(.3,1,.5,1),filter .2s}
   .sdadd:active{transform:scale(.97)}
   .sdadd svg{width:18px;height:18px;stroke-width:2.4}
   .sdft .thm{position:relative;inset:auto;flex:none;width:102px;height:48px}

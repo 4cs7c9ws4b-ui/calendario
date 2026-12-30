@@ -159,7 +159,7 @@ window.Tema=(function(){
   /* da ferma si disegna una volta sola, alla massima nitidezza; in movimento bastano due punti per pixel, e su un telefono lento anche meno */
   var nit=min(2,window.devicePixelRatio||1);
   var moto={tick:function(dt){
-    L.to(giu||alto||abs(X.t-X.x)>.07?1:0);var a=M.passi(dt,X,L,S);
+    L.to(giu||alto||tv||abs(X.t-X.x)>.07?1:0);var a=M.passi(dt,X,L,S);
     var t=performance.now();mostra(a||giu?nit:0);if((a||giu)&&performance.now()-t>9)nit=max(1.2,nit-.2);return a||!!giu}};
   function via(){if(RED()){X.set(X.t);L.set(0);S.set(S.t);mostra();return}M.vivo(moto)}
   function sync(){if(!btn)return;var i=quale();if(!giu)X.tipo(CORSA).to(i);S.to(vero(VOCI[i])==="dark"?1:0);
@@ -168,23 +168,24 @@ window.Tema=(function(){
   /* si fa notare: la guida la chiama con «Provalo adesso» */
   function saluta(){if(RED()||!btn)return;alto=true;via();setTimeout(function(){alto=false;via()},720)}
 
-  /* la pagina cambia: un velo del colore nuovo sale, sotto si cambia, e il velo se ne va. La pillola resta sopra */
+  /* la pagina cambia: un velo del colore nuovo sale, sotto si cambia, e il velo se ne va. La pillola resta sopra.
+     Cambiare i colori di tutto ferma la pagina per un attimo: si fa quando la lente e' arrivata ed e' ancora sollevata, cosi' in quel momento non si muove niente. Solo dopo si riappoggia */
   var velo=null,tv=0;
-  function metti(){H.setAttribute("data-theme",vero(window.__tema||get()))}
-  function apply(){clearTimeout(tv);metti();sync()}
+  function metti(){var b=document.body,s=b&&b.style;if(s)s.transition="none";H.setAttribute("data-theme",vero(window.__tema||get()));if(s)requestAnimationFrame(function(){requestAnimationFrame(function(){s.transition=""})})}
+  function apply(){clearTimeout(tv);tv=0;metti();sync()}
   function cambia(){
-    clearTimeout(tv);var t=vero(window.__tema);
+    clearTimeout(tv);tv=0;var t=vero(window.__tema);
     if(H.getAttribute("data-theme")===t&&!velo||RED()||!btn||!btn.animate){apply();return}
+    tv=setTimeout(function(){metti();requestAnimationFrame(function(){requestAnimationFrame(function(){tv=0;via();if(velo!==v)return;
+      var a=v.animate([{opacity:.92,easing:"cubic-bezier(.3,0,.3,1)"},{opacity:0}],{duration:300,fill:"forwards"});a.onfinish=function(){if(velo===v)velo=null;v.remove();if(!velo)btn.classList.remove("va")}})})},300);
     sync();if(!velo){velo=document.createElement("div");velo.className="velo";velo.setAttribute("aria-hidden","true");document.body.appendChild(velo);btn.classList.add("va")}
     var v=velo,da=getComputedStyle(v).opacity;v.style.background=t==="dark"?"#000":"#F2F2F7";v.getAnimations().forEach(function(a){a.onfinish=null;a.cancel()});
-    v.animate([{opacity:da},{opacity:.92}],{duration:180,easing:"ease-in",fill:"forwards"});
-    tv=setTimeout(function(){metti();requestAnimationFrame(function(){if(velo!==v)return;
-      var a=v.animate([{opacity:.92},{opacity:0}],{duration:360,easing:"cubic-bezier(.3,0,.3,1)",fill:"forwards"});a.onfinish=function(){if(velo===v)velo=null;v.remove();if(!velo)btn.classList.remove("va")}})},190)}
+    v.animate([{opacity:da,easing:"cubic-bezier(.4,0,.6,1)"},{opacity:.92}],{duration:270,fill:"forwards"})}
   function scegli(i){var p=VOCI[i],era=window.__tema;window.__tema=p;try{if(p==="auto")localStorage.removeItem(KEY);else localStorage.setItem(KEY,p)}catch(e){}
     if(p!==era&&M)M.vibra(8);cambia()}
 
   if(!wrap||!M){metti();return {film:film,saluta:function(){}}}
-  X=new M.Molla(quale(),CORSA,.002);L=new M.Molla(0,"gioia",.004);S=new M.Molla(vero(window.__tema)==="dark"?1:0,[360,38],.004);
+  X=new M.Molla(quale(),CORSA,.002);L=new M.Molla(0,[300,19],.004);S=new M.Molla(vero(window.__tema)==="dark"?1:0,[360,38],.004);
   btn=document.createElement("div");btn.className="thm";btn.setAttribute("role","radiogroup");btn.setAttribute("aria-label","Aspetto");
   cv=document.createElement("canvas");cv.className="thc";cv.setAttribute("aria-hidden","true");btn.appendChild(cv);
   VOCI.forEach(function(k,i){var b=document.createElement("button");b.type="button";b.setAttribute("role","radio");b.dataset.tema=k;btn.appendChild(b);B.push(b)});

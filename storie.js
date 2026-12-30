@@ -16,13 +16,13 @@ window.Storie=(function(){
   /* gli attrezzi di una scena: b e' il riquadro, tutto parte da t millesimi */
   function banco(b){const $=s=>b.querySelector(s),$$=s=>[...b.querySelectorAll(s)];
     const va=(e,f,t,m,o)=>{if(!e)return null;if(RED.matches){const u=Object.assign({},f[f.length-1]);delete u.offset;delete u.easing;for(const k in u)e.style[k]=u[k];return null}
-      return e.animate(f,Object.assign({duration:M.CU[m||"morbida"].d,easing:M.CU[m||"morbida"].e,delay:t,fill:"both"},o))};
+      return M.corri(e,f,M.CU[m||"morbida"],Object.assign({delay:t,fill:"both"},o))};
     /* come va, ma prima del suo momento non tocca niente: serve quando un pezzo si muove piu' volte */
     const poi=(e,f,t,m,o)=>va(e,f,t,m,Object.assign({fill:"forwards"},o));
     const sale=(e,t,y)=>va(e,[{opacity:0,transform:`translateY(${y||18}px) scale(.96)`},{opacity:1,transform:"none"}],t),
       pop=(e,t,s)=>va(e,[{opacity:0,transform:`scale(${s||.4})`},{opacity:1,transform:"none"}],t,"gioia"),
       ink=(e,t)=>va(e,[{opacity:0,transform:"scale(.72)"},{opacity:1,transform:"none"}],t,"morbida"),
-      batte=(e,t)=>poi(e,[{scale:"1"},{scale:".92",offset:.3},{scale:"1"}],t,"gioia"),
+      batte=(e,t)=>!e||RED.matches?null:M.colpo(e,.92,M.CU.gioia,{delay:t}),
       segno=(e,t)=>va(e,[{strokeDasharray:"1 1.2",strokeDashoffset:"1.05",opacity:0},{opacity:1,offset:.1},{strokeDasharray:"1 1.2",strokeDashoffset:"0",opacity:1}],t,"scatto",{duration:380,easing:"ease-out"}),
       /* un testo lascia il posto a un altro */
       muta=(a,z,t)=>{va(z,[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],t+90);poi(a,[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-14px)"}],t,"scatto")};

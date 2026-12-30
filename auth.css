@@ -24,7 +24,7 @@ h2{font:700 13px/1.2 var(--font);text-transform:uppercase;letter-spacing:.04em;c
 .card{background:var(--card);border-radius:20px;padding:6px 16px;overflow:hidden}
 .card.pad{padding:16px}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:rgba(120,120,128,.14);border-radius:999px;padding:3px;margin:0 0 18px}
-.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--pill-bg);box-shadow:var(--pill-sh);transition:transform .45s cubic-bezier(.34,1.4,.64,1)}
+.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--pill-bg);box-shadow:var(--pill-sh);transition:transform .45s cubic-bezier(.34,1,.64,1)}
 .seg[data-v="1"] i{transform:translateX(100%)}
 .seg button{position:relative;z-index:1;border:0;background:none;min-height:44px;padding:9px 6px;font-weight:600;font-size:15px;border-radius:999px;transition:color .2s ease}
 .seg button[aria-selected="false"]{color:var(--mut)}
@@ -140,7 +140,7 @@ body.welc.go #main{transition:transform .55s cubic-bezier(.32,.72,0,1),opacity .
 .seg{background:var(--gb);box-shadow:var(--go),var(--gs)}
 .seg i{background:var(--gp);box-shadow:var(--gpo)}
 .btn{border-radius:999px}
-.btn,.mini{background:linear-gradient(174deg,color-mix(in srgb,var(--red) 93%,#fff),var(--red) 40%,color-mix(in srgb,var(--red) 97%,#000));transition:transform .4s cubic-bezier(.25,1.4,.5,1),filter .25s,opacity .2s;
+.btn,.mini{background:linear-gradient(174deg,color-mix(in srgb,var(--red) 93%,#fff),var(--red) 40%,color-mix(in srgb,var(--red) 97%,#000));transition:transform .4s cubic-bezier(.25,1,.5,1),filter .25s,opacity .2s;
   box-shadow:inset 0 0 0 .75px rgba(255,255,255,.3),inset 1px 1.6px 1.2px -.6px rgba(255,255,255,.92),inset -1px -1.6px 1.2px -.6px rgba(255,255,255,.6),inset 0 0 12px rgba(255,255,255,.16),0 0 0 .5px color-mix(in srgb,var(--red) 60%,rgba(0,0,0,.5)),0 9px 20px -10px color-mix(in srgb,var(--red) 80%,#000)}
 .btn.alt,.btn.danger,.mini.alt{background:var(--gv);box-shadow:var(--go),var(--gs)}
 /* il vetro si allarga e si accende sotto al dito */

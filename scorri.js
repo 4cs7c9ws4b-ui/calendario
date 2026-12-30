@@ -15,7 +15,7 @@
       this.sy=scrollY;this.sy1=Math.min(this.sy,Math.max(0,y0-(parseFloat(getComputedStyle(s).top)||8)));
       p.classList.add("n-corre");this.pillola()}
     /* le misure delle voci del selettore, per portare la pillola a meta' strada fra due */
-    pillola(){const s=$(":scope>.iswrow",this.el[this.i]);this.pi=$(".iswp",s);this.pi.style.transition="none";this.B=$$("[data-sw]",s).map(b=>[b.offsetLeft,b.offsetWidth])}
+    pillola(){const s=$(":scope>.iswrow",this.el[this.i]);this.pi=$(".iswp",s);P.swPlace(s,true);this.pi.style.transition="none";this.B=$$("[data-sw]",s).map(b=>[b.offsetLeft,b.offsetWidth])}
     /* la schermata accanto, gia' aggiornata e sulla sua Home, ferma di fianco */
     vicino(j){for(const k in this.el)if(+k!==this.i&&+k!==j){this.riponi(+k)}
       if(j<0||j>Z||this.el[j])return;if(j===1&&P.TV!=="home")P.tvSet("home");if(j===2&&P.impView!=="casa")P.ivMette("casa");
